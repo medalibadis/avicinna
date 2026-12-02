@@ -16,9 +16,16 @@ import { MedicalBlogPreview } from '@/components/home/MedicalBlogPreview';
 import { MedicalJourneyTimeline } from '@/components/common/MedicalJourneyTimeline';
 import { FinalCTA } from '@/components/home/FinalCTA';
 import { MedicalOrganizationSchema } from '@/components/common/StructuredData';
+import type { Doctor } from '@/data/doctors';
 import type { Locale } from '@/types/cms';
 
-export function HomeView({ locale = 'ar' }: { locale?: Locale }) {
+export function HomeView({
+  locale = 'ar',
+  featuredDoctors = [],
+}: {
+  locale?: Locale;
+  featuredDoctors?: Doctor[];
+}) {
   return (
     <>
       <MedicalOrganizationSchema locale={locale} />
@@ -30,7 +37,7 @@ export function HomeView({ locale = 'ar' }: { locale?: Locale }) {
         <SpecialtiesGrid />
         <WhyChooseAvicinna />
         <HospitalsPartners />
-        <FeaturedDoctors />
+        <FeaturedDoctors initialDoctors={featuredDoctors} />
         <ConsultationSection />
         <PatientStoriesPreview />
         <SocialReelsSection />

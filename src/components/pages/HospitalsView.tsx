@@ -157,7 +157,9 @@ function FilterDropdown({
 
 function HospitalsPageContent() {
   const { language, direction, t } = useLanguage();
-  const { hospitals, doctors, treatments } = useData();
+  const { hospitals, treatments } = useData();
+  const [hospitalDoctors, setHospitalDoctors] = useState<Doctor[]>([]);
+  const [matchedDoctors, setMatchedDoctors] = useState<Doctor[]>([]);
   const ArrowIcon = direction === 'rtl' ? ChevronLeft : ChevronRight;
   const isRtl = direction === 'rtl';
 
@@ -299,33 +301,48 @@ function HospitalsPageContent() {
     });
   }, [hospitals, selectedHospitalFilter, selectedCity, selectedAccreditation, selectedSpecialty, searchQuery, language]);
 
-  // Doctors belonging to selected hospital (filtered by in-hospital specialty)
-  const hospitalDoctors = useMemo(() => {
-    if (!selectedHospital) return [];
-    return (doctors || []).filter((doc) => {
-      const belongsToHospital =
-        doc.hospitalId === selectedHospital.id ||
-        (doc.hospital?.[language] && selectedHospital.name?.[language] &&
-         doc.hospital[language].toLowerCase().includes(selectedHospital.name[language].toLowerCase()));
-
-      if (!belongsToHospital) return false;
-
-      if (hospitalSpecialtyFilter !== 'all') {
-        return doc.specialtySlug === hospitalSpecialtyFilter;
-      }
-
-      return true;
+  // Fetch doctors for selected hospital modal via SQLite API
+  useEffect(() => {
+    if (!selectedHospital) {
+      setHospitalDoctors([]);
+      return;
+    }
+    const ctrl = new AbortController();
+    const params = new URLSearchParams({
+      hospital: selectedHospital.id,
+      limit: '100',
+      facets: 'false',
     });
-  }, [selectedHospital, doctors, hospitalSpecialtyFilter, language]);
+    if (hospitalSpecialtyFilter !== 'all') {
+      params.set('specialty', hospitalSpecialtyFilter);
+    }
+    fetch(`/api/doctors?${params.toString()}`, { signal: ctrl.signal })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (Array.isArray(j?.items)) setHospitalDoctors(j.items);
+      })
+      .catch(() => {});
+    return () => ctrl.abort();
+  }, [selectedHospital, hospitalSpecialtyFilter]);
 
-  // Matcher results (Tab 2)
-  const matchedDoctors = useMemo(() => {
-    return (doctors || []).filter((doc) => {
-      const matchHosp = matcherHospitalId === 'all' || doc.hospitalId === matcherHospitalId;
-      const matchSpec = matcherSpecialtySlug === 'all' || doc.specialtySlug === matcherSpecialtySlug;
-      return matchHosp && matchSpec;
+  // Fetch matcher results (Tab 2) via SQLite API
+  useEffect(() => {
+    if (activeTab !== 'matcher') return;
+    const ctrl = new AbortController();
+    const params = new URLSearchParams({
+      limit: '36',
+      facets: 'false',
     });
-  }, [doctors, matcherHospitalId, matcherSpecialtySlug]);
+    if (matcherHospitalId !== 'all') params.set('hospital', matcherHospitalId);
+    if (matcherSpecialtySlug !== 'all') params.set('specialty', matcherSpecialtySlug);
+    fetch(`/api/doctors?${params.toString()}`, { signal: ctrl.signal })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (Array.isArray(j?.items)) setMatchedDoctors(j.items);
+      })
+      .catch(() => {});
+    return () => ctrl.abort();
+  }, [activeTab, matcherHospitalId, matcherSpecialtySlug]);
 
   // Reset all filters
   const handleResetFilters = () => {
@@ -693,10 +710,6 @@ function HospitalsPageContent() {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
                 {filteredHospitals.map((hosp, idx) => {
-                  const doctorsCountForHosp = (doctors || []).filter(
-                    (doc) => doc.hospitalId === hosp.id
-                  ).length;
-
                   const hospTechnologies = hosp.technologies?.[language] || hosp.technologies?.en || [
                     language === 'ar' ? 'روبوت دافنشي الجراحي' : 'Da Vinci Robotic Surgery',
                     language === 'ar' ? 'رنين مغناطيسي 3 تسلا' : '3T MRI',
@@ -727,11 +740,6 @@ function HospitalsPageContent() {
                           <span className="inline-flex items-center gap-1 bg-[#032654]/90 backdrop-blur-md text-white text-[11px] font-bold px-3 py-1 rounded-full shadow-md border border-white/10">
                             <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
                             <span>{hosp.accreditationBadge || 'JCI'}</span>
-                          </span>
-
-                          <span className="inline-flex items-center gap-1 bg-amber-500/90 backdrop-blur-md text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-md">
-                            <Star className="w-3 h-3 fill-current" />
-                            <span>{hosp.rating || 4.9}</span>
                           </span>
                         </div>
 
@@ -1011,16 +1019,14 @@ function HospitalsPageContent() {
                     </div>
 
                     {/* Stats */}
-                    <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400 px-1">
-                      <span className="flex items-center gap-1 font-semibold">
-                        <Clock className="w-3.5 h-3.5 text-slate-400" />
-                        {doc.experienceYears} {content.experienceYears}
-                      </span>
-                      <span className="flex items-center gap-1 font-bold text-amber-500">
-                        <Star className="w-3.5 h-3.5 fill-current text-amber-400" />
-                        {doc.rating} ({doc.reviewCount})
-                      </span>
-                    </div>
+                    {typeof doc.experienceYears === 'number' && doc.experienceYears > 0 && (
+                      <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400 px-1">
+                        <span className="flex items-center gap-1 font-semibold">
+                          <Clock className="w-3.5 h-3.5 text-slate-400" />
+                          {doc.experienceYears} {content.experienceYears}
+                        </span>
+                      </div>
+                    )}
 
                     {/* Key Procedures Chips */}
                     <div>
@@ -1263,7 +1269,7 @@ function HospitalsPageContent() {
                             <Link href={getLocalizedEntityPath('doctors', doc, language)} className="flex-shrink-0 block cursor-pointer">
                               <img
                                 src={doc.image}
-                                alt={doc.name?.[language] || doc.name?.en || 'Doctor'}
+                                alt={`${doc.name?.[language] || doc.name?.en || 'Doctor'} - ${doc.specialtyName?.[language] || doc.specialtyName?.en || ''} - ${selectedHospital?.name?.[language] || ''}`}
                                 className="w-16 h-16 rounded-2xl object-cover border-2 border-white dark:border-slate-700 shadow-sm hover:opacity-90 transition-opacity"
                               />
                             </Link>
@@ -1279,9 +1285,11 @@ function HospitalsPageContent() {
                                   {doc.name?.[language] || doc.name?.en}
                                 </Link>
                               </h4>
-                              <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                                {doc.experienceYears} {content.experienceYears}
-                              </p>
+                              {typeof doc.experienceYears === 'number' && doc.experienceYears > 0 && (
+                                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                                  {doc.experienceYears} {content.experienceYears}
+                                </p>
+                              )}
                             </div>
                           </div>
 

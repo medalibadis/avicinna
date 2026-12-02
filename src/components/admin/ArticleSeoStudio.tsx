@@ -72,7 +72,7 @@ export function ArticleSeoStudio({
   setSlug,
   categorySlug = 'oncology',
   imageUrl,
-  authorName = 'Prof. Dr. Serdar Turhal',
+  authorName = 'AVICINNA Medical Team',
   hospitalName = 'Acibadem Hospital',
   locale = 'ar',
   onOpenGuide,

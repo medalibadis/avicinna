@@ -177,7 +177,7 @@ export function LuxuryCinemaHero({ locale = 'ar' }: { locale?: 'ar' | 'fr' | 'en
           ) : locale === 'fr' ? (
             <>
               <span className="hidden md:inline">
-                Accédez aux centres hospitaliers accrédités JCI et aux professeurs les plus réputés d’Istanbul avec un accompagnement VIP 24/7.
+                Accédez aux centres hospitaliers accrédités JCI et aux professeurs les plus réputés d’Istanbul avec un accompagnement complet 24/7.
               </span>
               <span className="md:hidden">
                 Hôpitaux agréés JCI & consultation gratuite immédiate.
@@ -186,7 +186,7 @@ export function LuxuryCinemaHero({ locale = 'ar' }: { locale?: 'ar' | 'fr' | 'en
           ) : (
             <>
               <span className="hidden md:inline">
-                Direct access to JCI-accredited hospitals and board-certified professors in Istanbul with full VIP logistics and free 24h medical evaluation.
+                Direct access to JCI-accredited hospitals and board-certified professors in Istanbul with coordinated logistics and free 24h medical evaluation.
               </span>
               <span className="md:hidden">
                 JCI-accredited hospitals & instant free consultation.
@@ -307,7 +307,7 @@ export function LuxuryCinemaHero({ locale = 'ar' }: { locale?: 'ar' | 'fr' | 'en
           </div>
           <div className="flex items-center gap-2">
             <Building2 className="h-4 w-4 text-teal-400" />
-            <span>{locale === 'ar' ? 'مرافقة VIP وإقامة 5 نجوم' : 'VIP Coordination & 5★ Stay'}</span>
+            <span>{locale === 'ar' ? 'مرافقة طبية وإقامة منظمة' : 'Coordinated Stay & Care'}</span>
           </div>
           <div className="flex items-center gap-2">
             <Clock className="h-4 w-4 text-cyan-400" />
@@ -381,22 +381,22 @@ const JOURNEY_STEPS = [
   {
     num: '06',
     icon: Plane,
-    title: { ar: 'ترتيب السفر والإقامة', fr: 'Vols, Visa & Hôtel 5★', en: 'VIP Travel & 5★ Stay' },
+    title: { ar: 'ترتيب السفر والإقامة', fr: 'Vols, Visa & Hébergement', en: 'Travel & Hotel Stay' },
     desc: {
-      ar: 'إصدار الدعوة الطبية للفيزا وحجز الفنادق الفاخرة القريبة من المستشفى.',
-      fr: 'Assistance visa médical et réservation d’hôtels 5 étoiles adaptés.',
-      en: 'Medical visa support and 5-star recovery hotel arrangements near your clinic.',
+      ar: 'إصدار الدعوة الطبية للفيزا وحجز الفنادق المناسبة القريبة من المستشفى.',
+      fr: 'Assistance visa médical et réservation d’hôtels partenaires adaptés.',
+      en: 'Medical visa support and partner recovery hotel arrangements near your clinic.',
     },
-    badge: { ar: 'خدمة فندقية VIP', fr: 'Service Hôtelier 5★', en: '5-Star Comfort' },
+    badge: { ar: 'ترتيب إقامة فندقية', fr: 'Hébergement Partenaire', en: 'Hotel Arrangements' },
   },
   {
     num: '07',
     icon: HeartHandshake,
-    title: { ar: 'الاستقبال والمرافقة VIP', fr: 'Accueil VIP & Interprète', en: 'VIP Airport & Interpreter' },
+    title: { ar: 'الاستقبال والمرافقة الطبية', fr: 'Accueil & Interprète', en: 'Airport Pickup & Interpreter' },
     desc: {
-      ar: 'استقبال خاص في المطار بسيارة VIP ومرافق ومترجم طبي شخصي طوال رحلتك.',
+      ar: 'استقبال خاص في المطار بسيارة مجهزة ومرافق ومترجم طبي شخصي طوال رحلتك.',
       fr: 'Transfert privé depuis l’aéroport et interprète médical personnel à chaque étape.',
-      en: 'Chauffeured VIP airport pickup and a personal medical interpreter at your side.',
+      en: 'Chauffeured private airport pickup and a personal medical interpreter at your side.',
     },
     badge: { ar: 'مترجم مرافق 24/7', fr: 'Interprète Dédié 24/7', en: 'Dedicated Interpreter' },
   },

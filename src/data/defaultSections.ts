@@ -142,11 +142,11 @@ export const defaultSections: SiteSectionsData = {
       en: 'Years of Excellence in Medical Tourism',
       fr: 'Années d’Excellence en Tourisme Médical',
     },
-    satisfactionRate: '98.4%',
+    satisfactionRate: '3',
     satisfactionLabel: {
-      ar: 'نسبة رضا المرضى والنتائج الإيجابية',
-      en: 'Clinical Success & Satisfaction Rate',
-      fr: 'Taux de Satisfaction et Réussite Clinique',
+      ar: 'لغات طبية وإدارية معتمدة',
+      en: 'Dedicated Care Languages',
+      fr: 'Langues de prise en charge',
     },
   },
   about: {
@@ -221,14 +221,14 @@ export const defaultSections: SiteSectionsData = {
       },
       {
         title: {
-          ar: 'دعم كامل وإقامة فاخرة',
-          en: 'Full Support & Luxury Accommodations',
-          fr: 'Assistance complète et séjour de luxe',
+          ar: 'الإقامة والنقل العلاجي المنظم',
+          en: 'Organized Care & Accommodation Logistics',
+          fr: 'Assistance complète et hébergement coordonné',
         },
         desc: {
-          ar: 'حجز أجنحة فندقية 5 نجوم مجهزة للمرضى ومرافقيهم مع سيارات استقبال وتوديع خاصة على مدار الساعة.',
-          en: 'Stay in selected 5-star partner hotels with private round-the-clock airport and hospital transfers.',
-          fr: 'Hébergement dans des hôtels 5 étoiles partenaires avec transferts VIP privés 24h/24.',
+          ar: 'حجز أجنحة فندقية مريحة ومجهزة للمرضى ومرافقيهم مع سيارات استقبال وتوديع خاصة على مدار الساعة.',
+          en: 'Stay in selected partner hotels near hospitals with private round-the-clock airport and hospital transfers.',
+          fr: 'Hébergement dans des hôtels partenaires sélectionnés avec transferts privés coordonnés 24h/24.',
         },
       },
       {

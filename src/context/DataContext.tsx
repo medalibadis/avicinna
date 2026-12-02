@@ -55,6 +55,7 @@ const DEMO_INQUIRY_IDS = new Set([
 
 export interface DataContextType {
   doctors: Doctor[];
+  doctorCount: number;
   treatments: Treatment[];
   stories: PatientStory[];
   articles: Article[];
@@ -162,8 +163,8 @@ function sanitizeHospitals(rawList?: HospitalPartner[] | null): HospitalPartner[
       icuBedsCount: hosp.icuBedsCount || canonical?.icuBedsCount || 50,
       operatingRoomsCount: hosp.operatingRoomsCount || canonical?.operatingRoomsCount || 10,
       establishedYear: hosp.establishedYear || canonical?.establishedYear || 2010,
-      rating: hosp.rating || canonical?.rating || 4.9,
-      reviewsCount: hosp.reviewsCount || canonical?.reviewsCount || 150,
+      rating: hosp.rating ?? canonical?.rating,
+      reviewsCount: hosp.reviewsCount ?? canonical?.reviewsCount,
     };
   });
 }
@@ -191,7 +192,7 @@ function sanitizeDoctors(rawList?: Doctor[] | null): Doctor[] {
     return {
       ...canonical,
       ...doc,
-      hospitalId: doc.hospitalId || canonical?.hospitalId || 'acibadem-altunizade',
+      hospitalId: doc.hospitalId || canonical?.hospitalId || '',
       procedures: doc.procedures || canonical?.procedures || { ar: [], en: [], fr: [] },
       areasOfExpertise:
         doc.areasOfExpertise || canonical?.areasOfExpertise || { ar: [], en: [], fr: [] },
@@ -201,12 +202,12 @@ function sanitizeDoctors(rawList?: Doctor[] | null): Doctor[] {
       technologies: doc.technologies || canonical?.technologies || { ar: [], en: [], fr: [] },
       languages: doc.languages?.length
         ? doc.languages
-        : canonical?.languages || ['العربية (مترجم)', 'English', 'Türkçe'],
+        : canonical?.languages || [],
       videos: cleanVideos,
       videoUrl: cleanVideoUrl,
       videoTitle: cleanVideoTitle,
-      surgeriesCount: doc.surgeriesCount || canonical?.surgeriesCount || 2500,
-      publicationsCount: doc.publicationsCount || canonical?.publicationsCount || 45,
+      surgeriesCount: doc.surgeriesCount ?? canonical?.surgeriesCount,
+      publicationsCount: doc.publicationsCount ?? canonical?.publicationsCount,
     };
   });
 }
@@ -258,6 +259,7 @@ export function DataProvider({
   initialSections?: SiteSectionsData;
 }) {
   const [doctors, setDoctors] = useState<Doctor[]>(doctorsData);
+  const [doctorCount, setDoctorCount] = useState<number>(doctorsData.length);
   const [treatments, setTreatments] = useState<Treatment[]>(treatmentsData);
   const [stories, setStories] = useState<PatientStory[]>(patientStoriesData);
   const [articles, setArticles] = useState<Article[]>(articlesData);
@@ -278,12 +280,17 @@ export function DataProvider({
 
   const refreshFromServer = useCallback(async (includeAdmin = false) => {
     try {
-      const endpoint = includeAdmin ? '/api/cms?admin=true' : '/api/cms';
+      const endpoint = includeAdmin ? '/api/cms?admin=true&lite=1' : '/api/cms?lite=1';
       const res = await fetch(endpoint, { cache: 'no-store' });
       if (!res.ok) return;
       const payload = await res.json();
 
-      if (payload.doctors) setDoctors(sanitizeDoctors(payload.doctors));
+      if (typeof payload.doctorCount === 'number') {
+        setDoctorCount(payload.doctorCount);
+      }
+      if (Array.isArray(payload.doctors) && payload.doctors.length > 0) {
+        setDoctors(sanitizeDoctors(payload.doctors));
+      }
       if (payload.hospitals) setHospitals(sanitizeHospitals(payload.hospitals));
       if (payload.treatments) setTreatments(payload.treatments);
       if (payload.stories) setStories(sanitizeStories(payload.stories));
@@ -360,7 +367,6 @@ export function DataProvider({
       const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed.doctors) setDoctors(sanitizeDoctors(parsed.doctors));
         if (parsed.treatments?.length) setTreatments(parsed.treatments);
         if (parsed.stories) setStories(sanitizeStories(parsed.stories));
         if (parsed.articles?.length) setArticles(parsed.articles);
@@ -385,14 +391,13 @@ export function DataProvider({
     }
   }, [refreshFromServer, refreshFromSupabase]);
 
-  // Lightweight local cache mirror (excluding sensitive inquiries & tokens)
+  // Lightweight local cache mirror (excluding large doctors list, inquiries & tokens)
   useEffect(() => {
     if (!isLoaded) return;
     try {
       localStorage.setItem(
         LOCAL_STORAGE_KEY,
         JSON.stringify({
-          doctors,
           treatments,
           stories,
           articles,
@@ -405,36 +410,63 @@ export function DataProvider({
     } catch {
       // ignore storage quota errors
     }
-  }, [doctors, treatments, stories, articles, hospitals, pages, sections, socialVideos, isLoaded]);
+  }, [treatments, stories, articles, hospitals, pages, sections, socialVideos, isLoaded]);
 
-  // Doctor CRUD
+  // Doctor CRUD — single-doctor API endpoints so scaling to 2,500+ profiles never dumps one giant JSON
   const addDoctor = async (doc: Doctor) => {
     const nextDoc = { ...doc, updatedAt: new Date().toISOString() };
-    const nextList = [nextDoc, ...doctors];
-    setDoctors(nextList);
     setSyncStatus('syncing');
-    const okServer = await persistCmsEntity('doctors', nextList);
-    const okDb = isSupabaseConfigured ? await upsertDoctorToDb(nextDoc) : true;
-    setSyncStatus(okServer && okDb ? 'synced' : 'error');
+    try {
+      const res = await fetch('/api/doctors', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ doctor: nextDoc }),
+      });
+      const json = await res.json().catch(() => null);
+      const savedDoc: Doctor = json?.doctor || nextDoc;
+      setDoctors((prev) => [savedDoc, ...prev.filter((d) => d.id !== savedDoc.id)]);
+      setDoctorCount((c) => c + 1);
+      const okDb = isSupabaseConfigured ? await upsertDoctorToDb(savedDoc) : true;
+      setSyncStatus(res.ok && okDb ? 'synced' : 'error');
+    } catch {
+      setSyncStatus('error');
+    }
   };
 
   const updateDoctor = async (doc: Doctor) => {
     const nextDoc = { ...doc, updatedAt: new Date().toISOString() };
-    const nextList = doctors.map((d) => (d.id === nextDoc.id ? nextDoc : d));
-    setDoctors(nextList);
     setSyncStatus('syncing');
-    const okServer = await persistCmsEntity('doctors', nextList);
-    const okDb = isSupabaseConfigured ? await upsertDoctorToDb(nextDoc) : true;
-    setSyncStatus(okServer && okDb ? 'synced' : 'error');
+    try {
+      const res = await fetch(`/api/doctors/${encodeURIComponent(nextDoc.id)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(nextDoc),
+      });
+      const json = await res.json().catch(() => null);
+      const savedDoc: Doctor = json?.doctor || nextDoc;
+      setDoctors((prev) => prev.map((d) => (d.id === savedDoc.id ? savedDoc : d)));
+      const okDb = isSupabaseConfigured ? await upsertDoctorToDb(savedDoc) : true;
+      setSyncStatus(res.ok && okDb ? 'synced' : 'error');
+    } catch {
+      setSyncStatus('error');
+    }
   };
 
   const deleteDoctor = async (id: string) => {
-    const nextList = doctors.filter((d) => d.id !== id);
-    setDoctors(nextList);
     setSyncStatus('syncing');
-    const okServer = await persistCmsEntity('doctors', nextList);
-    const okDb = isSupabaseConfigured ? await deleteDoctorFromDb(id) : true;
-    setSyncStatus(okServer && okDb ? 'synced' : 'error');
+    try {
+      const res = await fetch(`/api/doctors/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      });
+      if (res.ok) {
+        setDoctors((prev) => prev.filter((d) => d.id !== id));
+        setDoctorCount((c) => Math.max(0, c - 1));
+      }
+      const okDb = isSupabaseConfigured ? await deleteDoctorFromDb(id) : true;
+      setSyncStatus(res.ok && okDb ? 'synced' : 'error');
+    } catch {
+      setSyncStatus('error');
+    }
   };
 
   // Treatment CRUD
@@ -735,6 +767,7 @@ export function DataProvider({
     <DataContext.Provider
       value={{
         doctors,
+        doctorCount,
         treatments,
         stories,
         articles,

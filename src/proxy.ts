@@ -10,6 +10,15 @@ import {
 const PUBLIC_FILE_RE =
   /\.(?:png|jpg|jpeg|gif|webp|avif|svg|ico|css|js|map|woff|woff2|ttf|eot|txt|xml|json)$/i;
 
+function safeRedirectDestination(targetPath: string, search: string, baseUrl: string): URL | string {
+  const safePath = targetPath.startsWith('http')
+    ? targetPath
+    : targetPath;
+  const encoded = /[^\x20-\x7E]/.test(safePath) ? encodeURI(safePath) : safePath;
+  if (encoded.startsWith('http')) return encoded;
+  return new URL(`${encoded}${search}`, baseUrl);
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
@@ -31,9 +40,7 @@ export async function proxy(request: NextRequest) {
     const matchedRedirect = findMatchingRedirect(pathname);
     if (matchedRedirect) {
       incrementRedirectHit(matchedRedirect.id);
-      const destination = matchedRedirect.toPath.startsWith('http')
-        ? matchedRedirect.toPath
-        : new URL(`${matchedRedirect.toPath}${search}`, request.url);
+      const destination = safeRedirectDestination(matchedRedirect.toPath, search, request.url);
       return NextResponse.redirect(destination, matchedRedirect.statusCode);
     }
   }
@@ -105,7 +112,7 @@ export async function proxy(request: NextRequest) {
   // Canonicalize explicit /ar prefix -> /... via 301 permanent redirect
   if (pathname === '/ar' || pathname.startsWith('/ar/')) {
     const stripped = pathname === '/ar' ? '/' : pathname.slice(3);
-    const redirectUrl = new URL(`${stripped}${search}`, request.url);
+    const redirectUrl = safeRedirectDestination(stripped, search, request.url);
     return NextResponse.redirect(redirectUrl, 301);
   }
 

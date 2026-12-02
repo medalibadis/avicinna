@@ -5,13 +5,20 @@ import { NextResponse } from 'next/server';
 import { getMedicalFilesDirectory } from '@/lib/cmsStore';
 import { getClientIp } from '@/lib/rateLimit';
 
-const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB per medical report / imaging file
+const MAX_FILE_BYTES = 20 * 1024 * 1024; // 20 MB per medical report / imaging file
 const ALLOWED_TYPES = new Map<string, string>([
   ['application/pdf', '.pdf'],
   ['image/jpeg', '.jpg'],
   ['image/jpg', '.jpg'],
   ['image/png', '.png'],
   ['image/webp', '.webp'],
+]);
+const ALLOWED_EXT = new Map<string, string>([
+  ['.pdf', '.pdf'],
+  ['.jpg', '.jpg'],
+  ['.jpeg', '.jpg'],
+  ['.png', '.png'],
+  ['.webp', '.webp'],
 ]);
 
 const uploadWindow = new Map<string, { count: number; resetAt: number }>();
@@ -46,12 +53,14 @@ export async function POST(req: Request) {
 
     if (file.size === 0 || file.size > MAX_FILE_BYTES) {
       return NextResponse.json(
-        { error: 'Medical file must be between 1 byte and 10 MB' },
+        { error: 'Medical file must be between 1 byte and 20 MB' },
         { status: 413 }
       );
     }
 
-    const ext = ALLOWED_TYPES.get(file.type);
+    const ext =
+      ALLOWED_TYPES.get(file.type) ||
+      ALLOWED_EXT.get(path.extname(file.name || '').toLowerCase());
     if (!ext) {
       return NextResponse.json(
         { error: 'Only PDF, JPG, PNG, and WebP medical reports or scans are permitted' },

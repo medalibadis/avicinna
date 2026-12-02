@@ -4,7 +4,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { ChevronLeft, ChevronRight, AlertCircle } from 'lucide-react';
 import type { Metadata } from 'next';
 import { fetchWordPressPostBySlug, fetchWordPressPosts } from '@/lib/wordpress';
-import { readCmsStore } from '@/lib/cmsStore';
+import { getDoctorBySlugOrId } from '@/lib/cmsStore';
 import { ArticleFaqAccordion } from '@/components/blog/ArticleInteractive';
 import { ArticleReaderClient } from '@/components/blog/ArticleReaderClient';
 import {
@@ -90,12 +90,11 @@ export default async function ArticleDetailPage({ params }: Props) {
     permanentRedirect(getLocalizedEntityPath('blog', article, lang));
   }
 
-  const store = readCmsStore();
   const linkedDoctor = article.authorDoctorId
-    ? store.doctors.find((d) => d.id === article.authorDoctorId)
+    ? getDoctorBySlugOrId(article.authorDoctorId) || undefined
     : undefined;
   const reviewerDoctor = article.medicalReviewer?.doctorId
-    ? store.doctors.find((d) => d.id === article.medicalReviewer?.doctorId)
+    ? getDoctorBySlugOrId(article.medicalReviewer.doctorId) || undefined
     : undefined;
 
   const allPostsRes = await fetchWordPressPosts({ perPage: 10 });
@@ -136,7 +135,7 @@ export default async function ArticleDetailPage({ params }: Props) {
           },
           {
             q: `How long should I stay in Istanbul for ${article.categoryName.en}?`,
-            a: 'Most care plans require a 5 to 10 day stay depending on inpatient recovery, with VIP airport pickup and dedicated interpreters included.',
+            a: 'Most care plans require a 5 to 10 day stay depending on inpatient recovery, with coordinated airport pickup and dedicated interpreters included.',
           },
           {
             q: 'How can I receive a complimentary second medical opinion?',
@@ -170,12 +169,14 @@ export default async function ArticleDetailPage({ params }: Props) {
     reviewerDoctor?.name[lang] ||
     article.medicalReviewer?.name[lang] ||
     article.medicalReviewer?.name.en ||
-    'Prof. Dr. Serdar Turhal';
+    article.medicalReviewer?.name.ar ||
+    '';
   const reviewerRole =
     reviewerDoctor?.title[lang] ||
     article.medicalReviewer?.role[lang] ||
     article.medicalReviewer?.role.en ||
-    'Senior Oncology & Medical Board Chair';
+    article.medicalReviewer?.role.ar ||
+    '';
   const reviewerProfileUrl = reviewerDoctor
     ? `${baseUrl}${getLocalizedEntityPath('doctors', reviewerDoctor, lang)}`
     : undefined;
@@ -207,16 +208,20 @@ export default async function ArticleDetailPage({ params }: Props) {
             name: article.sourceHospital[lang] || article.sourceHospital.ar,
           },
         },
-        reviewedBy: {
-          '@type': 'Person',
-          name: reviewerName,
-          jobTitle: reviewerRole,
-          ...(reviewerProfileUrl ? { url: reviewerProfileUrl } : {}),
-          worksFor: {
-            '@type': 'MedicalOrganization',
-            name: 'AVICINNA Medical Board',
-          },
-        },
+        ...(reviewerName.trim()
+          ? {
+              reviewedBy: {
+                '@type': 'Person',
+                name: reviewerName.trim(),
+                ...(reviewerRole.trim() ? { jobTitle: reviewerRole.trim() } : {}),
+                ...(reviewerProfileUrl ? { url: reviewerProfileUrl } : {}),
+                worksFor: {
+                  '@type': 'MedicalOrganization',
+                  name: 'AVICINNA Medical Board',
+                },
+              },
+            }
+          : {}),
         publisher: {
           '@id': 'https://avicinna.com/#organization',
         },
@@ -290,7 +295,12 @@ export default async function ArticleDetailPage({ params }: Props) {
         </div>
 
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mt-2 space-y-8">
-          <ArticleReaderClient article={article} forcedLang={lang} />
+          <ArticleReaderClient
+            article={article}
+            forcedLang={lang}
+            linkedAuthorDoctor={linkedDoctor}
+            linkedReviewerDoctor={reviewerDoctor}
+          />
 
           <ArticleFaqAccordion
             faqs={faqs}

@@ -66,7 +66,7 @@ export function ContactView() {
       notesLabel: 'وصف الحالة المرضية أو تفاصيل الاستفسار',
       notesPlaceholder: 'اذكر الأعراض، التشخيص الحالي، أو أي أسئلة تود طرحها على الطبيب الاستشاري...',
       fileLabel: 'إرفاق تقارير طبية أو صور أشعة (PDF / صور - اختياري)',
-      fileHint: 'انقر لاختيار ملفات (بحد أقصى 10 ميجابايت لكل ملف)',
+      fileHint: 'انقر لاختيار ملفات (بحد أقصى 20 ميجابايت لكل ملف)',
       submitBtn: 'إرسال طلب الاستشارة المجانية',
       submitting: 'جاري الإرسال...',
       successTitle: 'تم استلام طلبكم بنجاح!',
@@ -90,7 +90,7 @@ export function ContactView() {
         },
         {
           q: 'كيف يتم الاستقبال في مطار إسطنبول؟',
-          a: 'ينتظركم سائقنا الخاص في المطار بلافتة تحمل اسمكم بسيارة VIP لنقلكم مباشرة إلى الفندق أو المستشفى.',
+          a: 'ينتظركم سائقنا الخاص في المطار بلافتة تحمل اسمكم بسيارة خاصة لنقلكم مباشرة إلى الفندق أو المستشفى.',
         },
         {
           q: 'هل هناك أي رسوم مسبقة للاستشارة الأولى؟',
@@ -113,7 +113,7 @@ export function ContactView() {
       notesLabel: 'Condition Summary / Medical Questions',
       notesPlaceholder: 'Briefly describe current symptoms, prior diagnoses, or specific questions...',
       fileLabel: 'Attach Medical Reports / Scans (PDF / Images - Optional)',
-      fileHint: 'Click to upload medical files (max 10 MB per file)',
+      fileHint: 'Click to upload medical files (max 20 MB per file)',
       submitBtn: 'Submit Free Assessment Request',
       submitting: 'Submitting...',
       successTitle: 'Your Request Has Been Received!',
@@ -137,7 +137,7 @@ export function ContactView() {
         },
         {
           q: 'How does airport reception work in Istanbul?',
-          a: 'Our private chauffeur greets you at Istanbul Airport with a personalized name sign and VIP vehicle.',
+          a: 'Our private chauffeur greets you at Istanbul Airport with a personalized name sign and private vehicle.',
         },
         {
           q: 'Is the preliminary second opinion really free?',
@@ -160,7 +160,7 @@ export function ContactView() {
       notesLabel: 'Description des Symptômes / Antécédents',
       notesPlaceholder: 'Détaillez votre diagnostic actuel ou vos questions pour le chirurgien...',
       fileLabel: 'Joindre des Comptes-Rendus Médicaux (PDF / Images - Optionnel)',
-      fileHint: 'Cliquez pour sélectionner vos fichiers médicaux (max 10 Mo par fichier)',
+      fileHint: 'Cliquez pour sélectionner vos fichiers médicaux (max 20 Mo par fichier)',
       submitBtn: 'Envoyer ma Demande Gratuite',
       submitting: 'Envoi en cours...',
       successTitle: 'Demande Reçue avec Succès !',
@@ -184,7 +184,7 @@ export function ContactView() {
         },
         {
           q: 'Comment s’organise l’accueil à l’aéroport ?',
-          a: 'Un chauffeur privé vous accueille dès votre atterrissage à Istanbul en véhicule VIP.',
+          a: 'Un chauffeur privé vous accueille dès votre atterrissage à Istanbul en véhicule privé.',
         },
         {
           q: 'L’étude du dossier est-elle gratuite ?',

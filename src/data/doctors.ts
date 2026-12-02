@@ -49,12 +49,13 @@ export interface Doctor {
     en: string;
     fr: string;
   };
-  experienceYears: number;
+  experienceYears?: number;
   image: string;
-  rating: number;
-  reviewCount: number;
+  rating?: number;
+  reviewCount?: number;
   surgeriesCount?: number;
   publicationsCount?: number;
+  isHidden?: boolean;
   languages: string[];
   biography: {
     ar: string;
@@ -463,9 +464,9 @@ export const doctorsData: Doctor[] = [
     reviewCount: 312,
     languages: ['العربية (مترجم)', 'English', 'Türkçe'],
     biography: {
-      ar: 'يُعد البروفيسور ألبير دميرباش من أعظم جراحي زراعة الأعضاء في العالم. أجرى أكثر من 5000 عملية زراعة كلى وكبد بنسب نجاح تفوق 98% في ميموريال شيشلي.',
-      en: 'Prof. Dr. Alper Demirbas is a globally recognized living-donor organ transplant pioneer with more than 5,000 successful kidney and liver transplants at Memorial Şişli Hospital.',
-      fr: 'Le Prof. Dr. Alper Demirbas est un pionnier mondial de la greffe d’organes donneur vivant, ayant réalisé plus de 5 000 greffes de rein et de foie à Memorial Şişli.',
+      ar: 'يُعد البروفيسور ألبير دميرباش من أبرز جراحي زراعة الأعضاء في العالم، وهو متخصص في جراحات زراعة الكلى والكبد في مستشفى ميموريال شيشلي.',
+      en: 'Prof. Dr. Alper Demirbas is a globally recognized living-donor organ transplant pioneer specializing in kidney and liver transplantation at Memorial Şişli Hospital.',
+      fr: 'Le Prof. Dr. Alper Demirbas est un pionnier mondial de la greffe d’organes donneur vivant, spécialisé dans la transplantation rénale et hépatique à l’hôpital Memorial Şişli.',
     },
     areasOfExpertise: {
       ar: ['زراعة الكلى من متبرع حي للبالغين والأطفال', 'زراعة الكبد من متبرع حي', 'جراحة الأوعية الدموية الدقيقة للزراعة', 'زراعة الكلى عبر فصائل الدم غير المتطابقة'],

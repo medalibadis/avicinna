@@ -30,6 +30,26 @@ export async function getAuthenticatedSessionFromCookies(): Promise<AdminSession
   };
 }
 
+export async function verifySessionFromRequest(
+  request: Request
+): Promise<AdminSessionPayload | null> {
+  const token = extractTokenFromRequest(request);
+  const payload = await verifyAdminSessionToken(token);
+  if (!payload) return null;
+
+  const user = findUserById(payload.userId);
+  if (!user || !user.isActive || user.tokenVersion !== payload.tokenVersion) {
+    return null;
+  }
+
+  return {
+    ...payload,
+    role: user.role,
+    username: user.username,
+    fullName: user.fullName,
+  };
+}
+
 export async function requireApiAuth(
   request: Request,
   allowedRoles?: AdminRole[]
@@ -37,24 +57,15 @@ export async function requireApiAuth(
   | { ok: true; session: AdminSessionPayload }
   | { ok: false; response: NextResponse }
 > {
-  const token = extractTokenFromRequest(request);
-  const payload = await verifyAdminSessionToken(token);
-  if (!payload) {
+  const session = await verifySessionFromRequest(request);
+  if (!session) {
     return {
       ok: false,
       response: NextResponse.json({ error: 'Unauthorized: authentication required' }, { status: 401 }),
     };
   }
 
-  const user = findUserById(payload.userId);
-  if (!user || !user.isActive || user.tokenVersion !== payload.tokenVersion) {
-    return {
-      ok: false,
-      response: NextResponse.json({ error: 'Session invalidated or account inactive' }, { status: 401 }),
-    };
-  }
-
-  if (allowedRoles && !allowedRoles.includes(user.role)) {
+  if (allowedRoles && !allowedRoles.includes(session.role)) {
     return {
       ok: false,
       response: NextResponse.json(
@@ -66,12 +77,7 @@ export async function requireApiAuth(
 
   return {
     ok: true,
-    session: {
-      ...payload,
-      role: user.role,
-      username: user.username,
-      fullName: user.fullName,
-    },
+    session,
   };
 }
 

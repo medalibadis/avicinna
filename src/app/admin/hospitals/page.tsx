@@ -279,13 +279,14 @@ const hospitalsDict = {
 function HospitalsContent() {
   const {
     hospitals,
-    doctors,
+    doctorCount,
     treatments,
     addHospital,
     updateHospital,
     deleteHospital,
     addDoctor,
   } = useData();
+  const [hospitalModalDoctors, setHospitalModalDoctors] = useState<typeof import('@/data/doctors').doctorsData>([]);
   const { language, direction } = useLanguage();
   const langKey = language === 'ar' || language === 'en' || language === 'fr' ? language : 'ar';
   const d = hospitalsDict[langKey];
@@ -365,7 +366,7 @@ function HospitalsContent() {
 
   // Metrics
   const totalHospitals = hospitals.length;
-  const totalAffiliatedDoctors = doctors.filter((doc) => doc.hospitalId).length;
+  const totalAffiliatedDoctors = doctorCount;
   const totalBeds = hospitals.reduce((acc, h) => acc + (h.bedsCount || 0), 0);
   const totalIcuBeds = hospitals.reduce((acc, h) => acc + (h.icuBedsCount || 0), 0);
   const jciAccreditedCount = hospitals.filter((h) => h.accreditationBadge === 'JCI' || h.accreditation?.includes('JCI')).length;
@@ -406,6 +407,7 @@ function HospitalsContent() {
     setSelectedSpecialties(['cardiac-surgery', 'oncology', 'neurosurgery', 'orthopedics', 'organ-transplant']);
     setSlugs({ ar: '', fr: '', en: '' });
     setSeo({ ar: {}, fr: {}, en: {} });
+    setHospitalModalDoctors([]);
     setHospitalModalOpen(true);
   };
 
@@ -451,6 +453,13 @@ function HospitalsContent() {
       en: hosp.seo?.en || {},
     });
     setHospitalModalOpen(true);
+    setHospitalModalDoctors([]);
+    fetch(`/api/doctors?includeHidden=true&hospital=${encodeURIComponent(hosp.id)}&limit=100&facets=false`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (Array.isArray(j?.items)) setHospitalModalDoctors(j.items);
+      })
+      .catch(() => {});
   };
 
   // Deep-Linking: When user clicks a specific hospital from search (?edit=... or ?id=...)
@@ -1317,12 +1326,14 @@ function HospitalsContent() {
                   </div>
 
                   <div className="space-y-2">
-                    {doctors
-                      .filter((doc) => doc.hospitalId === editingHospital?.id || doc.hospitalSlug === editingHospital?.slug)
-                      .map((doc) => (
+                    {hospitalModalDoctors.map((doc) => (
                         <div key={doc.id} className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-2xl flex items-center justify-between border border-slate-100 dark:border-slate-700/80">
                           <div className="flex items-center gap-3">
-                            <img src={doc.image} alt={doc.name.ar} className="w-10 h-10 rounded-xl object-cover" />
+                            {doc.image ? (
+                              <img src={doc.image} alt={doc.name.ar} className="w-10 h-10 rounded-xl object-cover" />
+                            ) : (
+                              <div className="w-10 h-10 rounded-xl bg-slate-200 dark:bg-slate-700" />
+                            )}
                             <div>
                               <div className="text-xs font-bold text-slate-900 dark:text-white">{doc.name[langKey] || doc.name.ar}</div>
                               <div className="text-[10px] text-slate-500 dark:text-slate-400">{doc.title[langKey] || doc.title.ar}</div>

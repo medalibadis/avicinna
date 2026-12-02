@@ -193,7 +193,7 @@ function AdminTreatmentsContent() {
     setFullOverviewFr('Département d’excellence équipé des technologies chirurgicales de dernière génération.');
     setImageUrl('https://images.unsplash.com/photo-1579684385127-1ef15d508118?q=80&w=1200&auto=format&fit=crop');
     setConditionsRaw('الحالات المتقدمة, التشخيص الدقيق, الرعاية المتكاملة');
-    setWhyTurkeyRaw('نسب نجاح تفوق 98%, توفير مالي يصل إلى 60%, مستشفيات معتمدة دولياً JCI');
+    setWhyTurkeyRaw('مستشفيات معتمدة دولياً JCI, فرق جراحية متعددة التخصصات, تقنيات تشخيص وعلاج حديثة');
     setSlugs({ ar: '', fr: '', en: '' });
     setSeo({ ar: {}, fr: {}, en: {} });
     setModalOpen(true);

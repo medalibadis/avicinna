@@ -1,7 +1,7 @@
 # AVICINNA — Technical Handover, Deployment & Operations Guide
 
 ## 1. Source Code & GitHub Ownership Transfer
-- **Current Git Remote (`origin`):** `https://github.com/medalibadis/avicinna` (`main` branch, plus `backup/user-side-v1-stable`).
+- **Current Git Remote (`origin`):** `https://github.com/medalibadis/avicinna` (`main` branch).
 - **Transfer to Avicinna Account (preserving full history):**
   - **Option A (GitHub Ownership Transfer):** Current owner (`medalibadis`) -> Repository *Settings* -> *Danger Zone* -> *Transfer ownership* -> target Avicinna GitHub organization/account.
   - **Option B (Mirror Push):**
@@ -14,76 +14,86 @@
 
 ---
 
-## 2. How Publishing Works (Manual Hostinger Standalone Build + PM2)
-There is **no** GitHub Actions auto-deploy configured (`.github/` is absent). Production runs via **Next.js `output: 'standalone'` + PM2 (`ecosystem.config.cjs`)** on Node.js 20 on Hostinger.
+## 2. Production Runtime, Memory & Auto-Restart Architecture
+- **Node.js Runtime:** **Node.js 24** (`/opt/alt/alt-nodejs24/root/usr/bin/node` on Hostinger) — required for native built-in `node:sqlite` (`DatabaseSync`, zero C++ compilation needed).
+- **Memory & Request Limits:**
+  - `ecosystem.config.cjs` launches Next.js standalone with `--max-old-space-size=2048` (**2 GB Node heap**, `max_memory_restart: '1850M'`), `autorestart: true`, exponential backoff, and graceful `kill_timeout`.
+  - `next.config.ts` sets `experimental.proxyClientMaxBodySize: '20mb'`, `experimental.serverActions.bodySizeLimit: '20mb'`, and `images.unoptimized: true` (serves static images directly without `/_next/image` loopback bottlenecks).
+  - `public_html/index.php` reconstructs `multipart/form-data` payloads (`CURLFile` + nested form fields) up to **20 MB+** cleanly and waits up to 120s for uploads.
+- **Process Auto-Restart & Self-Healing:**
+  - `scripts/ensure_running.sh` checks `/api/health` (supporting both `127.0.0.1` and Hostinger container IP `213.130.145.126`), resurrects or restarts PM2 cleanly if down, logs tail errors to `$AVICINNA_DATA_DIR/watchdog.log`, and posts alerts to `UPTIME_ALERT_WEBHOOK` or Telegram (`TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`) if configured.
+  - On shared Hostinger environments (where `crontab` / `systemctl` may be disabled in the jail), `public_html/index.php` uses an atomic file lock (`restart.lock`) to invoke `scripts/ensure_running.sh` automatically on `502` / connection-refused errors and retries the request once recovered.
+  - **External Uptime Monitor (Recommended):** Configure free HTTP monitoring (UptimeRobot or Better Stack) against `https://avicinna.com/api/health` every 5 minutes (keyword/status HTTP 200). This both emails your team immediately on downtime AND automatically wakes/recovers `index.php` after host reboots.
 
-### Exact Publish Steps (Zero Data Loss)
-1. **Pull latest code** into the application directory on Hostinger (e.g., `/home/<user>/avicinna_app`), **never wiping persistent folders**:
+---
+
+## 3. Database Scaling Architecture (SQLite Normalized Tables)
+Built to scale smoothly to **2,500+ doctors**, articles, stories, and hospitals:
+- **SQLite (`$AVICINNA_DATA_DIR/avicinna.db`):** Uses built-in `node:sqlite` in WAL mode with normalized relational tables (`doctors`, `hospitals`, `treatments`, `articles`, `patient_stories`, `redirects`, `social_videos`, `sections`, `settings`, `inquiries`, `users`, `activity_logs`, `media_items`, `translation_cache`) plus indexes on `hospital_id`, `specialty_slug`, `is_hidden`, and `slug`.
+- **Automatic One-Time Migration:** On first boot with no `avicinna.db`, `src/lib/db.ts` backs up existing `store.json` to `store.json.pre-sqlite.bak` and imports every record atomically without data loss.
+- **Paginated Single-Doctor API (`src/app/api/doctors/`):**
+  - `GET /api/doctors?page=1&limit=24&hospital=...&specialty=...&search=...&visibility=visible|hidden|all&missingPhoto=1` returns paginated doctors, totals, and specialty/hospital facets.
+  - `POST /api/doctors` saves a **single doctor** (or executes bulk actions `hide-missing-photo` / `bulk-visibility`).
+  - `GET / PUT / PATCH / DELETE /api/doctors/[id]` reads, updates, or deletes a single doctor without rewriting the rest of the database.
+- **Zero-Dump Public & Admin Pages:** Public pages and `/api/cms?lite=1` query only the slices they render instead of serializing thousands of doctor objects per request.
+
+---
+
+## 4. Exact Publish Steps (Zero Data Loss)
+> Never run bare `git clean -fd` or overwrite `$AVICINNA_DATA_DIR` (`avicinna.db`, `store.json`, `medical-files/`, `media-uploads/`) or `.env.production`.
+
+**Important Note for Hostinger Shared Cloud Hosting:**
+`next build` (Turbopack / Webpack) spawns multi-process Rust/Jest workers during compilation, which can hit CloudLinux LVE `nproc`/`EAGAIN` limits if built directly on shared Hostinger. Build locally (or on a VPS / GitHub Actions runner) and deploy the compiled `.next/standalone` + `.next/static` bundle (or run `pack_and_deploy.py` from the workspace root):
+
+1. Build & typecheck locally with Node 24:
    ```bash
-   cd /home/<user>/avicinna_app
-   git fetch origin
-   git reset --hard origin/main
-   # IMPORTANT: never run bare `git clean -fd` without preserving persistent storage and env!
-   ```
-2. **Install dependencies & build standalone output:**
-   ```bash
-   npm ci
-   npx next typegen && npx tsc --noEmit
+   npx next typegen && npx tsc --noEmit --incremental false
    npm run build
    ```
-3. **Copy static assets & public directory into `.next/standalone`:**
+2. Copy static assets & public files into `.next/standalone`:
    ```bash
    mkdir -p .next/standalone/.next
    cp -rf .next/static .next/standalone/.next/static
    cp -rf public .next/standalone/public
-   cp -f .env.production .next/standalone/.env.production 2>/dev/null || true
    ```
-4. **(If offloading static assets to `public_html`):** sync `.next/static` to `$WEB_ROOT/_next/static/` and `public/*` to `$WEB_ROOT/`. Ensure reverse proxy routes `/api/*` and page routes cleanly to `127.0.0.1:3000`.
-5. **Restart PM2 in single-instance `fork` mode (`ecosystem.config.cjs`):**
+3. Upload `.next/standalone`, `.next/static`, `public`, and `scripts` to `/home/<user>/avicinna_app`, copy server `.env.production` into `.next/standalone/.env.production`, and sync static assets to Hostinger `public_html` (without deleting `.htaccess`, `index.php`, `.well-known`, or `uploads`):
    ```bash
+   WEB_ROOT="/home/<user>/domains/avicinna.com/public_html"
+   mkdir -p "$WEB_ROOT/_next/static"
+   cp -rf .next/static/* "$WEB_ROOT/_next/static/"
+   cp -rf public/* "$WEB_ROOT/"
+   ```
+4. Reload PM2 cleanly under Node 24 (`instances: 1`, `fork` mode):
+   ```bash
+   export PATH="/opt/alt/alt-nodejs24/root/usr/bin:$HOME/bin:$PATH"
    ./node_modules/.bin/pm2 reload ecosystem.config.cjs --update-env || ./node_modules/.bin/pm2 start ecosystem.config.cjs
    ./node_modules/.bin/pm2 save
    ```
-   > Why `instances: 1` (`fork`)? Local CMS writes (`store.json`), uploaded files, and rate-limit state live on disk/memory unless Supabase + Redis are enabled. Single-instance fork mode prevents concurrent-write race conditions.
 
 ---
 
-## 3. Environment Variables Reference
-See `.env.example` for the complete template:
-- **Required in Production:** `NEXT_PUBLIC_SITE_URL`, `ADMIN_SECRET`, `ADMIN_USER`, `ADMIN_PASSWORD`.
-- **Strongly Recommended:** `AVICINNA_DATA_DIR` (absolute path outside `/home/<user>/avicinna_app`, e.g. `/home/<user>/avicinna_persistent_data`, so redeploys never touch `store.json`, `medical-files/`, or `media-uploads/`).
-- **Optional (Supabase PostgreSQL & Storage):** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
-- **Optional (AI Translation):** `OPENAI_API_KEY` (when omitted, `/api/translate` uses free Google Translate -> MyMemory -> built-in glossary fallback).
-- **Optional (Alerts & Analytics — also editable in `/admin/settings`):** `RESEND_API_KEY`, `LEAD_ALERT_EMAIL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `NEXT_PUBLIC_GA4_ID`, `NEXT_PUBLIC_META_PIXEL_ID`.
-- **Legacy Optional (WordPress Bridge — Not Required):** `WORDPRESS_URL`, `NEXT_PUBLIC_WORDPRESS_URL`, `WORDPRESS_PREVIEW_SECRET`.
+## 5. SEO, Media & API Reference
+- **Health Check:** `GET /api/health` -> returns `{ status: "ok", uptimeSeconds, nodeVersion, sqlite, counts, memory }` (HTTP 200 when SQLite is healthy, HTTP 503 otherwise).
+- **SEO Routes:**
+  - `/doctors` & `/[lang]/doctors` — full SSR pagination (`?page=&specialty=&hospital=&search=`). Hidden (`isHidden`) photo-less doctors are excluded from browsable listings while remaining searchable and indexed in `sitemap.xml`.
+  - `/hospitals/[slug]` & `/[lang]/hospitals/[slug]` — lists hospital doctors grouped by specialty with links to both individual doctor profiles and dedicated `/hospitals/[slug]/[specialty]` landing pages.
+  - `/patient-stories` & `/stories` (`/stories` and `/stories/[slug]` permanently redirect with 308 to `/patient-stories`...) — supports `sourceHospitalId`, `sourceLink`, `treatmentSlug`, and `doctorIds`.
+  - `/sitemap.xml` — dynamically generated from SQLite across `ar`, `en`, and `fr` with `lastmod` for all doctors (including hidden), hospitals, hospital-specialty pages, treatments, articles, stories, and core pages.
+- **Media Uploads (`POST /api/media` & `POST /api/upload`):** Supports up to **20 MB** per file, stores SEO `alt`/`altAr`/`altEn`/`altFr` metadata in SQLite, and serves Media Library assets via `/api/media/file/<filename>`.
 
 ---
 
-## 4. Database, Uploaded Files & Access Control
-- **CMS Database:** When `NEXT_PUBLIC_SUPABASE_URL` & `NEXT_PUBLIC_SUPABASE_ANON_KEY` are configured, data dual-syncs with Supabase (`supabase/schema.sql`) and images upload to bucket `avicinna-media`. Without Supabase env vars (current local setup), all CMS content, RBAC users, redirects, and inquiries persist atomically in `$AVICINNA_DATA_DIR/store.json`.
-- **Public Images (Media Library):** Uploaded via `POST /api/media` (`admin`/`editor` only) -> stored in `$AVICINNA_DATA_DIR/media-uploads/` and served publicly via `/api/media/file/<filename>` (works in both dev and Hostinger standalone builds), or uploaded to Supabase Storage `avicinna-media` when configured.
-- **Patients' Medical Reports:** Uploaded via `POST /api/upload` (max 10 MB; PDF/JPG/PNG/WebP) -> stored **outside `public/`** inside `$AVICINNA_DATA_DIR/medical-files/`. Direct public URL access does not exist. Only authenticated staff with role `admin` or `coordinator` can download files via `/api/files/<id>`, and every download is logged in the Activity Log.
+## 6. Automated Backups & Restore
+`scripts/backup.sh` archives the entire `$AVICINNA_DATA_DIR` directory (including `avicinna.db`, `media-uploads/`, and `medical-files/`) and `.env.production`:
+- **Manual UI Backups:** `/admin/settings` -> *Database & Sync* -> **Export JSON Backup** (calls `/api/cms?admin=true&full=true`); `/admin/inquiries` -> **Export CSV**.
+- **Restore from Archive:**
+  ```bash
+  tar -xzf /home/<user>/avicinna_backups/avicinna-backup-YYYY-MM-DD_HH-MM-SS.tar.gz -C /tmp/avicinna_restore
+  cp -a /tmp/avicinna_restore/data/. /home/<user>/avicinna_persistent_data/
+  ./node_modules/.bin/pm2 restart avicinna-production
+  ```
 
 ---
 
-## 5. Automated Backups & Restore
-Use `scripts/backup.sh` via daily cron:
-```bash
-chmod +x /home/<user>/avicinna_app/scripts/backup.sh
-# Add to crontab (`crontab -e`):
-0 3 * * * AVICINNA_DATA_DIR=/home/<user>/avicinna_persistent_data /home/<user>/avicinna_app/scripts/backup.sh >> /home/<user>/avicinna_backups/backup.log 2>&1
-```
-**Manual UI Backups:** `/admin/settings` -> *Database & Sync* -> **Export JSON Backup**; `/admin/inquiries` -> **Export CSV**.
-
-**Restore from Archive:**
-```bash
-tar -xzf /home/<user>/avicinna_backups/avicinna-backup-YYYY-MM-DD_HH-MM-SS.tar.gz -C /tmp/avicinna_restore
-cp -a /tmp/avicinna_restore/data/. /home/<user>/avicinna_persistent_data/
-./node_modules/.bin/pm2 restart avicinna-production
-```
-
----
-
-## 6. WordPress Status
-The production Next.js site does **not** depend on WordPress (`https://cms.avicinna.com` is offline/unconfigured). Articles are stored, edited via Rich-Text Editor, and served directly inside Next.js. You may safely remove any leftover WordPress installation from Hostinger once verified no custom subdomains/redirects still rely on it, and leave `WORDPRESS_URL` unset in production env.
-
+## 7. WordPress Status
+The production Next.js site does **not** depend on WordPress (`https://cms.avicinna.com` is offline/unconfigured). Leave `WORDPRESS_URL` unset in `.env.production`.

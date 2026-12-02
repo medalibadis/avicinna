@@ -31,6 +31,10 @@ import {
   Activity,
   Loader2,
   Globe,
+  Eye,
+  EyeOff,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { ImageUploadField } from '@/components/admin/ImageUploadField';
@@ -350,7 +354,7 @@ const doctorsDict = {
 };
 
 function DoctorsContent() {
-  const { doctors, treatments, hospitals, addDoctor, updateDoctor, deleteDoctor } = useData();
+  const { treatments, hospitals, addDoctor, updateDoctor, deleteDoctor } = useData();
   const { language, direction } = useLanguage();
   const langKey = language === 'ar' || language === 'en' || language === 'fr' ? language : 'ar';
   const d = doctorsDict[langKey];
@@ -359,7 +363,32 @@ function DoctorsContent() {
 
   const [mounted, setMounted] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [specialtyFilter, setSpecialtyFilter] = useState<string>('all');
+  const [hospitalFilter, setHospitalFilter] = useState<string>('all');
+  const [visibilityFilter, setVisibilityFilter] = useState<'all' | 'visible' | 'hidden' | 'missing-photo'>('all');
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalDoctors, setTotalDoctors] = useState(0);
+  const [doctorsList, setDoctorsList] = useState<Doctor[]>([]);
+  const [isLoadingPage, setIsLoadingPage] = useState(true);
+  const [isBulkUpdating, setIsBulkUpdating] = useState(false);
+  const [facets, setFacets] = useState<{
+    specialties: Array<{ slug: string; name: { ar: string; en: string; fr: string }; count: number }>;
+    hospitals: Array<{ id: string; name: { ar: string; en: string; fr: string }; count: number }>;
+    totalVisible: number;
+    totalHidden: number;
+    totalAll: number;
+    missingPhotoCount: number;
+  }>({
+    specialties: [],
+    hospitals: [],
+    totalVisible: 0,
+    totalHidden: 0,
+    totalAll: 0,
+    missingPhotoCount: 0,
+  });
+
   const [modalOpen, setModalOpen] = useState(false);
   const [editingDoctor, setEditingDoctor] = useState<Doctor | null>(null);
   const [activeTab, setActiveTab] = useState<'basic' | 'bio' | 'career' | 'expertise' | 'education' | 'video' | 'seo'>('basic');
@@ -367,25 +396,24 @@ function DoctorsContent() {
   const [slugs, setSlugs] = useState<LocalizedSlugs>({ ar: '', fr: '', en: '' });
   const [seo, setSeo] = useState<LocalizedSeo>({ ar: {}, fr: {}, en: {} });
 
-  // Form State
+  // Form State (clean empty defaults when adding a new doctor)
   const [nameAr, setNameAr] = useState('');
   const [nameEn, setNameEn] = useState('');
   const [nameFr, setNameFr] = useState('');
   const [titleAr, setTitleAr] = useState('');
   const [titleEn, setTitleEn] = useState('');
   const [titleFr, setTitleFr] = useState('');
-  const [specialtySlug, setSpecialtySlug] = useState('cardiac-surgery');
+  const [specialtySlug, setSpecialtySlug] = useState('');
   const [hospitalId, setHospitalId] = useState('');
   const [hospitalAr, setHospitalAr] = useState('');
-  const [experienceYears, setExperienceYears] = useState(15);
-  const [rating, setRating] = useState(4.9);
-  const [reviewCount, setReviewCount] = useState(120);
-  const [surgeriesCount, setSurgeriesCount] = useState(2500);
-  const [publicationsCount, setPublicationsCount] = useState(45);
-  const [imageUrl, setImageUrl] = useState(
-    'https://images.unsplash.com/photo-1622253692010-333f2da6031d?q=80&w=800&auto=format&fit=crop'
-  );
-  const [languages, setLanguages] = useState<string[]>(['العربية (مترجم)', 'English', 'Türkçe']);
+  const [experienceYears, setExperienceYears] = useState('');
+  const [rating, setRating] = useState('');
+  const [reviewCount, setReviewCount] = useState('');
+  const [surgeriesCount, setSurgeriesCount] = useState('');
+  const [publicationsCount, setPublicationsCount] = useState('');
+  const [imageUrl, setImageUrl] = useState('');
+  const [isHidden, setIsHidden] = useState(false);
+  const [languages, setLanguages] = useState<string[]>([]);
   const [customLanguageInput, setCustomLanguageInput] = useState('');
 
   // Tab 2: Biographies
@@ -419,12 +447,71 @@ function DoctorsContent() {
     setMounted(true);
   }, []);
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchQuery);
+      setPage(1);
+    }, 220);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  const fetchDoctorsPage = React.useCallback(async () => {
+    setIsLoadingPage(true);
+    try {
+      const params = new URLSearchParams({
+        includeHidden: 'true',
+        facets: 'true',
+        page: String(page),
+        limit: '24',
+      });
+      if (debouncedSearch.trim()) params.set('search', debouncedSearch.trim());
+      if (specialtyFilter !== 'all') params.set('specialty', specialtyFilter);
+      if (hospitalFilter !== 'all') params.set('hospital', hospitalFilter);
+      if (visibilityFilter === 'hidden') params.set('visibility', 'hidden');
+      else if (visibilityFilter === 'visible') params.set('visibility', 'visible');
+      else if (visibilityFilter === 'missing-photo') params.set('missingPhoto', 'true');
+
+      const res = await fetch(`/api/doctors?${params.toString()}`, { cache: 'no-store' });
+      if (res.ok) {
+        const json = await res.json();
+        setDoctorsList(Array.isArray(json.items) ? json.items : []);
+        setTotalDoctors(Number(json.total || 0));
+        setTotalPages(Math.max(1, Number(json.totalPages || 1)));
+        if (json.facets) setFacets(json.facets);
+      }
+    } catch (err) {
+      console.error('Failed loading paginated doctors:', err);
+    } finally {
+      setIsLoadingPage(false);
+    }
+  }, [page, debouncedSearch, specialtyFilter, hospitalFilter, visibilityFilter]);
+
+  useEffect(() => {
+    fetchDoctorsPage();
+  }, [fetchDoctorsPage]);
+
+  const allSpecialtyOptions = React.useMemo(() => {
+    const map = new Map<string, { slug: string; name: { ar: string; en: string; fr: string }; count: number }>();
+    for (const tr of treatments) {
+      map.set(tr.slug, { slug: tr.slug, name: tr.title, count: 0 });
+    }
+    for (const f of facets.specialties) {
+      const existing = map.get(f.slug);
+      map.set(f.slug, {
+        slug: f.slug,
+        name: existing?.name || f.name,
+        count: f.count,
+      });
+    }
+    return Array.from(map.values()).sort((a, b) => b.count - a.count);
+  }, [treatments, facets.specialties]);
+
   const showToast = (msg: string) => {
     setNotification(msg);
     setTimeout(() => setNotification(null), 3500);
   };
 
-  // Open Modal for New Doctor
+  // Open Modal for New Doctor — STARTS COMPLETELY EMPTY (zero pre-filled stats, bio, career, or photo)
   const openAddModal = () => {
     setEditingDoctor(null);
     setActiveTab('basic');
@@ -432,74 +519,38 @@ function DoctorsContent() {
     setNameAr('');
     setNameEn('');
     setNameFr('');
-    setTitleAr('استشاري جراحة متقدمة وأورام في إسطنبول');
-    setTitleEn('Consultant Specialist Surgeon');
-    setTitleFr('Chirurgien Spécialiste Consultant');
+    setTitleAr('');
+    setTitleEn('');
+    setTitleFr('');
 
-    const firstTreatment = treatments[0]?.slug || 'cardiac-surgery';
-    setSpecialtySlug(firstTreatment);
+    setSpecialtySlug(treatments[0]?.slug || '');
+    setHospitalId('');
+    setHospitalAr('');
 
-    const firstHosp = hospitals[0];
-    setHospitalId(firstHosp?.id || 'acibadem-altunizade');
-    setHospitalAr(firstHosp?.name.ar || 'مستشفى أجيبادم ألتونيزاده');
-
-    setExperienceYears(18);
-    setRating(4.9);
-    setReviewCount(140);
-    setSurgeriesCount(3200);
-    setPublicationsCount(50);
-    setImageUrl('https://images.unsplash.com/photo-1622253692010-333f2da6031d?q=80&w=800&auto=format&fit=crop');
-    setLanguages(['العربية (مترجم)', 'English', 'Türkçe']);
+    setExperienceYears('');
+    setRating('');
+    setReviewCount('');
+    setSurgeriesCount('');
+    setPublicationsCount('');
+    setImageUrl('');
+    setIsHidden(false);
+    setLanguages([]);
     setCustomLanguageInput('');
 
-    setBioAr(
-      'استشاري رائد في تركيا يتمتع بسجل استثنائي يمتد لأكثر من 18 عاماً في إجراء العمليات الجراحية المتقدمة وفق أحدث البروتوكولات الطبية الدولية.'
-    );
-    setBioEn(
-      'Distinguished consultant surgeon with over 18 years of clinical leadership in performing advanced surgical procedures under international accreditation.'
-    );
-    setBioFr(
-      'Chirurgien consultant émérite avec plus de 18 ans d’expérience clinique dans les interventions de haute précision à Istanbul.'
-    );
+    setBioAr('');
+    setBioEn('');
+    setBioFr('');
 
-    setCareerList([
-      {
-        period: '2019 - الحالي',
-        roleAr: 'استشاري أول ورئيس الفريق الجراحي',
-        roleEn: 'Senior Consultant & Surgical Team Lead',
-        instAr: firstHosp?.name.ar || 'مستشفى أجيبادم ألتونيزاده - إسطنبول',
-        instEn: firstHosp?.name.en || 'Acıbadem Altunizade Hospital - Istanbul',
-      },
-      {
-        period: '2014 - 2019',
-        roleAr: 'أخصائي جراحة متقدمة',
-        roleEn: 'Advanced Surgery Specialist',
-        instAr: 'المركز الطبي التخصصي الجامعي - تركيا',
-        instEn: 'University Specialty Medical Center - Turkey',
-      },
-    ]);
-
-    setExpertiseList(['جراحة دقيقة بالمنظار', 'استشارات تخصصية معقدة', 'علاج الحالات المتقدمة']);
+    setCareerList([]);
+    setExpertiseList([]);
     setNewExpertiseInput('');
-    setProceduresList(['الجراحة طفيفة التوغل', 'العمليات الدقيقة بالروبوت', 'إعادة التأهيل الجراحي المتقدم']);
+    setProceduresList([]);
     setNewProcedureInput('');
-    setEducationList([
-      'كلية الطب - جامعة إسطنبول (مرتبة الشرف)',
-      'تخصص الجراحة المتقدمة - المشافي الجامعية في تركيا',
-      'زمالة الجراحة الدولية المتطورة',
-    ]);
+    setEducationList([]);
     setNewEducationInput('');
-    setMembershipsList([
-      'الجمعية الطبية التركية (TTB)',
-      'الجمعية الأوروبية للجراحة التخصصية (ES)',
-      'الجمعية الدولية لجراحة الأعضاء المتقدمة',
-    ]);
+    setMembershipsList([]);
     setNewMembershipInput('');
-    setTechnologiesList([
-      'روبوت دافنشي Xi الجراحي',
-      'غرف العمليات الهجينة الذكية',
-      'نظام الملاحة الجراحية ثلاثي الأبعاد',
-    ]);
+    setTechnologiesList([]);
     setNewTechnologyInput('');
     setVideoUrl('');
     setVideoTitleAr('');
@@ -525,23 +576,24 @@ function DoctorsContent() {
 
     setSpecialtySlug(doc.specialtySlug);
 
-    const currentHosp = hospitals.find((h) => h.id === doc.hospitalId || h.slug === doc.hospitalSlug) || hospitals[0];
-    setHospitalId(doc.hospitalId || currentHosp?.id || 'acibadem-altunizade');
-    setHospitalAr(doc.hospital.ar || currentHosp?.name.ar || '');
+    const currentHosp = hospitals.find((h) => h.id === doc.hospitalId || h.slug === doc.hospitalSlug);
+    setHospitalId(doc.hospitalId || currentHosp?.id || '');
+    setHospitalAr(doc.hospital?.ar || currentHosp?.name.ar || '');
 
-    setExperienceYears(doc.experienceYears);
-    setRating(doc.rating);
-    setReviewCount(doc.reviewCount);
-    setSurgeriesCount(doc.surgeriesCount || 2500);
-    setPublicationsCount(doc.publicationsCount || 40);
-    setImageUrl(doc.image);
+    setExperienceYears(doc.experienceYears && doc.experienceYears > 0 ? String(doc.experienceYears) : '');
+    setRating(doc.rating && doc.rating > 0 ? String(doc.rating) : '');
+    setReviewCount(doc.reviewCount && doc.reviewCount > 0 ? String(doc.reviewCount) : '');
+    setSurgeriesCount(doc.surgeriesCount && doc.surgeriesCount > 0 ? String(doc.surgeriesCount) : '');
+    setPublicationsCount(doc.publicationsCount && doc.publicationsCount > 0 ? String(doc.publicationsCount) : '');
+    setImageUrl(doc.image || '');
+    setIsHidden(Boolean(doc.isHidden));
 
-    setLanguages(doc.languages && doc.languages.length > 0 ? doc.languages : ['العربية (مترجم)', 'English', 'Türkçe']);
+    setLanguages(doc.languages && doc.languages.length > 0 ? doc.languages : []);
     setCustomLanguageInput('');
 
-    setBioAr(doc.biography.ar || '');
-    setBioEn(doc.biography.en || '');
-    setBioFr(doc.biography.fr || doc.biography.en || '');
+    setBioAr(doc.biography?.ar || '');
+    setBioEn(doc.biography?.en || '');
+    setBioFr(doc.biography?.fr || doc.biography?.en || '');
 
     if (doc.careerHistory && doc.careerHistory.length > 0) {
       setCareerList(
@@ -554,15 +606,7 @@ function DoctorsContent() {
         }))
       );
     } else {
-      setCareerList([
-        {
-          period: '2019 - الحالي',
-          roleAr: doc.title.ar,
-          roleEn: doc.title.en,
-          instAr: doc.hospital.ar,
-          instEn: doc.hospital.en,
-        },
-      ]);
+      setCareerList([]);
     }
 
     setExpertiseList(doc.areasOfExpertise?.ar ? [...doc.areasOfExpertise.ar] : []);
@@ -604,15 +648,19 @@ function DoctorsContent() {
 
   // Deep-Linking: When user clicks a specific doctor from search (?edit=... or ?id=...)
   useEffect(() => {
-    if (targetDoctorId && doctors.length > 0) {
-      const targetDoc = doctors.find((item) => item.id === targetDoctorId || item.slug === targetDoctorId);
-      if (targetDoc) {
-        openEditModal(targetDoc);
-        const nameToSearch = targetDoc.name?.[langKey] || targetDoc.name?.ar || targetDoc.name?.en || '';
-        setSearchQuery(nameToSearch);
-      }
-    }
-  }, [targetDoctorId, doctors]);
+    if (!targetDoctorId) return;
+    fetch(`/api/doctors/${encodeURIComponent(targetDoctorId)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (json?.doctor) {
+          openEditModal(json.doctor);
+          const nameToSearch =
+            json.doctor.name?.[langKey] || json.doctor.name?.ar || json.doctor.name?.en || '';
+          setSearchQuery(nameToSearch);
+        }
+      })
+      .catch(() => {});
+  }, [targetDoctorId]);
 
   const addCareerItem = () => {
     setCareerList([
@@ -746,45 +794,40 @@ function DoctorsContent() {
       return;
     }
 
-    const finalTitleAr = titleAr.trim() || titleFr.trim() || titleEn.trim() || 'استشاري جراحة';
-    const finalTitleEn = titleEn.trim() || titleFr.trim() || titleAr.trim() || 'Consultant Specialist';
-    const finalTitleFr = titleFr.trim() || titleEn.trim() || titleAr.trim() || 'Chirurgien Spécialiste';
+    const finalTitleAr = titleAr.trim() || titleEn.trim() || titleFr.trim() || '';
+    const finalTitleEn = titleEn.trim() || titleFr.trim() || titleAr.trim() || '';
+    const finalTitleFr = titleFr.trim() || titleEn.trim() || titleAr.trim() || '';
 
-    const matchedTreatment = treatments.find((t) => t.slug === specialtySlug) || treatments[0];
-    const matchedHospital = hospitals.find((h) => h.id === hospitalId) || hospitals[0];
+    const matchedSpecOption = allSpecialtyOptions.find((t) => t.slug === specialtySlug);
+    const matchedHospital = hospitals.find((h) => h.id === hospitalId);
 
-    const cleanExpertise = expertiseList.length > 0 ? expertiseList : ['استشارات جراحية متقدمة', 'علاج الحالات المعقدة'];
-    const cleanProcedures = proceduresList.length > 0 ? proceduresList : ['العمليات الجراحية الدقيقة'];
-    const cleanEducation = educationList.length > 0 ? educationList : ['كلية الطب - المشافي الجامعية في تركيا'];
-    const cleanMemberships = membershipsList.length > 0 ? membershipsList : ['الجمعية الطبية التركية'];
-    const cleanTechnologies = technologiesList.length > 0 ? technologiesList : ['غرف العمليات المجهزة'];
+    const cleanExpertise = expertiseList.filter((x) => x.trim().length > 0);
+    const cleanProcedures = proceduresList.filter((x) => x.trim().length > 0);
+    const cleanEducation = educationList.filter((x) => x.trim().length > 0);
+    const cleanMemberships = membershipsList.filter((x) => x.trim().length > 0);
+    const cleanTechnologies = technologiesList.filter((x) => x.trim().length > 0);
 
-    const assembledCareerHistory: DoctorCareerItem[] =
-      careerList.length > 0
-        ? careerList.map((c) => ({
-            period: c.period.trim(),
-            role: {
-              ar: c.roleAr.trim() || finalTitleAr,
-              en: c.roleEn.trim() || finalTitleEn,
-              fr: c.roleEn.trim() || finalTitleFr,
-            },
-            institution: {
-              ar: c.instAr.trim() || matchedHospital.name.ar,
-              en: c.instEn.trim() || matchedHospital.name.en,
-              fr: c.instEn.trim() || matchedHospital.name.fr || matchedHospital.name.en,
-            },
-          }))
-        : [
-            {
-              period: '2019 - الحالي',
-              role: { ar: finalTitleAr, en: finalTitleEn, fr: finalTitleFr },
-              institution: {
-                ar: matchedHospital.name.ar,
-                en: matchedHospital.name.en,
-                fr: matchedHospital.name.fr || matchedHospital.name.en,
-              },
-            },
-          ];
+    const assembledCareerHistory: DoctorCareerItem[] = careerList
+      .filter((c) => c.period.trim() || c.roleAr.trim() || c.roleEn.trim() || c.instAr.trim() || c.instEn.trim())
+      .map((c) => ({
+        period: c.period.trim(),
+        role: {
+          ar: c.roleAr.trim() || c.roleEn.trim(),
+          en: c.roleEn.trim() || c.roleAr.trim(),
+          fr: c.roleEn.trim() || c.roleAr.trim(),
+        },
+        institution: {
+          ar: c.instAr.trim() || matchedHospital?.name.ar || '',
+          en: c.instEn.trim() || matchedHospital?.name.en || '',
+          fr: c.instEn.trim() || matchedHospital?.name.fr || matchedHospital?.name.en || '',
+        },
+      }));
+
+    const parsedExp = Number(experienceYears);
+    const parsedRating = Number(rating);
+    const parsedReviews = Number(reviewCount);
+    const parsedSurgeries = Number(surgeriesCount);
+    const parsedPubs = Number(publicationsCount);
 
     const validVideoUrl = videoUrl.trim();
     const docVideos = validVideoUrl
@@ -825,26 +868,27 @@ function DoctorsContent() {
         en: finalTitleEn,
         fr: finalTitleFr,
       },
-      specialtySlug,
-      specialtyName: {
-        ar: matchedTreatment.title.ar,
-        en: matchedTreatment.title.en,
-        fr: matchedTreatment.title.fr,
-      },
-      hospitalId: matchedHospital.id,
-      hospitalSlug: matchedHospital.slug,
-      hospital: {
-        ar: matchedHospital.name.ar,
-        en: matchedHospital.name.en,
-        fr: matchedHospital.name.fr || matchedHospital.name.en,
-      },
-      experienceYears: Number(experienceYears) || 15,
-      image: imageUrl,
-      rating: Number(rating) || 4.9,
-      reviewCount: Number(reviewCount) || 120,
-      surgeriesCount: Number(surgeriesCount) || 2500,
-      publicationsCount: Number(publicationsCount) || 40,
-      languages: languages.length > 0 ? languages : ['العربية (مترجم)', 'English', 'Türkçe'],
+      specialtySlug: specialtySlug || 'general',
+      specialtyName: matchedSpecOption
+        ? matchedSpecOption.name
+        : editingDoctor?.specialtyName || { ar: specialtySlug, en: specialtySlug, fr: specialtySlug },
+      hospitalId: matchedHospital?.id || '',
+      hospitalSlug: matchedHospital?.slug || '',
+      hospital: matchedHospital
+        ? {
+            ar: matchedHospital.name.ar,
+            en: matchedHospital.name.en,
+            fr: matchedHospital.name.fr || matchedHospital.name.en,
+          }
+        : editingDoctor?.hospital || { ar: hospitalAr, en: hospitalAr, fr: hospitalAr },
+      experienceYears: Number.isFinite(parsedExp) && parsedExp > 0 ? parsedExp : undefined,
+      image: imageUrl.trim(),
+      rating: Number.isFinite(parsedRating) && parsedRating > 0 ? parsedRating : undefined,
+      reviewCount: Number.isFinite(parsedReviews) && parsedReviews > 0 ? parsedReviews : undefined,
+      surgeriesCount: Number.isFinite(parsedSurgeries) && parsedSurgeries > 0 ? parsedSurgeries : undefined,
+      publicationsCount: Number.isFinite(parsedPubs) && parsedPubs > 0 ? parsedPubs : undefined,
+      isHidden,
+      languages,
       biography: {
         ar: bioAr.trim(),
         en: bioEn.trim() || bioAr.trim(),
@@ -895,6 +939,7 @@ function DoctorsContent() {
         await addDoctor(docPayload);
         showToast(d.addedToast(docPayload.name[langKey] || docPayload.name.ar));
       }
+      await fetchDoctorsPage();
       setModalOpen(false);
     } catch (err) {
       console.error(err);
@@ -917,27 +962,46 @@ function DoctorsContent() {
 
     if (ok) {
       await deleteDoctor(doc.id);
+      await fetchDoctorsPage();
       showToast(d.deletedToast(docName));
     }
   };
 
-  const filteredDoctors = doctors.filter((doc) => {
-    const q = searchQuery.toLowerCase().trim();
-    const matchSpecialty = specialtyFilter === 'all' || doc.specialtySlug === specialtyFilter;
-    if (!matchSpecialty) return false;
-    if (!q) return true;
-    return (
-      doc.name.ar?.toLowerCase().includes(q) ||
-      doc.name.en?.toLowerCase().includes(q) ||
-      doc.name.fr?.toLowerCase().includes(q) ||
-      doc.specialtyName?.ar?.toLowerCase().includes(q) ||
-      doc.specialtyName?.en?.toLowerCase().includes(q) ||
-      doc.hospital?.ar?.toLowerCase().includes(q) ||
-      doc.hospital?.en?.toLowerCase().includes(q)
+  const toggleDoctorVisibility = async (doc: Doctor) => {
+    await updateDoctor({ ...doc, isHidden: !doc.isHidden });
+    await fetchDoctorsPage();
+    showToast(
+      !doc.isHidden
+        ? langKey === 'ar'
+          ? 'تم إخفاء الطبيب من القوائم (يبقى متاحاً بالبحث وفي الخريطة)'
+          : 'Hidden from listings (still searchable & in sitemap)'
+        : langKey === 'ar'
+        ? 'تم إظهار الطبيب في القوائم'
+        : 'Doctor restored to public listings'
     );
-  });
+  };
 
-  const totalSurgeries = doctors.reduce((acc, doc) => acc + (doc.surgeriesCount || 2500), 0);
+  const handleHideMissingPhotoDoctors = async (hide: boolean) => {
+    setIsBulkUpdating(true);
+    try {
+      const res = await fetch('/api/doctors', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'hide-missing-photo', isHidden: hide }),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        await fetchDoctorsPage();
+        showToast(
+          langKey === 'ar'
+            ? `تم تحديث ظهور ${json.updatedCount || 0} طبيباً بدون صورة`
+            : `Updated visibility for ${json.updatedCount || 0} doctors without photo`
+        );
+      }
+    } finally {
+      setIsBulkUpdating(false);
+    }
+  };
 
   return (
     <div dir={direction} className="space-y-6 animate-in fade-in duration-200">
@@ -957,7 +1021,7 @@ function DoctorsContent() {
             <span>{d.badge}</span>
           </div>
           <h1 className="text-2xl font-black text-slate-900 dark:text-white">
-            {d.pageTitle} ({doctors.length})
+            {d.pageTitle} ({facets.totalAll || totalDoctors})
           </h1>
           <p className="text-slate-500 dark:text-slate-400 text-xs mt-1">
             {d.pageSubtitle}
@@ -1060,44 +1124,50 @@ function DoctorsContent() {
         }
       />
 
-      {/* Executive 4-Metric Grid (Fluid auto-fit) */}
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-3 sm:gap-4">
+      {/* Executive 4-Metric Grid (Real database metrics — zero mock sums) */}
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(210px,1fr))] gap-3 sm:gap-4">
         <div className="bg-white dark:bg-slate-900/90 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-bold text-slate-500 dark:text-slate-400">{d.statDoctors}</span>
             <Users className="w-4 h-4 text-sky-600 dark:text-sky-400" />
           </div>
-          <div className="text-2xl font-black text-slate-900 dark:text-white tabular-nums">{doctors.length}</div>
+          <div className="text-2xl font-black text-slate-900 dark:text-white tabular-nums">{facets.totalAll || totalDoctors}</div>
         </div>
 
         <div className="bg-white dark:bg-slate-900/90 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-slate-500 dark:text-slate-400">{d.statExperience}</span>
-            <Activity className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+            <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+              {langKey === 'ar' ? 'ظاهر في القوائم' : langKey === 'fr' ? 'Visibles' : 'Visible in Listings'}
+            </span>
+            <Eye className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
           </div>
-          <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400">~18 {d.experienceYears(0).replace('+0 ', '')}</div>
+          <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400 tabular-nums">{facets.totalVisible}</div>
         </div>
 
         <div className="bg-white dark:bg-slate-900/90 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-slate-500 dark:text-slate-400">{d.statSurgeries}</span>
-            <Stethoscope className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+            <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+              {langKey === 'ar' ? 'مخفي من القوائم' : langKey === 'fr' ? 'Masqués des listes' : 'Hidden from Listings'}
+            </span>
+            <EyeOff className="w-4 h-4 text-amber-600 dark:text-amber-400" />
           </div>
-          <div className="text-2xl font-black text-purple-600 dark:text-purple-400">+{totalSurgeries.toLocaleString()}</div>
+          <div className="text-2xl font-black text-amber-600 dark:text-amber-400 tabular-nums">{facets.totalHidden}</div>
         </div>
 
         <div className="bg-white dark:bg-slate-900/90 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-bold text-slate-500 dark:text-slate-400">{d.statSpecialties}</span>
-            <Sparkles className="w-4 h-4 text-amber-500" />
+            <Sparkles className="w-4 h-4 text-purple-600 dark:text-purple-400" />
           </div>
-          <div className="text-2xl font-black text-slate-900 dark:text-white">{treatments.length}</div>
+          <div className="text-2xl font-black text-slate-900 dark:text-white tabular-nums">
+            {facets.specialties.length || treatments.length}
+          </div>
         </div>
       </div>
 
-      {/* Search & Filter Bar */}
-      <div id="tour-doctor-search" className="flex flex-col md:flex-row gap-3">
-        <div className="relative flex-1">
+      {/* Search & Multi-Facet Filter Bar (Hospital + Specialty + Visibility) */}
+      <div id="tour-doctor-search" className="grid grid-cols-1 md:grid-cols-12 gap-3">
+        <div className="relative md:col-span-4">
           <Search className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute top-1/2 -translate-y-1/2 rtl:right-4 rtl:left-auto ltr:left-4 ltr:right-auto pointer-events-none" />
           <input
             type="text"
@@ -1108,181 +1178,312 @@ function DoctorsContent() {
           />
         </div>
 
-        {/* Specialty Filter Dropdown */}
         <select
-          value={specialtyFilter}
-          onChange={(e) => setSpecialtyFilter(e.target.value)}
-          className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#0097FB]/20 focus:border-[#0097FB] dark:focus:border-sky-500 cursor-pointer shadow-2xs"
+          value={hospitalFilter}
+          onChange={(e) => {
+            setHospitalFilter(e.target.value);
+            setPage(1);
+          }}
+          className="md:col-span-3 bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#0097FB]/20 focus:border-[#0097FB] dark:focus:border-sky-500 cursor-pointer shadow-2xs"
         >
           <option value="all" className="dark:bg-slate-900">
-            {d.allSpecialties} ({doctors.length})
+            {langKey === 'ar' ? `كافة المستشفيات (${facets.totalAll})` : `All Hospitals (${facets.totalAll})`}
           </option>
-          {treatments.map((t) => {
-            const count = doctors.filter((doc) => doc.specialtySlug === t.slug).length;
-            const title = t.title[langKey] || t.title.ar;
-            return (
-              <option key={t.slug} value={t.slug} className="dark:bg-slate-900">
-                {title} ({count})
-              </option>
-            );
-          })}
+          {facets.hospitals.map((h) => (
+            <option key={h.id} value={h.id} className="dark:bg-slate-900">
+              {h.name[langKey] || h.name.en || h.id} ({h.count})
+            </option>
+          ))}
+        </select>
+
+        <select
+          value={specialtyFilter}
+          onChange={(e) => {
+            setSpecialtyFilter(e.target.value);
+            setPage(1);
+          }}
+          className="md:col-span-3 bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#0097FB]/20 focus:border-[#0097FB] dark:focus:border-sky-500 cursor-pointer shadow-2xs"
+        >
+          <option value="all" className="dark:bg-slate-900">
+            {d.allSpecialties} ({facets.totalAll})
+          </option>
+          {allSpecialtyOptions.map((s) => (
+            <option key={s.slug} value={s.slug} className="dark:bg-slate-900">
+              {s.name[langKey] || s.name.en || s.slug} ({s.count})
+            </option>
+          ))}
+        </select>
+
+        <select
+          value={visibilityFilter}
+          onChange={(e) => {
+            setVisibilityFilter(e.target.value as 'all' | 'visible' | 'hidden' | 'missing-photo');
+            setPage(1);
+          }}
+          className="md:col-span-2 bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 rounded-2xl px-3 py-3 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer shadow-2xs"
+        >
+          <option value="all" className="dark:bg-slate-900">
+            {langKey === 'ar' ? 'الكل (مرئي ومخفي)' : 'All Visibility'}
+          </option>
+          <option value="visible" className="dark:bg-slate-900">
+            {langKey === 'ar' ? 'الظاهرون فقط' : 'Visible Only'}
+          </option>
+          <option value="hidden" className="dark:bg-slate-900">
+            {langKey === 'ar' ? `المخفيون (${facets.totalHidden})` : `Hidden (${facets.totalHidden})`}
+          </option>
+          <option value="missing-photo" className="dark:bg-slate-900">
+            {langKey === 'ar'
+              ? `بدون صورة (${facets.missingPhotoCount})`
+              : `No Photo (${facets.missingPhotoCount})`}
+          </option>
         </select>
       </div>
 
-      {/* Doctors Grid / Cards */}
-      {filteredDoctors.length === 0 ? (
+      {facets.missingPhotoCount > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 text-xs">
+          <span className="font-semibold text-amber-800 dark:text-amber-300">
+            {langKey === 'ar'
+              ? `يوجد ${facets.missingPhotoCount} طبيب بدون صورة حقيقية — يمكنك إخفاؤهم من القوائم مع بقائهم قابلين للبحث وفي خريطة الموقع:`
+              : `${facets.missingPhotoCount} doctors have no custom photo — you can hide them from listings while keeping them searchable and in sitemap.xml:`}
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={isBulkUpdating}
+              onClick={() => handleHideMissingPhotoDoctors(true)}
+              className="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold transition-colors cursor-pointer disabled:opacity-50"
+            >
+              {langKey === 'ar' ? 'إخفاء كل الأطباء بدون صورة' : 'Hide All Without Photo'}
+            </button>
+            <button
+              type="button"
+              disabled={isBulkUpdating}
+              onClick={() => handleHideMissingPhotoDoctors(false)}
+              className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold hover:bg-slate-50 cursor-pointer disabled:opacity-50"
+            >
+              {langKey === 'ar' ? 'إظهارهم في القوائم' : 'Unhide All'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Doctors Grid / Cards (Server-paginated) */}
+      {isLoadingPage ? (
+        <div className="bg-white dark:bg-slate-900/90 p-12 text-center rounded-3xl border border-slate-200/80 dark:border-slate-800 flex flex-col items-center gap-3 text-slate-400">
+          <Loader2 className="w-8 h-8 animate-spin text-sky-500" />
+          <p className="text-xs font-bold">{langKey === 'ar' ? 'جاري تحميل الأطباء...' : 'Loading doctors...'}</p>
+        </div>
+      ) : doctorsList.length === 0 ? (
         <div className="bg-white dark:bg-slate-900/90 p-12 text-center rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-2xs text-slate-400 dark:text-slate-500">
           <Users className="w-10 h-10 mx-auto mb-2 text-slate-300 dark:text-slate-600" />
           <h3 className="text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">{d.noResultsTitle}</h3>
           <p className="text-xs text-slate-400 dark:text-slate-500">{d.noResultsSub}</p>
         </div>
       ) : (
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(320px,1fr))] gap-5">
-          {filteredDoctors.map((doc) => {
-            const hasCustomVideo = Boolean(
-              doc.videoUrl &&
-                !doc.videoUrl.includes('a3ICNMQW7Ok') &&
-                !doc.videoUrl.includes('5qap5aO4i9A')
-            );
-            const careerCount = doc.careerHistory?.length || 0;
-            const expertiseCount = doc.areasOfExpertise?.ar?.length || 0;
-            const eduCount = doc.education?.ar?.length || 0;
+        <>
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(320px,1fr))] gap-5">
+            {doctorsList.map((doc) => {
+              const hasCustomVideo = Boolean(
+                doc.videoUrl &&
+                  !doc.videoUrl.includes('a3ICNMQW7Ok') &&
+                  !doc.videoUrl.includes('5qap5aO4i9A')
+              );
+              const careerCount = doc.careerHistory?.length || 0;
+              const expertiseCount = doc.areasOfExpertise?.ar?.length || 0;
+              const eduCount = doc.education?.ar?.length || 0;
 
-            const name = doc.name[langKey] || doc.name.ar;
-            const title = doc.title[langKey] || doc.title.ar;
-            const specialtyName = doc.specialtyName[langKey] || doc.specialtyName.ar;
-            const hospitalName = doc.hospital[langKey] || doc.hospital.ar;
+              const name = doc.name[langKey] || doc.name.ar || doc.name.en;
+              const title = doc.title[langKey] || doc.title.ar || doc.title.en;
+              const specialtyName = doc.specialtyName[langKey] || doc.specialtyName.ar || doc.specialtyName.en;
+              const hospitalName = doc.hospital[langKey] || doc.hospital.ar || doc.hospital.en;
 
-            const isDeepLinked = targetDoctorId && (doc.id === targetDoctorId || doc.slug === targetDoctorId);
+              const isDeepLinked = targetDoctorId && (doc.id === targetDoctorId || doc.slug === targetDoctorId);
 
-            return (
-              <div
-                key={doc.id}
-                className={`bg-white dark:bg-slate-900/90 rounded-3xl border p-5 shadow-2xs hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700 transition-all flex flex-col justify-between group ${
-                  isDeepLinked ? 'ring-2 ring-sky-500 border-sky-500/50' : 'border-slate-200/90 dark:border-slate-800'
-                }`}
-              >
-                <div>
-                  {/* Header: Photo + Identity */}
-                  <div className="flex items-start gap-4 mb-4">
-                    <div className="relative w-16 h-16 rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border-2 border-slate-100 dark:border-slate-700 shrink-0 shadow-2xs">
-                      <img
-                        src={doc.image}
-                        alt={name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-                      <div className="absolute bottom-1 right-1 rtl:right-1 rtl:left-auto ltr:left-1 ltr:right-auto bg-amber-400 text-slate-950 text-[9px] font-black px-1.5 py-0.5 rounded-full flex items-center gap-0.5 shadow-2xs">
-                        <Star className="w-2.5 h-2.5 fill-current" />
-                        <span>{doc.rating}</span>
-                      </div>
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-[10px] font-bold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/60 px-2 py-0.5 rounded-md">
-                          {specialtyName}
-                        </span>
-                        {hasCustomVideo ? (
-                          <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50 px-2 py-0.5 rounded-md flex items-center gap-1">
-                            <Video className="w-2.5 h-2.5" />
-                            <span>{d.hasVideo}</span>
-                          </span>
+              return (
+                <div
+                  key={doc.id}
+                  className={`bg-white dark:bg-slate-900/90 rounded-3xl border p-5 shadow-2xs hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700 transition-all flex flex-col justify-between group ${
+                    doc.isHidden ? 'opacity-85 border-amber-300/70 dark:border-amber-800/70' : ''
+                  } ${
+                    isDeepLinked ? 'ring-2 ring-sky-500 border-sky-500/50' : 'border-slate-200/90 dark:border-slate-800'
+                  }`}
+                >
+                  <div>
+                    {/* Header: Photo + Identity */}
+                    <div className="flex items-start gap-4 mb-4">
+                      <div className="relative w-16 h-16 rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border-2 border-slate-100 dark:border-slate-700 shrink-0 shadow-2xs flex items-center justify-center">
+                        {doc.image ? (
+                          <img
+                            src={doc.image}
+                            alt={`${name} - ${specialtyName} - ${hospitalName}`}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          />
                         ) : (
-                          <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md">
-                            {d.noVideo}
-                          </span>
+                          <Stethoscope className="w-6 h-6 text-slate-400" />
                         )}
                       </div>
 
-                      <h3 className="text-base font-black text-slate-900 dark:text-white mt-1 truncate">
-                        {name}
-                      </h3>
-                      {langKey === 'ar' && doc.name.en ? (
-                        <p className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 truncate mt-0.5 dir-ltr text-end">
-                          {doc.name.en}
-                        </p>
-                      ) : null}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-[10px] font-bold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/60 px-2 py-0.5 rounded-md">
+                            {specialtyName}
+                          </span>
+                          {doc.isHidden && (
+                            <span className="text-[10px] font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 rounded-md flex items-center gap-1">
+                              <EyeOff className="w-2.5 h-2.5" />
+                              <span>{langKey === 'ar' ? 'مخفي من القوائم' : 'Hidden'}</span>
+                            </span>
+                          )}
+                          {hasCustomVideo && (
+                            <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50 px-2 py-0.5 rounded-md flex items-center gap-1">
+                              <Video className="w-2.5 h-2.5" />
+                              <span>{d.hasVideo}</span>
+                            </span>
+                          )}
+                        </div>
+
+                        <h3 className="text-base font-black text-slate-900 dark:text-white mt-1 truncate">
+                          {name}
+                        </h3>
+                        {langKey === 'ar' && doc.name.en ? (
+                          <p className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 truncate mt-0.5 dir-ltr text-end">
+                            {doc.name.en}
+                          </p>
+                        ) : null}
+                      </div>
+                    </div>
+
+                    {/* Subtitle / Title */}
+                    {title && (
+                      <p className="text-xs text-slate-600 dark:text-slate-300 font-medium line-clamp-2 mb-3 bg-slate-50/70 dark:bg-slate-800/60 p-2.5 rounded-xl border border-slate-100 dark:border-slate-800">
+                        {title}
+                      </p>
+                    )}
+
+                    {/* Partner Hospital */}
+                    {hospitalName && (
+                      <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 font-bold mb-3">
+                        <Building2 className="w-3.5 h-3.5 text-[#0097FB] shrink-0" />
+                        <span className="truncate">{hospitalName}</span>
+                      </div>
+                    )}
+
+                    {/* Real Metrics Pill Grid (no fake 2500 / 40 fallbacks) */}
+                    <div className="grid grid-cols-3 gap-1.5 py-2.5 px-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 text-center mb-3">
+                      <div>
+                        <span className="text-[10px] text-slate-400 dark:text-slate-500 font-semibold block">{d.expField}</span>
+                        <span className="text-xs font-black text-slate-800 dark:text-white">
+                          {doc.experienceYears && doc.experienceYears > 0 ? d.experienceYears(doc.experienceYears) : '—'}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-slate-400 dark:text-slate-500 font-semibold block">{d.surgeriesField}</span>
+                        <span className="text-xs font-black text-emerald-600 dark:text-emerald-400">
+                          {doc.surgeriesCount && doc.surgeriesCount > 0 ? `+${doc.surgeriesCount}` : '—'}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-slate-400 dark:text-slate-500 font-semibold block">{d.pubsField}</span>
+                        <span className="text-xs font-black text-slate-800 dark:text-white">
+                          {doc.publicationsCount && doc.publicationsCount > 0 ? `+${doc.publicationsCount}` : '—'}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* CV Completeness badges */}
+                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 font-medium mb-2">
+                      <span className="bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md flex items-center gap-1">
+                        <Briefcase className="w-3 h-3 text-slate-400" />
+                        <span>{careerCount}</span>
+                      </span>
+                      <span className="bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md flex items-center gap-1">
+                        <Sparkles className="w-3 h-3 text-amber-500" />
+                        <span>{expertiseCount}</span>
+                      </span>
+                      <span className="bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md flex items-center gap-1">
+                        <GraduationCap className="w-3 h-3 text-sky-500" />
+                        <span>{eduCount}</span>
+                      </span>
                     </div>
                   </div>
 
-                  {/* Subtitle / Title */}
-                  <p className="text-xs text-slate-600 dark:text-slate-300 font-medium line-clamp-2 mb-3 bg-slate-50/70 dark:bg-slate-800/60 p-2.5 rounded-xl border border-slate-100 dark:border-slate-800">
-                    {title}
-                  </p>
+                  {/* Action Buttons */}
+                  <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 mt-2">
+                    <Link
+                      href={`/doctors/${doc.slug}`}
+                      target="_blank"
+                      className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-400 hover:text-[#0097FB] dark:hover:text-sky-400 px-2.5 py-2 rounded-xl hover:bg-[#EAF6FF] dark:hover:bg-slate-800 transition-colors"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      <span>{d.btnPreview}</span>
+                    </Link>
 
-                  {/* Partner Hospital */}
-                  <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 font-bold mb-3">
-                    <Building2 className="w-3.5 h-3.5 text-[#0097FB] shrink-0" />
-                    <span className="truncate">{hospitalName}</span>
-                  </div>
-
-                  {/* Metrics Pill Grid */}
-                  <div className="grid grid-cols-3 gap-1.5 py-2.5 px-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 text-center mb-3">
-                    <div>
-                      <span className="text-[10px] text-slate-400 dark:text-slate-500 font-semibold block">{d.expField}</span>
-                      <span className="text-xs font-black text-slate-800 dark:text-white">{d.experienceYears(doc.experienceYears)}</span>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => toggleDoctorVisibility(doc)}
+                        className="p-2 text-slate-500 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 rounded-xl transition-colors cursor-pointer"
+                        title={doc.isHidden ? 'Unhide from listings' : 'Hide from listings'}
+                      >
+                        {doc.isHidden ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(doc)}
+                        className="inline-flex items-center gap-1.5 text-xs font-bold bg-sky-50 dark:bg-sky-950/60 hover:bg-sky-100 dark:hover:bg-sky-900/50 text-sky-700 dark:text-sky-400 px-3 py-2 rounded-xl transition-all cursor-pointer"
+                      >
+                        <Edit2 className="w-3.5 h-3.5" />
+                        <span>{d.btnEdit}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(doc)}
+                        className="p-2 text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-xl transition-colors cursor-pointer"
+                        title={d.btnDelete}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
                     </div>
-                    <div>
-                      <span className="text-[10px] text-slate-400 dark:text-slate-500 font-semibold block">{d.surgeriesField}</span>
-                      <span className="text-xs font-black text-emerald-600 dark:text-emerald-400">+{doc.surgeriesCount || 2500}</span>
-                    </div>
-                    <div>
-                      <span className="text-[10px] text-slate-400 dark:text-slate-500 font-semibold block">{d.pubsField}</span>
-                      <span className="text-xs font-black text-slate-800 dark:text-white">+{doc.publicationsCount || 40}</span>
-                    </div>
-                  </div>
-
-                  {/* CV Completeness badges */}
-                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 font-medium mb-2">
-                    <span className="bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md flex items-center gap-1">
-                      <Briefcase className="w-3 h-3 text-slate-400" />
-                      <span>{careerCount}</span>
-                    </span>
-                    <span className="bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md flex items-center gap-1">
-                      <Sparkles className="w-3 h-3 text-amber-500" />
-                      <span>{expertiseCount}</span>
-                    </span>
-                    <span className="bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md flex items-center gap-1">
-                      <GraduationCap className="w-3 h-3 text-sky-500" />
-                      <span>{eduCount}</span>
-                    </span>
                   </div>
                 </div>
+              );
+            })}
+          </div>
 
-                {/* Action Buttons */}
-                <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 mt-2">
-                  <Link
-                    href={`/doctors/${doc.slug}`}
-                    target="_blank"
-                    className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-400 hover:text-[#0097FB] dark:hover:text-sky-400 px-3 py-2 rounded-xl hover:bg-[#EAF6FF] dark:hover:bg-slate-800 transition-colors"
-                  >
-                    <ExternalLink className="w-3.5 h-3.5" />
-                    <span>{d.btnPreview}</span>
-                  </Link>
-
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => openEditModal(doc)}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold bg-sky-50 dark:bg-sky-950/60 hover:bg-sky-100 dark:hover:bg-sky-900/50 text-sky-700 dark:text-sky-400 px-3.5 py-2 rounded-xl transition-all cursor-pointer"
-                    >
-                      <Edit2 className="w-3.5 h-3.5" />
-                      <span>{d.btnEdit}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(doc)}
-                      className="p-2 text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-xl transition-colors cursor-pointer"
-                      title={d.btnDelete}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
+          {/* Server Pagination Bar */}
+          {totalPages > 1 && (
+            <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-slate-200 dark:border-slate-800">
+              <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                {langKey === 'ar'
+                  ? `عرض صفحة ${page} من ${totalPages} (إجمالي ${totalDoctors} طبيب)`
+                  : `Showing page ${page} of ${totalPages} (${totalDoctors} doctors)`}
               </div>
-            );
-          })}
-        </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-700 dark:text-slate-200 disabled:opacity-40 cursor-pointer"
+                >
+                  <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
+                  <span>{langKey === 'ar' ? 'السابق' : 'Prev'}</span>
+                </button>
+                <span className="px-3 py-1.5 text-xs font-black text-slate-700 dark:text-slate-200">
+                  {page} / {totalPages}
+                </span>
+                <button
+                  type="button"
+                  disabled={page >= totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-700 dark:text-slate-200 disabled:opacity-40 cursor-pointer"
+                >
+                  <span>{langKey === 'ar' ? 'التالي' : 'Next'}</span>
+                  <ChevronRight className="w-4 h-4 rtl:rotate-180" />
+                </button>
+              </div>
+            </div>
+          )}
+        </>
       )}
 
       {/* ══════════════════════════════════════════════════════════════
@@ -1451,10 +1652,10 @@ function DoctorsContent() {
                         label={d.fieldSpecialty}
                         value={specialtySlug}
                         onChange={setSpecialtySlug}
-                        options={treatments.map((t) => ({
+                        options={allSpecialtyOptions.map((t) => ({
                           value: t.slug,
-                          label: t.title[langKey] || t.title.ar,
-                          subLabel: t.title.en,
+                          label: t.name[langKey] || t.name.ar || t.slug,
+                          subLabel: t.name.en,
                         }))}
                       />
                     </div>
@@ -1488,8 +1689,10 @@ function DoctorsContent() {
                         </span>
                         <input
                           type="number"
+                          min="0"
                           value={experienceYears}
-                          onChange={(e) => setExperienceYears(Number(e.target.value))}
+                          placeholder="—"
+                          onChange={(e) => setExperienceYears(e.target.value)}
                           className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:border-[#0097FB] dark:focus:border-sky-500 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white outline-none"
                         />
                       </div>
@@ -1500,10 +1703,11 @@ function DoctorsContent() {
                         <input
                           type="number"
                           step="0.1"
-                          min="1"
+                          min="0"
                           max="5"
                           value={rating}
-                          onChange={(e) => setRating(Number(e.target.value))}
+                          placeholder="—"
+                          onChange={(e) => setRating(e.target.value)}
                           className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:border-[#0097FB] dark:focus:border-sky-500 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white outline-none"
                         />
                       </div>
@@ -1513,8 +1717,10 @@ function DoctorsContent() {
                         </span>
                         <input
                           type="number"
+                          min="0"
                           value={reviewCount}
-                          onChange={(e) => setReviewCount(Number(e.target.value))}
+                          placeholder="—"
+                          onChange={(e) => setReviewCount(e.target.value)}
                           className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:border-[#0097FB] dark:focus:border-sky-500 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white outline-none"
                         />
                       </div>
@@ -1524,8 +1730,10 @@ function DoctorsContent() {
                         </span>
                         <input
                           type="number"
+                          min="0"
                           value={surgeriesCount}
-                          onChange={(e) => setSurgeriesCount(Number(e.target.value))}
+                          placeholder="—"
+                          onChange={(e) => setSurgeriesCount(e.target.value)}
                           className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:border-[#0097FB] dark:focus:border-sky-500 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white outline-none"
                         />
                       </div>
@@ -1535,12 +1743,28 @@ function DoctorsContent() {
                         </span>
                         <input
                           type="number"
+                          min="0"
                           value={publicationsCount}
-                          onChange={(e) => setPublicationsCount(Number(e.target.value))}
+                          placeholder="—"
+                          onChange={(e) => setPublicationsCount(e.target.value)}
                           className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:border-[#0097FB] dark:focus:border-sky-500 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white outline-none"
                         />
                       </div>
                     </div>
+
+                    <label className="mt-3 flex items-center gap-2.5 p-3 rounded-xl border border-amber-200/80 dark:border-amber-800/60 bg-amber-50/50 dark:bg-amber-950/20 text-xs font-semibold text-slate-800 dark:text-slate-200 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={isHidden}
+                        onChange={(e) => setIsHidden(e.target.checked)}
+                        className="w-4 h-4 accent-amber-600 rounded"
+                      />
+                      <span>
+                        {langKey === 'ar'
+                          ? 'إخفاء هذا الطبيب من القوائم العامة (يبقى متاحاً بالبحث وفي خريطة الموقع sitemap.xml)'
+                          : 'Hide this doctor from public listings (remains searchable and included in sitemap.xml)'}
+                      </span>
+                    </label>
                   </div>
 
                   {/* Languages Spoken - Localized Pills based on active language */}

@@ -91,9 +91,9 @@ export const treatmentsData: Treatment[] = [
       ],
     },
     whyTurkey: {
-      ar: ['نسب نجاح جراحات القلب في مشافي تركيا تتجاوز 98%', 'توفر أحدث غرف العمليات الهجينة والأجنحة المخصصة للعناية المركزة للقلب', 'تكلفة علاج تقل بنسبة تصل إلى 65% مقارنة بأوروبا والولايات المتحدة'],
-      en: ['Cardiac surgery success rates in Turkish centers exceed 98%', 'State-of-the-art hybrid ORs and specialized cardiac ICUs', 'Treatment costs up to 65% lower than in Western Europe or the US'],
-      fr: ['Taux de réussite en chirurgie cardiaque dépassant 98%', 'Salles hybrides de pointe et soins intensifs spécialisés', 'Coûts de traitement jusqu’à 65% inférieurs à l’Europe occidentale'],
+      ar: ['توافر غرف العمليات الهجينة الحديثة والأجنحة المخصصة للعناية المركزة للقلب', 'بروتوكولات متقدمة في جراحة القلب والأوعية الدموية الدقيقة', 'رعاية متخصصة قبل الجراحة وبعدها بإشراف فرق طبية متكاملة'],
+      en: ['State-of-the-art hybrid operating rooms and specialized cardiac ICUs', 'Minimally invasive cardiovascular surgical protocols', 'Coordinated pre-operative and post-operative multidisciplinary cardiac care'],
+      fr: ['Salles d’opération hybrides de pointe et soins intensifs cardiaques spécialisés', 'Protocoles chirurgicaux cardiovasculaires mini-invasifs', 'Suivi cardiovasculaire pluridisciplinaire pré et postopératoire'],
     },
     faqs: [
       {
@@ -155,8 +155,8 @@ export const treatmentsData: Treatment[] = [
       ],
     },
     whyTurkey: {
-      ar: ['استخدام تقنيات الرنين المغناطيسي أثناء الجراحة Intraoperative MRI', 'كفاءة وخبرة جراحي الأعصاب الأتراك الحائزين على زمالات أمريكية وأوروبية', 'توافر أحدث روبوتات سايبر نايف وغاما نايف'],
-      en: ['Availability of intraoperative MRI in operating rooms', 'Internationally recognized neurosurgeons with top European/US fellowships', 'Cutting-edge CyberKnife and Gamma Knife radiosurgery installations'],
+      ar: ['استخدام تقنيات الرنين المغناطيسي أثناء الجراحة Intraoperative MRI', 'كفاءة وخبرة جراحي الأعصاب المعتمدين دولياً في الجراحات الدقيقة', 'توافر أحدث روبوتات سايبر نايف وغاما نايف'],
+      en: ['Availability of intraoperative MRI in operating rooms', 'Experienced, board-certified neurosurgeons in complex cranial and spinal procedures', 'Cutting-edge CyberKnife and Gamma Knife radiosurgery installations'],
       fr: ['Présence d’IRM peropératoire en bloc chirurgical', 'Neurochirurgiens certifiés de rang international', 'Plateformes CyberKnife et Gamma Knife de dernière génération'],
     },
     faqs: [
@@ -248,9 +248,9 @@ export const treatmentsData: Treatment[] = [
       fr: 'Transplantation d’Organes',
     },
     shortDescription: {
-      ar: 'زراعة الكلى والكبد من متبرع حي بتقنيات المنظار الجراحي ونسب نجاح سريرية تتجاوز 98%.',
-      en: 'Living-donor kidney and liver transplantation via advanced laparoscopy with clinical success rates over 98%.',
-      fr: 'Greffe de rein et de foie à donneur vivant par cœlioscopie avec un taux de succès supérieur à 98%.',
+      ar: 'زراعة الكلى والكبد من متبرع حي بتقنيات المنظار الجراحي وبروتوكولات الأمان الدوائي والمناعي المتقدمة.',
+      en: 'Living-donor kidney and liver transplantation via advanced laparoscopy and strict immunological protocols.',
+      fr: 'Greffe de rein et de foie à donneur vivant par cœlioscopie selon des protocoles immunologiques rigoureux.',
     },
     fullOverview: {
       ar: 'تعد تركيا الدولة الرائدة عالمياً في عمليات زراعة الأعضاء من متبرعين أحياء، حيث تطبق أحدث معايير التوافق الجيني وعمليات استئصال كلية المتبرع بالمنظار الكامل لتوفير أعلى مستويات الأمان للمتبرع والمريض.',
@@ -280,9 +280,9 @@ export const treatmentsData: Treatment[] = [
       ],
     },
     whyTurkey: {
-      ar: ['المرتبة الأولى عالمياً في زراعة الأعضاء من متبرعين أحياء', 'نسب نجاح تصل إلى 98.5% للكلى و93% للكبد', 'مختبرات توافق الأنسجة الجينية المعتمدة من منظمة EFI الأوروبية'],
-      en: ['Ranked #1 globally for living-donor transplantation volume and safety', 'Success rates of 98.5% for kidneys and 93% for liver grafts', 'EFI-accredited immunogenetics laboratories'],
-      fr: ['Numéro 1 mondial en volume et sécurité des greffes à donneur vivant', 'Taux de succès de 98,5% pour le rein et 93% pour le foie', 'Laboratoires d’immunologie certifiés par l’EFI'],
+      ar: ['المرتبة الأولى عالمياً في زراعة الأعضاء من متبرعين أحياء', 'بروتوكولات جراحية دقيقة لاستئصال وزراعة الكلى والكبد بأمان متكامل', 'مختبرات توافق الأنسجة الجينية المعتمدة من منظمة EFI الأوروبية'],
+      en: ['Ranked #1 globally for living-donor transplantation volume and safety', 'Comprehensive multidisciplinary organ transplant protocols for kidneys and livers', 'EFI-accredited immunogenetics laboratories'],
+      fr: ['Numéro 1 mondial en volume et sécurité des greffes à donneur vivant', 'Protocoles chirurgicaux complets pour la transplantation rénale et hépatique', 'Laboratoires d’immunologie certifiés par l’EFI'],
     },
     faqs: [
       {
@@ -370,9 +370,9 @@ export const treatmentsData: Treatment[] = [
       fr: 'Diagnostic Médical & Bilan de Santé (Check-Up)',
     },
     shortDescription: {
-      ar: 'برامج الفحص الدوري الشامل VIP في يوم واحد باستخدام أحدث أجهزة الرنين المغناطيسي 3T والتصوير المقطعي.',
-      en: 'Executive one-day VIP comprehensive check-ups with 3-Tesla MRI, PET-CT, and genetic testing.',
-      fr: 'Bilans de santé VIP complets en 1 journée avec IRM 3T, PET-Scan et analyses génétiques.',
+      ar: 'برامج الفحص الدوري الشامل في يوم واحد باستخدام أحدث أجهزة الرنين المغناطيسي 3T والتصوير المقطعي.',
+      en: 'Executive one-day comprehensive health check-ups with 3-Tesla MRI, PET-CT, and laboratory profiling.',
+      fr: 'Bilans de santé complets en 1 journée avec IRM 3T, PET-Scan et analyses biologiques approfondies.',
     },
     fullOverview: {
       ar: 'صممت باقات الفحص الطبي الشامل (Executive Check-up) في مراكز AVICINNA للزوار الراغبين في الاطمئنان الكامل على صحتهم خلال يوم واحد في إسطنبول، حيث تشمل تقييماً دقيقاً لكافة أجهزة الجسم والقلب والشرايين والكشف المبكر عن الأورام.',
@@ -389,22 +389,22 @@ export const treatmentsData: Treatment[] = [
     },
     procedures: {
       ar: [
-        { name: 'الفحص الدوري VIP خلال 6 ساعات', desc: 'إجراء كافة التحاليل المخبرية والأشعات واستشارات الأطباء في جناح خاص دون انتظار.' },
+        { name: 'الفحص الدوري التنفيذي خلال 6 ساعات', desc: 'إجراء كافة التحاليل المخبرية والأشعات واستشارات الأطباء في جناح خاص دون انتظار.' },
         { name: 'تصوير الجسم بالرنين المغناطيسي 3-Tesla', desc: 'أعلى دقة تصويرية تشخيصية للأعصاب والمخ والمفاصل بدون إشعاعات ضارة.' }
       ],
       en: [
-        { name: 'VIP 6-Hour Executive Screening', desc: 'Complete blood panels, ultrasound, imaging, and multi-specialist consultations in a private suite.' },
+        { name: '6-Hour Executive Health Screening', desc: 'Complete blood panels, ultrasound, imaging, and multi-specialist consultations in a private suite.' },
         { name: '3-Tesla Whole-Body MRI', desc: 'Highest definition magnetic resonance imaging without ionizing radiation.' }
       ],
       fr: [
-        { name: 'Bilan de Santé VIP en 6 Heures', desc: 'Analyses biologiques, imagerie complète et consultations spécialisées en salon privé.' },
+        { name: 'Bilan de Santé Exécutif en 6 Heures', desc: 'Analyses biologiques, imagerie complète et consultations spécialisées en salon privé.' },
         { name: 'IRM Corps Entier 3-Tesla', desc: 'Imagerie à très haute résolution sans rayonnement ionisant pour un diagnostic ultra-précis.' }
       ],
     },
     whyTurkey: {
-      ar: ['نتائج وتقارير طبية شاملة باللغة الإنجليزية أو العربية في نفس اليوم', 'أجنحة استقبال VIP مخصصة للراحة وتناول وجبة صحية أثناء الفحص', 'تقنيات تصوير دقيقة تكتشف الأمراض في مراحلها الأولية المبكرة جداً'],
-      en: ['Comprehensive final reports delivered in English or Arabic on the same day', 'Dedicated VIP lounge with complimentary nutritional dining between tests', 'World-leading diagnostic scanners detecting cellular-level irregularities early'],
-      fr: ['Remise des résultats et rapport médical détaillé en français ou anglais le jour même', 'Salons VIP privatifs avec restauration équilibrée', 'Détection précoce des anomalies au stade débutant'],
+      ar: ['نتائج وتقارير طبية شاملة باللغة الإنجليزية أو العربية في نفس اليوم', 'أجنحة استقبال مخصصة للراحة أثناء استكمال مراحل الفحص الطبي', 'تقنيات تصوير دقيقة تكتشف الأمراض في مراحلها الأولية المبكرة جداً'],
+      en: ['Comprehensive final reports delivered in English or Arabic on the same day', 'Dedicated private patient lounge between diagnostic appointments', 'World-leading diagnostic scanners detecting cellular-level irregularities early'],
+      fr: ['Remise des résultats et rapport médical détaillé en français ou anglais le jour même', 'Salons privatifs confortables entre les examens', 'Détection précoce des anomalies au stade débutant'],
     },
     faqs: [
       {

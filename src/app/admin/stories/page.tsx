@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useData } from '@/context/DataContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { PatientStory, getPatientName } from '@/data/stories';
@@ -58,7 +58,10 @@ const storiesDict = {
     fieldShortStory: 'اقتباس أو ملخص القصة',
     fieldFullExperience: 'القصة الكاملة (فقرة في كل سطر)',
     fieldImage: 'صورة المريض أو نتيجة العلاج *',
-    fieldRating: 'التقييم (من 5 نجوم)',
+    fieldRating: 'التقييم (اختياري)',
+    fieldSourceHospital: 'المستشفى المصدر (اختياري)',
+    fieldSourceLink: 'رابط المصدر الموثق (اختياري)',
+    fieldDoctors: 'الأطباء المشاركون في الحالة',
     btnSave: 'حفظ واعتماد القصة',
     btnCancel: 'إلغاء',
     toastTranslated: 'تمت ترجمة تجربة المريض بنجاح لجميع اللغات!',
@@ -89,7 +92,10 @@ const storiesDict = {
     fieldShortStory: 'Patient Quote / Short Excerpt',
     fieldFullExperience: 'Full Experience Narrative (One paragraph per line)',
     fieldImage: 'Patient Photo or Treatment Result *',
-    fieldRating: 'Review Rating (out of 5 stars)',
+    fieldRating: 'Review Rating (optional)',
+    fieldSourceHospital: 'Source Hospital (link to hospital page)',
+    fieldSourceLink: 'Source Reference URL (optional)',
+    fieldDoctors: 'Attending Physicians (links to doctor profiles)',
     btnSave: 'Save & Publish Story',
     btnCancel: 'Cancel',
     toastTranslated: 'Patient story translated successfully across all languages!',
@@ -120,7 +126,10 @@ const storiesDict = {
     fieldShortStory: 'Citation / Résumé court',
     fieldFullExperience: 'Récit complet du séjour (un paragraphe par ligne)',
     fieldImage: 'Photo du patient ou résultat *',
-    fieldRating: 'Évaluation (sur 5 étoiles)',
+    fieldRating: 'Évaluation (optionnelle)',
+    fieldSourceHospital: 'Hôpital Source (lien vers l’hôpital)',
+    fieldSourceLink: 'Lien Source Référence (optionnel)',
+    fieldDoctors: 'Médecins Traitants (liens profils)',
     btnSave: 'Enregistrer le Témoignage',
     btnCancel: 'Annuler',
     toastTranslated: 'Témoignage traduit avec succès en AR, FR et EN !',
@@ -128,7 +137,7 @@ const storiesDict = {
 };
 
 export default function AdminStoriesPage() {
-  const { stories, treatments, addStory, updateStory, deleteStory } = useData();
+  const { stories, treatments, hospitals: hospitalList, addStory, updateStory, deleteStory } = useData();
   const { language, direction } = useLanguage();
   const langKey = (language === 'fr' || language === 'en' || language === 'ar' ? language : 'ar') as Lang;
   const t = storiesDict[langKey];
@@ -136,6 +145,7 @@ export default function AdminStoriesPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingStory, setEditingStory] = useState<PatientStory | null>(null);
+  const [pickerDoctors, setPickerDoctors] = useState<typeof import('@/data/doctors').doctorsData>([]);
 
   // Write-Once Multi-Language State
   const [editorTab, setEditorTab] = useState<Lang>(langKey);
@@ -143,10 +153,12 @@ export default function AdminStoriesPage() {
 
   const [patientName, setPatientName] = useState('');
   const [treatmentSlug, setTreatmentSlug] = useState('cardiac-surgery');
+  const [sourceHospitalId, setSourceHospitalId] = useState('');
+  const [sourceLink, setSourceLink] = useState('');
+  const [doctorIds, setDoctorIds] = useState<string[]>([]);
+  const [doctorSearch, setDoctorSearch] = useState('');
   const [rating, setRating] = useState(5);
-  const [imageUrl, setImageUrl] = useState(
-    'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=800&auto=format&fit=crop'
-  );
+  const [imageUrl, setImageUrl] = useState('');
 
   const [countries, setCountries] = useState<Record<Lang, string>>({
     ar: 'المملكة العربية السعودية',
@@ -175,50 +187,45 @@ export default function AdminStoriesPage() {
   const [slugs, setSlugs] = useState<LocalizedSlugs>({ ar: '', fr: '', en: '' });
   const [seo, setSeo] = useState<LocalizedSeo>({ ar: {}, fr: {}, en: {} });
 
+  useEffect(() => {
+    if (!modalOpen) return;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => {
+      fetch(`/api/doctors?limit=40&facets=false&search=${encodeURIComponent(doctorSearch.trim())}`, {
+        signal: ctrl.signal,
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => {
+          if (Array.isArray(j?.items)) setPickerDoctors(j.items);
+        })
+        .catch(() => {});
+    }, 150);
+    return () => {
+      ctrl.abort();
+      clearTimeout(timer);
+    };
+  }, [modalOpen, doctorSearch]);
+
   const openAddModal = () => {
     setEditingStory(null);
     setEditorTab(langKey);
     setPatientName('');
-    setTreatmentSlug('cardiac-surgery');
+    setTreatmentSlug(treatments[0]?.slug || 'cardiac-surgery');
+    setSourceHospitalId('');
+    setSourceLink('');
+    setDoctorIds([]);
+    setDoctorSearch('');
     setRating(5);
-    setImageUrl('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=800&auto=format&fit=crop');
+    setImageUrl('');
 
-    setCountries({
-      ar: 'المملكة العربية السعودية (الرياض)',
-      en: 'Saudi Arabia (Riyadh)',
-      fr: 'Arabie Saoudite (Riyad)',
-    });
-    setDurations({
-      ar: '8 أيام في إسطنبول',
-      en: '8 days in Istanbul',
-      fr: '8 jours à Istanbul',
-    });
-    setDoctorNames({
-      ar: 'أ. د. أحمد أوزكارا',
-      en: 'Prof. Dr. Ahmet Ozkara',
-      fr: 'Pr Dr Ahmet Ozkara',
-    });
-    setHospitals({
-      ar: 'مستشفى أجيبادم إسطنبول',
-      en: 'Acibadem Hospital Istanbul',
-      fr: 'Hôpital Acibadem Istanbul',
-    });
+    setCountries({ ar: '', en: '', fr: '' });
+    setDurations({ ar: '', en: '', fr: '' });
+    setDoctorNames({ ar: '', en: '', fr: '' });
+    setHospitals({ ar: '', en: '', fr: '' });
 
-    setTitles({
-      ar: 'تجربة علاجية ناجحة واستعادة كاملة للصحة في إسطنبول',
-      en: 'A Successful Heart Surgery and Complete Health Restoration in Istanbul',
-      fr: 'Chirurgie cardiaque réussie et rétablissement complet à Istanbul',
-    });
-    setShortStories({
-      ar: 'تجربة رائعة مع فريق أفيسينا، تم تنظيم كافة تفاصيل الرحلة بدقة متناهية.',
-      en: 'An outstanding experience with AVICINNA; every detail of our clinical stay was flawlessly coordinated.',
-      fr: 'Une expérience remarquable avec AVICINNA ; tous les détails de notre séjour médical ont été orchestrés avec perfection.',
-    });
-    setFullExperiences({
-      ar: 'بدأت رحلتي بالتواصل مع منصة أفيسينا وإرسال التقارير الطبية.\nتم استقبالي في مطار إسطنبول بسيارة VIP ونقلي إلى الفندق.\nأجريت الفحوصات والعملية بنجاح تام وبمرافقة مترجم طبي معتمد.\nأشكر الفريق الطبي على الرعاية الفائقة والاهتمام الإنساني.',
-      en: 'My journey began by contacting AVICINNA and transmitting diagnostic scans.\nI was greeted at Istanbul Airport with VIP private transfer to our hotel.\nPre-op evaluations and minimally invasive surgery succeeded with a dedicated medical interpreter.\nI thank the surgical faculty for their clinical excellence.',
-      fr: 'Mon parcours a débuté par l’envoi de mes bilans à l’équipe AVICINNA.\nJ’ai été accueilli à l’aéroport d’Istanbul avec un transfert VIP jusqu’à l’hôtel.\nLes examens et l’intervention chirurgicale se sont déroulés avec un succès total et un interprète médical dédié.\nUn grand merci aux praticiens pour leur humanité.',
-    });
+    setTitles({ ar: '', en: '', fr: '' });
+    setShortStories({ ar: '', en: '', fr: '' });
+    setFullExperiences({ ar: '', en: '', fr: '' });
 
     setSlugs({ ar: '', fr: '', en: '' });
     setSeo({ ar: {}, fr: {}, en: {} });
@@ -230,6 +237,10 @@ export default function AdminStoriesPage() {
     setEditorTab(langKey);
     setPatientName(getPatientName(s.patientName, langKey));
     setTreatmentSlug(s.treatmentSlug);
+    setSourceHospitalId(s.sourceHospitalId || '');
+    setSourceLink(s.sourceLink || '');
+    setDoctorIds(Array.isArray(s.doctorIds) ? s.doctorIds : []);
+    setDoctorSearch('');
     setRating(s.rating);
     setImageUrl(s.image);
 
@@ -406,6 +417,9 @@ export default function AdminStoriesPage() {
         en: hospitals.en || hospitals.ar,
         fr: hospitals.fr || hospitals.en || hospitals.ar,
       },
+      sourceHospitalId: sourceHospitalId || undefined,
+      sourceLink: sourceLink.trim() || undefined,
+      doctorIds: doctorIds.length > 0 ? doctorIds : undefined,
       title: {
         ar: titles.ar || mainTitle,
         en: titles.en || titles.fr || mainTitle,
@@ -422,7 +436,7 @@ export default function AdminStoriesPage() {
         fr: paragraphsFr,
       },
       timeline: editingStory ? editingStory.timeline : [
-        { step: { ar: 'اليوم 1', en: 'Day 1', fr: 'Jour 1' }, detail: { ar: 'الوصول لمطار إسطنبول والاستقبال VIP', en: 'VIP airport arrival', fr: 'Arrivée VIP' } },
+        { step: { ar: 'اليوم 1', en: 'Day 1', fr: 'Jour 1' }, detail: { ar: 'الوصول إلى إسطنبول والاستقبال في المطار', en: 'Arrival and airport reception', fr: 'Arrivée et accueil à l’aéroport' } },
         { step: { ar: 'اليوم 2', en: 'Day 2', fr: 'Jour 2' }, detail: { ar: 'الفحوصات الطبية ولقاء الجراح', en: 'Clinical diagnostics and consultation', fr: 'Examens cliniques' } },
         { step: { ar: 'اليوم 3', en: 'Day 3', fr: 'Jour 3' }, detail: { ar: 'إجراء العملية بنجاح تام', en: 'Successful surgery', fr: 'Intervention réussie' } },
         { step: { ar: 'اليوم 7', en: 'Day 7', fr: 'Jour 7' }, detail: { ar: 'المتابعة الطبية والعودة للوطن', en: 'Discharge and return flight', fr: 'Retour au pays' } },
@@ -820,6 +834,125 @@ export default function AdminStoriesPage() {
                 folder="stories"
                 aspectRatio="square"
               />
+
+              {/* Source Hospital Selector, Source Reference URL & Linked Doctors */}
+              <div className="p-4 rounded-2xl bg-slate-50/90 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <CustomSelect
+                      label={t.fieldSourceHospital}
+                      value={sourceHospitalId}
+                      onChange={(val) => {
+                        setSourceHospitalId(val);
+                        const h = hospitalList.find((x) => x.id === val);
+                        if (h) {
+                          setHospitals({
+                            ar: h.name.ar,
+                            en: h.name.en,
+                            fr: h.name.fr || h.name.en,
+                          });
+                        }
+                      }}
+                      options={[
+                        { value: '', label: langKey === 'ar' ? '— غير محدد —' : '— Select Hospital —' },
+                        ...hospitalList.map((h) => ({
+                          value: h.id,
+                          label: h.name[langKey] || h.name.en || h.name.ar,
+                          subLabel: h.city[langKey] || h.city.en,
+                        })),
+                      ]}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                      {t.fieldSourceLink}
+                    </label>
+                    <input
+                      type="url"
+                      dir="ltr"
+                      value={sourceLink}
+                      onChange={(e) => setSourceLink(e.target.value)}
+                      placeholder="https://..."
+                      className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2 text-xs text-slate-900 dark:text-white outline-none"
+                    />
+                  </div>
+                </div>
+
+                {/* Linked Treating Doctors Multi-Select */}
+                <div className="space-y-2">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                    {t.fieldDoctors}
+                  </label>
+                  {doctorIds.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {doctorIds.map((dId) => {
+                        const matched = pickerDoctors.find((d) => d.id === dId);
+                        const label = matched ? matched.name[langKey] || matched.name.en : dId;
+                        return (
+                          <span
+                            key={dId}
+                            className="inline-flex items-center gap-1.5 bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800 text-sky-800 dark:text-sky-300 text-xs font-bold px-2.5 py-1 rounded-lg"
+                          >
+                            <span>{label}</span>
+                            <button
+                              type="button"
+                              onClick={() => setDoctorIds((prev) => prev.filter((id) => id !== dId))}
+                              className="text-sky-500 hover:text-rose-500 cursor-pointer"
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          </span>
+                        );
+                      })}
+                    </div>
+                  )}
+                  <input
+                    type="text"
+                    value={doctorSearch}
+                    onChange={(e) => setDoctorSearch(e.target.value)}
+                    placeholder={
+                      langKey === 'ar'
+                        ? 'ابحث عن طبيب لإضافته للقصة...'
+                        : 'Search doctors to link to this story...'
+                    }
+                    className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white outline-none"
+                  />
+                  {pickerDoctors.length > 0 && (
+                    <div className="max-h-32 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
+                      {pickerDoctors.slice(0, 12).map((doc) => {
+                        const selected = doctorIds.includes(doc.id);
+                        const docName = doc.name[langKey] || doc.name.en || doc.name.ar;
+                        return (
+                          <button
+                            key={doc.id}
+                            type="button"
+                            onClick={() => {
+                              setDoctorIds((prev) =>
+                                prev.includes(doc.id) ? prev.filter((x) => x !== doc.id) : [...prev, doc.id]
+                              );
+                              if (!doctorNames[editorTab]) {
+                                setDoctorNames({
+                                  ar: doc.name.ar || doc.name.en,
+                                  en: doc.name.en || doc.name.ar,
+                                  fr: doc.name.fr || doc.name.en,
+                                });
+                              }
+                            }}
+                            className={`text-start px-3 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer truncate ${
+                              selected
+                                ? 'bg-sky-500 border-sky-500 text-white'
+                                : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-sky-400'
+                            }`}
+                          >
+                            {selected ? '✓ ' : '+ '}
+                            {docName}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </div>
 
               {/* Star Rating Slider */}
               <div>

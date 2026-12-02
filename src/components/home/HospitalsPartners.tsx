@@ -178,13 +178,9 @@ const DraggableHospitalRow: React.FC<DraggableHospitalRowProps> = ({
           <span>{hosp.accreditationBadge || 'JCI Gold'}</span>
         </span>
         <span className="absolute bottom-1.5 sm:bottom-2 left-2 right-2 sm:left-2.5 sm:right-2.5 flex items-center justify-between text-[10px] sm:text-[11px] text-slate-200">
-          <span className="flex items-center gap-1 font-semibold truncate max-w-[150px]">
+          <span className="flex items-center gap-1 font-semibold truncate max-w-[180px]">
             <MapPin className="h-3 w-3 text-[#00BFFF] shrink-0" />
             <span className="truncate">{hosp.city[language]}</span>
-          </span>
-          <span className="flex items-center gap-1 text-amber-300 font-bold shrink-0">
-            <Star className="h-3 w-3 fill-current" />
-            {hosp.rating || '4.9'}
           </span>
         </span>
       </div>
@@ -346,7 +342,7 @@ export const HospitalsPartners: React.FC = () => {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#032654] via-[#032654]/40 to-transparent" />
                 <div className="absolute top-4 right-4 bg-[#0097FB] text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-md">
-                  VIP 5-Star Experience
+                  {language === 'ar' ? 'تجربة رعاية متكاملة' : language === 'fr' ? 'Séjour Médical Coordonné' : 'Patient Hospitality Care'}
                 </div>
               </div>
               <div className="p-7">
@@ -358,10 +354,10 @@ export const HospitalsPartners: React.FC = () => {
                 <p className="text-sm text-slate-300 leading-relaxed mb-4">{t.hospitals.card1Desc}</p>
                 <div className="flex flex-wrap gap-2 text-xs text-slate-300">
                   <span className="bg-white/10 px-3 py-1 rounded-lg">
-                    {language === 'ar' ? 'إقامة 5 نجوم' : language === 'fr' ? 'Hébergement 5 étoiles' : '5-Star Accommodation'}
+                    {language === 'ar' ? 'إقامة فندقية شريكة' : language === 'fr' ? 'Hébergement Hôtelier Partenaire' : 'Partner Hotel Stay'}
                   </span>
                   <span className="bg-white/10 px-3 py-1 rounded-lg">
-                    {language === 'ar' ? 'خدمة تمريض فندقي' : language === 'fr' ? 'Soins infirmiers VIP' : 'Hotel-Grade Nursing'}
+                    {language === 'ar' ? 'رعاية ومتابعة منظمة' : language === 'fr' ? 'Suivi Infirmier Coordonné' : 'Coordinated Nursing Support'}
                   </span>
                   <span className="bg-white/10 px-3 py-1 rounded-lg">
                     {language === 'ar' ? 'وجبات صحية مخصصة' : language === 'fr' ? 'Restauration adaptée' : 'Personalized Nutrition'}

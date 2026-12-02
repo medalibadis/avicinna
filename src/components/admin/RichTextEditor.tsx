@@ -125,7 +125,7 @@ export function RichTextEditor({
   placeholder,
   minHeight = 280,
 }: RichTextEditorProps) {
-  const { treatments, doctors, hospitals, articles, pages, media, setMedia } = useData();
+  const { treatments, hospitals, articles, pages, media, setMedia } = useData();
   const { language, direction } = useLanguage();
   const uiLang = language === 'fr' || language === 'en' ? language : 'ar';
   const t = rteDict[uiLang];
@@ -193,6 +193,26 @@ export function RichTextEditor({
     handleInput();
   };
 
+  const [searchedDoctors, setSearchedDoctors] = React.useState<typeof import('@/data/doctors').doctorsData>([]);
+
+  React.useEffect(() => {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => {
+      fetch(`/api/doctors?facets=false&limit=8&search=${encodeURIComponent(linkSearch.trim())}`, {
+        signal: ctrl.signal,
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => {
+          if (Array.isArray(j?.items)) setSearchedDoctors(j.items);
+        })
+        .catch(() => {});
+    }, 150);
+    return () => {
+      ctrl.abort();
+      clearTimeout(timer);
+    };
+  }, [linkSearch]);
+
   const internalTargets = React.useMemo(() => {
     const q = linkSearch.toLowerCase().trim();
     const list: Array<{ label: string; group: string; url: string }> = [
@@ -201,7 +221,7 @@ export function RichTextEditor({
         label: t.title[lang] || t.title.ar || t.title.en,
         url: getLocalizedEntityPath('treatments', t, lang),
       })),
-      ...doctors.map((d) => ({
+      ...searchedDoctors.map((d) => ({
         group: 'Doctor',
         label: d.name[lang] || d.name.ar || d.name.en,
         url: getLocalizedEntityPath('doctors', d, lang),
@@ -223,9 +243,9 @@ export function RichTextEditor({
       })),
     ];
     return q
-      ? list.filter((i) => i.label.toLowerCase().includes(q) || i.url.toLowerCase().includes(q)).slice(0, 12)
+      ? list.filter((i) => i.group === 'Doctor' || i.label.toLowerCase().includes(q) || i.url.toLowerCase().includes(q)).slice(0, 12)
       : list.slice(0, 12);
-  }, [linkSearch, treatments, doctors, hospitals, articles, pages, lang]);
+  }, [linkSearch, treatments, searchedDoctors, hospitals, articles, pages, lang]);
 
   const handleOpenLinkModal = () => {
     saveSelection();

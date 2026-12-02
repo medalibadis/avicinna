@@ -1,10 +1,13 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
-import { readCmsStore } from '@/lib/cmsStore';
+import {
+  getAllHospitals,
+  getColleagueDoctors,
+  getDoctorBySlugOrId,
+} from '@/lib/cmsStore';
 import {
   buildLanguageAlternates,
-  findEntityByAnySlug,
   getEntitySlug,
   getLocalizedEntityPath,
   getLocalizedPath,
@@ -24,8 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang, slug } = await params;
   if (!isValidLocale(lang)) return { robots: { index: false, follow: false } };
 
-  const store = readCmsStore();
-  const doctor = findEntityByAnySlug(store.doctors, slug);
+  const doctor = getDoctorBySlugOrId(decodeURIComponent(slug));
   if (!doctor) {
     return {
       title: 'Physician Not Found | AVICINNA',
@@ -34,6 +36,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const customSeo = doctor.seo?.[lang];
+  const docName = doctor.name[lang] || doctor.name.en || doctor.name.ar;
+  const specName = doctor.specialtyName[lang] || doctor.specialtyName.en || doctor.specialtyName.ar;
+  const hospName = doctor.hospital[lang] || doctor.hospital.en || doctor.hospital.ar;
+
   const fallbackTitle =
     lang === 'ar'
       ? `${doctor.name.ar} | ${doctor.specialtyName.ar} في تركيا - أفيسينا`
@@ -41,13 +47,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ? `${doctor.name.fr || doctor.name.en} | ${doctor.specialtyName.fr || doctor.specialtyName.en} à Istanbul`
       : `${doctor.name.en} | ${doctor.specialtyName.en} in Istanbul - AVICINNA`;
   const title = customSeo?.title?.trim() || fallbackTitle;
-  const fallbackDesc = `${doctor.title[lang] || doctor.title.en} — ${doctor.hospital[lang] || doctor.hospital.en}.`;
+  const fallbackDesc = `${doctor.title[lang] || doctor.title.en} — ${hospName}.`;
   const description = customSeo?.description?.trim() || fallbackDesc;
   const alternates = buildLanguageAlternates({
     section: 'doctors',
     entity: doctor,
     currentLang: lang,
   });
+
+  const altText = `${docName} - ${specName} - ${hospName}`;
 
   return {
     title,
@@ -58,7 +66,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       url: alternates.canonical as string,
-      images: [{ url: doctor.image, width: 800, height: 800, alt: doctor.name[lang] }],
+      ...(doctor.image ? { images: [{ url: doctor.image, width: 800, height: 800, alt: altText }] } : {}),
       type: 'profile',
     },
   };
@@ -68,8 +76,7 @@ export default async function DoctorDetailPage({ params }: Props) {
   const { lang, slug } = await params;
   if (!isValidLocale(lang)) notFound();
 
-  const store = readCmsStore();
-  const doctor = findEntityByAnySlug(store.doctors, slug);
+  const doctor = getDoctorBySlugOrId(decodeURIComponent(slug));
   if (!doctor) notFound();
 
   const expectedSlug = getEntitySlug(doctor, lang);
@@ -77,8 +84,18 @@ export default async function DoctorDetailPage({ params }: Props) {
     permanentRedirect(getLocalizedEntityPath('doctors', doctor, lang));
   }
 
+  const colleagueDoctors = getColleagueDoctors(doctor, 6);
+  const hospitalsList = getAllHospitals();
+  const linkedHospital =
+    hospitalsList.find(
+      (h) => h.id === doctor.hospitalId || h.slug === doctor.hospitalSlug
+    ) || null;
+
   const baseUrl = getPublicBaseUrl();
   const pageUrl = `${baseUrl}${getLocalizedEntityPath('doctors', doctor, lang)}`;
+  const hospUrl = linkedHospital
+    ? `${baseUrl}${getLocalizedEntityPath('hospitals', linkedHospital, lang)}`
+    : undefined;
 
   // Notice: ZERO AggregateRating schema
   const physicianSchema = {
@@ -88,15 +105,22 @@ export default async function DoctorDetailPage({ params }: Props) {
         '@type': 'Physician',
         '@id': `${pageUrl}#physician`,
         name: doctor.name[lang] || doctor.name.en,
-        jobTitle: doctor.title[lang] || doctor.title.en,
+        ...(doctor.title[lang] || doctor.title.en
+          ? { jobTitle: doctor.title[lang] || doctor.title.en }
+          : {}),
         medicalSpecialty: doctor.specialtyName[lang] || doctor.specialtyName.en,
-        image: doctor.image,
+        ...(doctor.image ? { image: doctor.image } : {}),
         url: pageUrl,
-        hospitalAffiliation: {
-          '@type': 'Hospital',
-          name: doctor.hospital[lang] || doctor.hospital.en,
-        },
-        knowsLanguage: doctor.languages,
+        ...(doctor.hospital[lang] || doctor.hospital.en
+          ? {
+              hospitalAffiliation: {
+                '@type': 'Hospital',
+                name: doctor.hospital[lang] || doctor.hospital.en,
+                ...(hospUrl ? { url: hospUrl } : {}),
+              },
+            }
+          : {}),
+        ...(doctor.languages?.length ? { knowsLanguage: doctor.languages } : {}),
       },
       {
         '@type': 'BreadcrumbList',
@@ -137,7 +161,11 @@ export default async function DoctorDetailPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(physicianSchema) }}
       />
-      <DoctorDetailView initialDoctor={doctor} />
+      <DoctorDetailView
+        initialDoctor={doctor}
+        colleagueDoctors={colleagueDoctors}
+        linkedHospital={linkedHospital}
+      />
     </>
   );
 }

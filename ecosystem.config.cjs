@@ -23,23 +23,34 @@ function loadEnvFile(filePath) {
 }
 
 const prodEnv = loadEnvFile(path.join(__dirname, '.env.production'));
+const hostingerNode24 = '/opt/alt/alt-nodejs24/root/usr/bin/node';
+const nodeInterpreter = fs.existsSync(hostingerNode24) ? hostingerNode24 : 'node';
 
 module.exports = {
   apps: [
     {
       name: 'avicinna-production',
       script: '.next/standalone/server.js',
-      // Single-instance fork mode prevents concurrent-write conflicts on local
-      // .avicinna-data/store.json and split in-memory rate-limiting counters.
+      interpreter: nodeInterpreter,
+      // Single-instance fork mode ensures exclusive atomic SQLite WAL writes on
+      // $AVICINNA_DATA_DIR/avicinna.db and consistent in-memory rate-limit state.
       instances: 1,
       exec_mode: 'fork',
       watch: false,
-      max_memory_restart: '750M',
+      autorestart: true,
+      max_restarts: 20,
+      min_uptime: '10s',
+      restart_delay: 3000,
+      exp_backoff_restart_delay: 500,
+      kill_timeout: 5000,
+      node_args: '--max-old-space-size=2048',
+      max_memory_restart: '1850M',
       env: {
         ...prodEnv,
         NODE_ENV: 'production',
-        PORT: 3000,
-        HOSTNAME: '0.0.0.0',
+        PORT: Number(prodEnv.PORT) || 3000,
+        HOSTNAME: prodEnv.HOSTNAME || '0.0.0.0',
+        UV_THREADPOOL_SIZE: '2',
       },
     },
   ],

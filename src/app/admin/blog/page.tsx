@@ -185,7 +185,8 @@ const blogDict = {
 };
 
 export default function AdminBlogPage() {
-  const { articles, doctors, addArticle, updateArticle, deleteArticle } = useData();
+  const { articles, addArticle, updateArticle, deleteArticle } = useData();
+  const [pickerDoctors, setPickerDoctors] = useState<typeof import('@/data/doctors').doctorsData>([]);
   const { language, direction } = useLanguage();
   const langKey = (language === 'fr' || language === 'en' || language === 'ar' ? language : 'ar') as Lang;
   const t = blogDict[langKey];
@@ -214,14 +215,14 @@ export default function AdminBlogPage() {
   const [readingTime, setReadingTime] = useState(5);
   const [authorDoctorId, setAuthorDoctorId] = useState('');
   const [authorName, setAuthorName] = useState({
-    ar: 'أ. د. سردار تورهال',
-    en: 'Prof. Dr. Serdar Turhal',
-    fr: 'Pr Dr Serdar Turhal',
+    ar: 'فريق أفيسينا الطبي',
+    en: 'AVICINNA Medical Team',
+    fr: 'Équipe médicale AVICINNA',
   });
   const [authorRole, setAuthorRole] = useState({
-    ar: 'استشاري طب الأورام السريري',
-    en: 'Consultant Clinical Oncologist',
-    fr: 'Professeur d’Oncologie Médicale',
+    ar: 'التنسيق الطبي – إسطنبول',
+    en: 'Medical Coordination – Istanbul',
+    fr: 'Coordination médicale – Istanbul',
   });
   const [reviewerDoctorId, setReviewerDoctorId] = useState('');
   const [reviewerName, setReviewerName] = useState({ ar: '', en: '', fr: '' });
@@ -256,7 +257,7 @@ export default function AdminBlogPage() {
 
   const applyAuthorDoctor = (docId: string) => {
     setAuthorDoctorId(docId);
-    const doc = doctors.find((d) => d.id === docId);
+    const doc = pickerDoctors.find((d) => d.id === docId);
     if (doc) {
       setAuthorName({
         ar: doc.name.ar || doc.name.en,
@@ -273,7 +274,7 @@ export default function AdminBlogPage() {
 
   const applyReviewerDoctor = (docId: string) => {
     setReviewerDoctorId(docId);
-    const doc = doctors.find((d) => d.id === docId);
+    const doc = pickerDoctors.find((d) => d.id === docId);
     if (doc) {
       setReviewerName({
         ar: doc.name.ar || doc.name.en,
@@ -304,6 +305,16 @@ export default function AdminBlogPage() {
   useEffect(() => {
     verifyWpBridge();
   }, []);
+
+  useEffect(() => {
+    if (!modalOpen || pickerDoctors.length > 0) return;
+    fetch('/api/doctors?limit=200&facets=false')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (Array.isArray(j?.items)) setPickerDoctors(j.items);
+      })
+      .catch(() => {});
+  }, [modalOpen, pickerDoctors.length]);
 
   const openAddModal = () => {
     const today = new Date().toISOString().split('T')[0];
@@ -366,14 +377,14 @@ export default function AdminBlogPage() {
     setReadingTime(art.readingTimeMinutes);
     setAuthorDoctorId(art.authorDoctorId || '');
     setAuthorName({
-      ar: art.author.name.ar || 'أ. د. سردار تورهال',
-      en: art.author.name.en || 'Prof. Dr. Serdar Turhal',
-      fr: art.author.name.fr || 'Pr Dr Serdar Turhal',
+      ar: art.author?.name?.ar || '',
+      en: art.author?.name?.en || '',
+      fr: art.author?.name?.fr || '',
     });
     setAuthorRole({
-      ar: art.author.role.ar || 'استشاري طب الأورام',
-      en: art.author.role.en || 'Consultant Oncologist',
-      fr: art.author.role.fr || 'Oncologue Médical',
+      ar: art.author?.role?.ar || '',
+      en: art.author?.role?.en || '',
+      fr: art.author?.role?.fr || '',
     });
     setReviewerDoctorId(art.medicalReviewer?.doctorId || '');
     setReviewerName({
@@ -1116,7 +1127,7 @@ export default function AdminBlogPage() {
                       <option value="">
                         {langKey === 'fr' ? '— Saisie manuelle —' : langKey === 'en' ? '— Custom Author —' : '— إدخال يدوي —'}
                       </option>
-                      {doctors.map((doc) => (
+                      {pickerDoctors.map((doc) => (
                         <option key={doc.id} value={doc.id}>
                           {doc.name[langKey] || doc.name.ar}
                         </option>
@@ -1174,7 +1185,7 @@ export default function AdminBlogPage() {
                       <option value="">
                         {langKey === 'fr' ? '— Aucun / Manuel —' : langKey === 'en' ? '— None / Manual —' : '— بدون / يدوي —'}
                       </option>
-                      {doctors.map((doc) => (
+                      {pickerDoctors.map((doc) => (
                         <option key={doc.id} value={doc.id}>
                           {doc.name[langKey] || doc.name.ar}
                         </option>

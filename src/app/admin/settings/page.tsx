@@ -398,7 +398,7 @@ const settingsDict = {
 
 export default function AdminSettingsPage() {
   const {
-    doctors,
+    doctorCount,
     hospitals,
     treatments,
     articles,
@@ -526,15 +526,25 @@ export default function AdminSettingsPage() {
     }
   };
 
-  const handleExportBackup = () => {
+  const handleExportBackup = async () => {
     setIsExporting(true);
+    let fullDoctors: unknown[] = [];
+    try {
+      const res = await fetch('/api/cms?admin=true&full=true', { cache: 'no-store' });
+      if (res.ok) {
+        const json = await res.json();
+        if (Array.isArray(json.doctors)) fullDoctors = json.doctors;
+      }
+    } catch {
+      // ignore fetch error
+    }
     const backupData = {
       timestamp: new Date().toISOString(),
       platform: 'AVICINNA CMS',
       version: '3.0.0',
       settings,
       counts: {
-        doctors: doctors.length,
+        doctors: fullDoctors.length || doctorCount,
         hospitals: hospitals.length,
         treatments: treatments.length,
         articles: articles.length,
@@ -542,7 +552,7 @@ export default function AdminSettingsPage() {
         inquiries: inquiries.length,
       },
       data: {
-        doctors,
+        doctors: fullDoctors,
         hospitals,
         treatments,
         articles,
@@ -1241,7 +1251,7 @@ export default function AdminSettingsPage() {
             {/* Counts Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-2">
               {[
-                { label: locale === 'ar' ? 'الأطباء' : locale === 'fr' ? 'Médecins' : 'Doctors', count: doctors.length },
+                { label: locale === 'ar' ? 'الأطباء' : locale === 'fr' ? 'Médecins' : 'Doctors', count: doctorCount },
                 { label: locale === 'ar' ? 'المستشفيات' : locale === 'fr' ? 'Hôpitaux' : 'Hospitals', count: hospitals.length },
                 { label: locale === 'ar' ? 'التخصصات' : locale === 'fr' ? 'Spécialités' : 'Specialties', count: treatments.length },
                 { label: locale === 'ar' ? 'المقالات' : locale === 'fr' ? 'Articles' : 'Articles', count: articles.length },

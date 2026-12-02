@@ -28,7 +28,11 @@ export const supabase: SupabaseClient | null = isSupabaseConfigured
 // ==============================================================================
 // STORAGE HELPERS (Image Upload)
 // ==============================================================================
-export async function uploadImageFile(file: File, folder = 'uploads'): Promise<string | null> {
+export async function uploadImageFile(
+  file: File,
+  folder = 'uploads',
+  altText?: string
+): Promise<string | null> {
   if (supabase) {
     try {
       const fileExt = file.name.split('.').pop() || 'jpg';
@@ -50,33 +54,29 @@ export async function uploadImageFile(file: File, folder = 'uploads'): Promise<s
   }
 
   // Persistent local server disk storage via /api/media when Supabase Storage is inactive
-  if (typeof window !== 'undefined' && file.type.startsWith('image/')) {
-    try {
-      const formData = new FormData();
-      formData.append('file', file);
-      formData.append('folder', folder);
-      const res = await fetch('/api/media', {
-        method: 'POST',
-        body: formData,
-      });
-      if (res.ok) {
-        const json = await res.json();
-        if (json?.item?.url) {
-          return json.item.url as string;
-        }
-      }
-    } catch (err) {
-      console.warn('Local media API upload fallback error:', err);
+  if (typeof window !== 'undefined') {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('folder', folder);
+    if (altText && altText.trim()) {
+      formData.append('alt', altText.trim());
     }
+    const res = await fetch('/api/media', {
+      method: 'POST',
+      body: formData,
+    });
+    if (!res.ok) {
+      const errJson = await res.json().catch(() => null);
+      throw new Error(errJson?.error || `Media upload failed (${res.status})`);
+    }
+    const json = await res.json();
+    if (json?.item?.url) {
+      return json.item.url as string;
+    }
+    throw new Error('Media upload response did not contain an asset URL');
   }
 
-  // Last-resort fallback: Data URL if offline or non-image upload
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as string);
-    reader.onerror = (error) => reject(error);
-    reader.readAsDataURL(file);
-  });
+  return null;
 }
 
 // ==============================================================================
@@ -141,8 +141,8 @@ function mapHospitalRowToModel(row: any): HospitalPartner {
     icuBedsCount: row.icu_beds_count || 50,
     operatingRoomsCount: row.operating_rooms_count || 12,
     establishedYear: row.established_year || 2010,
-    rating: Number(row.rating || 4.9),
-    reviewsCount: Number(row.reviews_count || 150),
+    rating: row.rating ? Number(row.rating) : 0,
+    reviewsCount: Number(row.reviews_count || 0),
     technologies: row.technologies || {
       ar: ['روبوت دافنشي الجراحي', 'رنين مغناطيسي 3 تسلا'],
       en: ['Da Vinci Robotic Surgery', '3T MRI'],
@@ -232,13 +232,14 @@ function mapDoctorRowToModel(row: any): Doctor {
     specialtySlug: row.specialty_slug,
     specialtyName: row.specialty_name,
     hospital: row.hospital,
-    hospitalId: row.hospital_id || 'acibadem-altunizade',
-    experienceYears: row.experience_years,
-    image: row.image,
-    rating: Number(row.rating),
-    reviewCount: row.review_count,
-    surgeriesCount: row.surgeries_count || 2500,
-    publicationsCount: row.publications_count || 40,
+    hospitalId: row.hospital_id || '',
+    experienceYears: row.experience_years ?? undefined,
+    image: row.image || '',
+    rating: row.rating ? Number(row.rating) : undefined,
+    reviewCount: row.review_count ?? undefined,
+    surgeriesCount: row.surgeries_count ?? undefined,
+    publicationsCount: row.publications_count ?? undefined,
+    isHidden: Boolean(row.is_hidden),
     languages: row.languages || [],
     biography: row.biography,
     areasOfExpertise: row.areas_of_expertise || { ar: [], en: [], fr: [] },
@@ -269,8 +270,9 @@ function mapDoctorModelToRow(doc: Doctor) {
     image: doc.image,
     rating: doc.rating,
     review_count: doc.reviewCount,
-    surgeries_count: doc.surgeriesCount,
-    publications_count: doc.publicationsCount,
+    surgeries_count: doc.surgeriesCount ?? null,
+    publications_count: doc.publicationsCount ?? null,
+    is_hidden: Boolean(doc.isHidden),
     languages: doc.languages,
     biography: doc.biography,
     areas_of_expertise: doc.areasOfExpertise,

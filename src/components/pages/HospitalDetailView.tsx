@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
 import { useData } from '@/context/DataContext';
 import type { HospitalPartner } from '@/data/hospitals';
-import type { Doctor } from '@/data/doctors';
+import type { HospitalSpecialtyGroup } from '@/lib/db';
 import { getLocalizedEntityPath, getLocalizedPath } from '@/lib/i18nRoutes';
 import {
   Building2,
@@ -24,24 +24,19 @@ import {
 
 export function HospitalDetailView({
   initialHospital,
-  initialDoctors,
+  specialtyGroups = [],
 }: {
   initialHospital: HospitalPartner;
-  initialDoctors: Doctor[];
+  specialtyGroups?: HospitalSpecialtyGroup[];
 }) {
   const { language, direction } = useLanguage();
-  const { hospitals, doctors: contextDoctors, sections, settings } = useData();
+  const { hospitals, sections, settings } = useData();
   const ArrowIcon = direction === 'rtl' ? ChevronLeft : ChevronRight;
 
   const hospital = hospitals.find((h) => h.id === initialHospital.id) || initialHospital;
-  const allDoctors = contextDoctors?.length ? contextDoctors : initialDoctors;
-
-  const affiliatedDoctors = allDoctors.filter(
-    (d) =>
-      d.hospitalId === hospital.id ||
-      d.hospitalSlug === hospital.slug ||
-      (d.hospital?.en && hospital.name?.en && d.hospital.en.includes(hospital.name.en.split(' ')[0]))
-  );
+  const hospPath = getLocalizedEntityPath('hospitals', hospital, language);
+  const hospName = hospital.name[language] || hospital.name.en || hospital.name.ar;
+  const totalHospitalDoctors = specialtyGroups.reduce((sum, g) => sum + g.doctors.length, 0);
 
   const phoneClean =
     (settings?.contact?.whatsapp || sections?.finalCta?.phone || '+90 544 282 27 69').replace(
@@ -100,7 +95,7 @@ export function HospitalDetailView({
       whatsappBtn: 'Contacter sur WhatsApp Directement',
       formBtn: 'Envoyer un Dossier Médical',
       p1: 'Évaluation & deuxième avis 100% gratuits',
-      p2: 'Interprète médical francophone & transfert VIP inclus',
+      p2: 'Interprète médical francophone & transferts privés coordonnés',
       p3: 'Tarifs directs hôpital sans intermédiaire',
       waMsg: `Bonjour AVICINNA, je souhaite des informations sur les soins à ${hospital.name.fr || hospital.name.en}.`,
     },
@@ -127,7 +122,7 @@ export function HospitalDetailView({
       whatsappBtn: 'Direct WhatsApp Consultation',
       formBtn: 'Send Medical Report for Review',
       p1: '100% Free clinical case review',
-      p2: 'Medical interpreter & VIP transfers included',
+      p2: 'Medical interpreter & private transfers included',
       p3: 'Direct official hospital pricing',
       waMsg: `Hello AVICINNA, I would like information about treatment at ${hospital.name.en}.`,
     },
@@ -259,15 +254,17 @@ export function HospitalDetailView({
             </div>
           )}
 
-          {affiliatedDoctors.length > 0 && (
-            <div className="space-y-6">
-              <div className="flex items-center justify-between">
+          {specialtyGroups.length > 0 && (
+            <div className="space-y-8">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
                   <Stethoscope className="w-6 h-6 text-sky-500" />
-                  <span>{content.doctorsHeading}</span>
+                  <span>
+                    {content.doctorsHeading} ({totalHospitalDoctors})
+                  </span>
                 </h2>
                 <Link
-                  href={getLocalizedPath('/doctors', language)}
+                  href={`${getLocalizedPath('/doctors', language)}?hospital=${encodeURIComponent(hospital.id)}`}
                   className="text-xs font-bold text-sky-600 dark:text-sky-400 hover:underline inline-flex items-center gap-1"
                 >
                   <span>{content.viewAllDoctors}</span>
@@ -275,39 +272,105 @@ export function HospitalDetailView({
                 </Link>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                {affiliatedDoctors.map((doc) => (
-                  <div
-                    key={doc.id}
-                    className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 p-5 shadow-sm hover:shadow-lg transition-all flex items-center gap-4 group"
-                  >
-                    <img
-                      src={doc.image}
-                      alt={doc.name[language] || doc.name.en}
-                      className="w-20 h-20 rounded-2xl object-cover flex-shrink-0 border border-slate-200 dark:border-slate-700 group-hover:scale-105 transition-transform"
-                    />
-                    <div className="flex-1 min-w-0">
-                      <div className="text-[11px] font-bold text-sky-600 dark:text-sky-400">
-                        {doc.specialtyName[language] || doc.specialtyName.en}
-                      </div>
-                      <h3 className="text-base font-bold text-slate-900 dark:text-white truncate">
-                        {doc.name[language] || doc.name.en}
-                      </h3>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                        {doc.title[language] || doc.title.en}
-                      </p>
-                      <div className="mt-2">
+              {/* Specialty Quick Links (/hospitals/[hospital]/[specialty]) */}
+              <div className="flex flex-wrap gap-2">
+                {specialtyGroups.map((group) => {
+                  const specLabel =
+                    group.specialtyName[language] || group.specialtyName.en || group.specialtySlug;
+                  return (
+                    <Link
+                      key={group.specialtySlug}
+                      href={`${hospPath}/${encodeURIComponent(group.specialtySlug)}`}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-sky-400 hover:bg-sky-50 dark:hover:bg-sky-950/40 text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-sky-600 transition-colors"
+                    >
+                      <span>{specLabel}</span>
+                      <span className="text-[11px] font-black text-sky-600 dark:text-sky-400">
+                        ({group.doctors.length})
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
+
+              {/* Doctors Grouped by Specialty */}
+              <div className="space-y-8">
+                {specialtyGroups.map((group) => {
+                  const specLabel =
+                    group.specialtyName[language] || group.specialtyName.en || group.specialtySlug;
+                  const specPageHref = `${hospPath}/${encodeURIComponent(group.specialtySlug)}`;
+
+                  return (
+                    <div key={group.specialtySlug} className="space-y-4">
+                      <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
                         <Link
-                          href={getLocalizedEntityPath('doctors', doc, language)}
-                          className="text-xs font-bold text-sky-600 hover:text-sky-700 dark:text-sky-400 inline-flex items-center gap-1"
+                          href={specPageHref}
+                          className="text-lg font-extrabold text-slate-900 dark:text-white hover:text-sky-600 dark:hover:text-sky-400 transition-colors inline-flex items-center gap-2"
                         >
-                          <span>{content.viewProfile}</span>
-                          <ArrowIcon className="w-3 h-3" />
+                          <span>{specLabel}</span>
+                          <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400">
+                            {group.doctors.length}
+                          </span>
+                        </Link>
+                        <Link
+                          href={specPageHref}
+                          className="text-xs font-bold text-sky-600 dark:text-sky-400 hover:underline inline-flex items-center gap-1"
+                        >
+                          <span>{specLabel}</span>
+                          <ArrowIcon className="w-3.5 h-3.5" />
                         </Link>
                       </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        {group.doctors.map((doc) => {
+                          const docName = doc.name[language] || doc.name.en || doc.name.ar;
+                          const docTitle = doc.title[language] || doc.title.en || doc.title.ar;
+                          const docSpec = doc.specialtyName[language] || doc.specialtyName.en || specLabel;
+                          const altText = `${docName} - ${docSpec} - ${hospName}`;
+                          return (
+                            <div
+                              key={doc.id}
+                              className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 p-4 shadow-sm hover:shadow-lg transition-all flex items-center gap-4 group"
+                            >
+                              {doc.image ? (
+                                <img
+                                  src={doc.image}
+                                  alt={altText}
+                                  loading="lazy"
+                                  className="w-20 h-20 rounded-2xl object-cover flex-shrink-0 border border-slate-200 dark:border-slate-700 group-hover:scale-105 transition-transform"
+                                />
+                              ) : (
+                                <div className="w-20 h-20 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center flex-shrink-0 border border-slate-200 dark:border-slate-700">
+                                  <Stethoscope className="w-6 h-6 text-slate-400" />
+                                </div>
+                              )}
+                              <div className="flex-1 min-w-0">
+                                <Link href={getLocalizedEntityPath('doctors', doc, language)}>
+                                  <h3 className="text-base font-bold text-slate-900 dark:text-white group-hover:text-sky-600 truncate">
+                                    {docName}
+                                  </h3>
+                                </Link>
+                                {docTitle && (
+                                  <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                                    {docTitle}
+                                  </p>
+                                )}
+                                <div className="mt-2">
+                                  <Link
+                                    href={getLocalizedEntityPath('doctors', doc, language)}
+                                    className="text-xs font-bold text-sky-600 hover:text-sky-700 dark:text-sky-400 inline-flex items-center gap-1"
+                                  >
+                                    <span>{content.viewProfile}</span>
+                                    <ArrowIcon className="w-3 h-3" />
+                                  </Link>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}

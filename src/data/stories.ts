@@ -53,6 +53,9 @@ export interface PatientStory {
     step: { ar: string; en: string; fr: string };
     detail: { ar: string; en: string; fr: string };
   }[];
+  sourceHospitalId?: string;
+  sourceLink?: string;
+  doctorIds?: string[];
   image: string;
   hasVideo: boolean;
   videoDuration?: string;
@@ -128,24 +131,24 @@ export const patientStoriesData: PatientStory[] = [
       ar: [
         'بدأت قصتي عندما أخبرني أطباء محليون بضرورة إجراء جراحة قلب مفتوح كاملة لترميم الصمام الميترالي، وهو ما أصابني بالقلق الشديد.',
         'قمت بالتواصل مع منسق AVICINNA وأرسلت تقارير القسطرة والإيكو. قام البروفيسور د. أحمد أوزكارا بمراجعة الملف وأكد إمكانية إجراء العملية عبر شق جانبي صغير بالمنظار دون شق عظم الصدر.',
-        'استقبلني فريق AVICINNA في مطار إسطنبول الجديد بسيارة VIP خاصة ونقلوني مباشرة إلى الفندق. وفي اليوم التالي أجريت الفحوصات وتكللت العملية بنجاح باهر.',
+        'استقبلني فريق AVICINNA في مطار إسطنبول الجديد بسيارة خاصة ونقلوني مباشرة إلى الفندق. وفي اليوم التالي أجريت الفحوصات وتكللت العملية بنجاح تام.',
         'خرجت من المستشفى بعد 4 أيام فقط وبدأت بالمشي الخفيف في ساحة السلطان أحمد رفقة المترجم الطبي، واليوم أمارس عملي وصحتي في أفضل حالاتها بفضل الله وفريق أفيسينا.'
       ],
       en: [
         'Local specialists recommended traditional open-heart sternotomy, causing me great concern.',
         'I submitted my echocardiograms to AVICINNA. Prof. Dr. Ahmet Ozkara confirmed that a minimally invasive keyhole approach was fully feasible.',
-        'Upon landing in Istanbul, AVICINNA provided VIP airport reception and transferred me directly to my hotel. Surgery was performed seamlessly the following morning.',
+        'Upon landing in Istanbul, AVICINNA provided dedicated airport reception and transferred me directly to my hotel. Surgery was performed seamlessly the following morning.',
         'I was discharged after only 4 days and enjoyed gentle walks in Istanbul before my flight home. Today, my cardiac endurance is completely restored.'
       ],
       fr: [
         'Face à une recommandation de chirurgie ouverte classique à cœur ouvert, j’ai contacté AVICINNA pour un second avis.',
         'Le Prof. Dr. Ahmet Ozkara a confirmé la faisabilité d’une réparation par mini-incision latérale évitant d’ouvrir le sternum.',
-        'L’accueil VIP à l’aéroport et le transfert à l’hôtel m’ont immédiatement rassuré. L’intervention a été une réussite totale.',
+        'L’accueil dédié à l’aéroport et le transfert à l’hôtel m’ont immédiatement rassuré. L’intervention a été une réussite totale.',
         'Sorti de l’hôpital après 4 jours, j’ai pu me promener sereinement à Istanbul avant mon vol retour.'
       ],
     },
     timeline: [
-      { step: { ar: 'اليوم 1', en: 'Day 1', fr: 'Jour 1' }, detail: { ar: 'الاستقبال في المطار والتسكين بالفندق', en: 'Airport VIP reception and hotel check-in', fr: 'Accueil VIP et installation à l’hôtel' } },
+      { step: { ar: 'اليوم 1', en: 'Day 1', fr: 'Jour 1' }, detail: { ar: 'الاستقبال في المطار والتسكين بالفندق', en: 'Airport reception and hotel check-in', fr: 'Accueil à l’aéroport et installation à l’hôtel' } },
       { step: { ar: 'اليوم 2', en: 'Day 2', fr: 'Jour 2' }, detail: { ar: 'الفحوصات الشاملة ولقاء البروفيسور', en: 'Pre-op diagnostics and consultation with Prof. Ozkara', fr: 'Bilan complet et rencontre avec le chirurgien' } },
       { step: { ar: 'اليوم 3', en: 'Day 3', fr: 'Jour 3' }, detail: { ar: 'إجراء الجراحة بالمنظار بنجاح', en: 'Successful minimally invasive valve repair', fr: 'Intervention mini-invasive réussie' } },
       { step: { ar: 'اليوم 7', en: 'Day 7', fr: 'Jour 7' }, detail: { ar: 'الخروج من المستشفى والمتابعة بالفندق', en: 'Discharge to hotel and follow-up consultation', fr: 'Sortie de l’hôpital et suivi en hôtel' } },

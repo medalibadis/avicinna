@@ -62,14 +62,15 @@ CREATE TABLE IF NOT EXISTS public.doctors (
     title JSONB NOT NULL, -- { ar, en, fr }
     specialty_slug TEXT NOT NULL,
     specialty_name JSONB NOT NULL, -- { ar, en, fr }
-    hospital_id TEXT DEFAULT 'acibadem-altunizade' NOT NULL,
+    hospital_id TEXT DEFAULT '' NOT NULL,
     hospital JSONB NOT NULL, -- { ar, en, fr }
-    experience_years INTEGER DEFAULT 10 NOT NULL,
-    image TEXT NOT NULL,
-    rating NUMERIC(3, 1) DEFAULT 4.9 NOT NULL,
-    review_count INTEGER DEFAULT 100 NOT NULL,
-    surgeries_count INTEGER DEFAULT 2500 NOT NULL,
-    publications_count INTEGER DEFAULT 40 NOT NULL,
+    experience_years INTEGER,
+    image TEXT DEFAULT '' NOT NULL,
+    rating NUMERIC(3, 1),
+    review_count INTEGER DEFAULT 0 NOT NULL,
+    surgeries_count INTEGER,
+    publications_count INTEGER,
+    is_hidden BOOLEAN DEFAULT false NOT NULL,
     languages TEXT[] DEFAULT ARRAY['العربية', 'English', 'Türkçe']::TEXT[] NOT NULL,
     biography JSONB NOT NULL, -- { ar, en, fr }
     areas_of_expertise JSONB NOT NULL, -- { ar: [], en: [], fr: [] }
@@ -87,6 +88,8 @@ CREATE TABLE IF NOT EXISTS public.doctors (
 
 CREATE INDEX IF NOT EXISTS idx_doctors_slug ON public.doctors(slug);
 CREATE INDEX IF NOT EXISTS idx_doctors_specialty ON public.doctors(specialty_slug);
+CREATE INDEX IF NOT EXISTS idx_doctors_hospital ON public.doctors(hospital_id);
+CREATE INDEX IF NOT EXISTS idx_doctors_hidden ON public.doctors(is_hidden);
 
 -- ==============================================================================
 -- TABLE 4: TREATMENTS & MEDICAL SPECIALTIES
@@ -128,7 +131,10 @@ CREATE TABLE IF NOT EXISTS public.patient_stories (
     treatment_slug TEXT,
     duration JSONB NOT NULL, -- { ar, en, fr }
     doctor_name JSONB NOT NULL, -- { ar, en, fr }
+    doctor_ids TEXT[] DEFAULT ARRAY[]::TEXT[] NOT NULL,
     hospital JSONB NOT NULL, -- { ar, en, fr }
+    source_hospital_id TEXT,
+    source_link TEXT,
     title JSONB NOT NULL, -- { ar, en, fr }
     short_story JSONB NOT NULL, -- { ar, en, fr }
     full_experience JSONB NOT NULL, -- { ar: [], en: [], fr: [] }

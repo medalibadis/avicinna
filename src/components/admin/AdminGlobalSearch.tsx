@@ -161,8 +161,9 @@ export function AdminGlobalSearch() {
   const [query, setQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<'all' | 'pages' | 'doctors' | 'hospitals' | 'treatments' | 'inquiries'>('all');
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [remoteDoctors, setRemoteDoctors] = useState<typeof import('@/data/doctors').doctorsData>([]);
   const inputRef = useRef<HTMLInputElement>(null);
-  const { doctors, hospitals, treatments, inquiries } = useData();
+  const { hospitals, treatments, inquiries } = useData();
   const { language, direction } = useLanguage();
   const langKey = language === 'ar' || language === 'en' || language === 'fr' ? language : 'ar';
   const d = searchDict[langKey];
@@ -200,6 +201,29 @@ export function AdminGlobalSearch() {
   useEffect(() => {
     setSelectedIndex(0);
   }, [query, activeCategory]);
+
+  useEffect(() => {
+    if (!isOpen || (activeCategory !== 'all' && activeCategory !== 'doctors')) return;
+    const ctrl = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(
+          `/api/doctors?includeHidden=true&facets=false&limit=6&search=${encodeURIComponent(query.trim())}`,
+          { signal: ctrl.signal }
+        );
+        if (res.ok) {
+          const json = await res.json();
+          if (Array.isArray(json.items)) setRemoteDoctors(json.items);
+        }
+      } catch {
+        // ignore abort
+      }
+    }, 150);
+    return () => {
+      ctrl.abort();
+      clearTimeout(timer);
+    };
+  }, [isOpen, query, activeCategory]);
 
   // Aggregate results based on query & activeCategory
   const q = query.trim().toLowerCase();
@@ -247,35 +271,20 @@ export function AdminGlobalSearch() {
     });
   }
 
-  // 3. Doctors
+  // 3. Doctors (Server-side queried across SQLite index)
   if (activeCategory === 'all' || activeCategory === 'doctors') {
-    doctors.forEach((doc) => {
-      const matchName =
-        doc.name?.ar?.toLowerCase().includes(q) ||
-        doc.name?.en?.toLowerCase().includes(q) ||
-        doc.name?.fr?.toLowerCase().includes(q);
-      const matchTitle =
-        doc.title?.ar?.toLowerCase().includes(q) ||
-        doc.title?.en?.toLowerCase().includes(q) ||
-        doc.title?.fr?.toLowerCase().includes(q);
-      const matchSpec =
-        doc.specialtySlug?.toLowerCase().includes(q) ||
-        doc.specialtyName?.ar?.toLowerCase().includes(q) ||
-        doc.specialtyName?.en?.toLowerCase().includes(q) ||
-        doc.specialtyName?.fr?.toLowerCase().includes(q);
-      if (!q || matchName || matchTitle || matchSpec) {
-        const name = doc.name?.[langKey] || doc.name?.ar || doc.name?.en || 'Doctor';
-        const title = doc.title?.[langKey] || doc.title?.ar || doc.title?.en || '';
-        const specialty = doc.specialtyName?.[langKey] || doc.specialtyName?.ar || doc.specialtyName?.en || '';
-        allResults.push({
-          id: `doc-${doc.id}`,
-          category: 'doctors',
-          title: name,
-          subtitle: `${title ? `${title} • ` : ''}${specialty ? `${specialty} • ` : ''}${doc.experienceYears || ''} ${d.yearsExp}`,
-          badge: d.badgeDoctor,
-          href: `/admin/doctors?edit=${doc.id}`,
-        });
-      }
+    remoteDoctors.forEach((doc) => {
+      const name = doc.name?.[langKey] || doc.name?.ar || doc.name?.en || 'Doctor';
+      const title = doc.title?.[langKey] || doc.title?.ar || doc.title?.en || '';
+      const specialty = doc.specialtyName?.[langKey] || doc.specialtyName?.ar || doc.specialtyName?.en || '';
+      allResults.push({
+        id: `doc-${doc.id}`,
+        category: 'doctors',
+        title: name,
+        subtitle: `${title ? `${title} • ` : ''}${specialty}${doc.experienceYears ? ` • ${doc.experienceYears} ${d.yearsExp}` : ''}`,
+        badge: d.badgeDoctor,
+        href: `/admin/doctors?edit=${doc.id}`,
+      });
     });
   }
 
@@ -424,11 +433,10 @@ export function AdminGlobalSearch() {
                 key={cat.id}
                 type="button"
                 onClick={() => setActiveCategory(cat.id as any)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
-                  isSelected
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${isSelected
                     ? 'bg-[#0097FB] text-white shadow-xs shadow-[#0097FB]/30 font-bold'
                     : 'text-slate-400 hover:text-white hover:bg-white/5'
-                }`}
+                  }`}
               >
                 <span>{cat.label}</span>
               </button>
@@ -459,45 +467,40 @@ export function AdminGlobalSearch() {
                   href={item.href}
                   onClick={() => setIsOpen(false)}
                   onMouseEnter={() => setSelectedIndex(idx)}
-                  className={`flex items-center justify-between p-3 rounded-xl transition-all group cursor-pointer border ${
-                    isSelected
+                  className={`flex items-center justify-between p-3 rounded-xl transition-all group cursor-pointer border ${isSelected
                       ? 'bg-white/10 border-white/15 shadow-sm'
                       : 'border-transparent hover:bg-white/5'
-                  }`}
+                    }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div
-                      className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 transition-colors border ${
-                        isSelected
+                      className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 transition-colors border ${isSelected
                           ? 'bg-[#0097FB]/25 border-[#0097FB]/50 text-white'
                           : 'bg-white/5 border-white/10'
-                      }`}
+                        }`}
                     >
                       {getItemIcon(item.category)}
                     </div>
                     <div className="min-w-0">
                       <div
-                        className={`text-xs font-bold transition-colors truncate flex items-center gap-2 ${
-                          isSelected ? 'text-sky-300' : 'text-white group-hover:text-sky-300'
-                        }`}
+                        className={`text-xs font-bold transition-colors truncate flex items-center gap-2 ${isSelected ? 'text-sky-300' : 'text-white group-hover:text-sky-300'
+                          }`}
                       >
                         <span>{item.title}</span>
                         {item.badge && (
                           <span
-                            className={`text-[9px] font-mono tracking-wider uppercase px-1.5 py-0.5 rounded border ${
-                              isSelected
+                            className={`text-[9px] font-mono tracking-wider uppercase px-1.5 py-0.5 rounded border ${isSelected
                                 ? 'bg-[#0097FB]/30 border-[#0097FB]/40 text-white'
                                 : 'bg-white/10 text-slate-300 border-white/5 group-hover:bg-[#0097FB]/30 group-hover:text-white'
-                            }`}
+                              }`}
                           >
                             {item.badge}
                           </span>
                         )}
                       </div>
                       <div
-                        className={`text-[11px] truncate mt-0.5 ${
-                          isSelected ? 'text-slate-200' : 'text-slate-400 group-hover:text-slate-300'
-                        }`}
+                        className={`text-[11px] truncate mt-0.5 ${isSelected ? 'text-slate-200' : 'text-slate-400 group-hover:text-slate-300'
+                          }`}
                       >
                         {item.subtitle}
                       </div>
@@ -506,9 +509,8 @@ export function AdminGlobalSearch() {
 
                   <div className="flex items-center gap-2 flex-shrink-0 mr-2 rtl:mr-0 rtl:ml-2">
                     <ChevronIcon
-                      className={`w-4 h-4 transition-transform ${
-                        isSelected ? 'text-sky-400 rtl:-translate-x-1 ltr:translate-x-1' : 'text-slate-600'
-                      }`}
+                      className={`w-4 h-4 transition-transform ${isSelected ? 'text-sky-400 rtl:-translate-x-1 ltr:translate-x-1' : 'text-slate-600'
+                        }`}
                     />
                   </div>
                 </Link>

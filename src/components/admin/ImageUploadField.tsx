@@ -13,6 +13,8 @@ interface ImageUploadFieldProps {
   folder?: string;
   aspectRatio?: 'square' | 'video' | 'portrait' | 'auto';
   helperText?: string;
+  altValue?: string;
+  onAltChange?: (alt: string) => void;
 }
 
 const uploadDict = {
@@ -21,13 +23,15 @@ const uploadDict = {
     directUrl: 'رابط مباشر',
     processing: 'جاري معالجة ورفع الصورة...',
     dropPrompt: 'اضغط هنا لاختيار صورة من جهازك، أو اسحب الصورة وأفلتها',
-    supportedFormats: 'يدعم ملفات JPG, PNG, WebP (بحد أقصى 5MB)',
-    urlPlaceholder: 'https://images.unsplash.com/... أو رابط الصورة المباشر',
+    supportedFormats: 'يدعم ملفات JPG, PNG, WebP (بحد أقصى 20MB)',
+    urlPlaceholder: 'https://... رابط الصورة المباشر',
+    altLabel: 'النص البديل للصورة (Alt Text - SEO)',
+    altPlaceholder: 'مثال: صورة الطبيب والتخصص والمستشفى لتحسين السيو',
     success: 'تم اختيار الصورة بنجاح',
     localImage: 'صورة مرفوعة من الجهاز',
     remove: 'إزالة الصورة',
     invalidFile: 'يرجى اختيار ملف صورة صالح (JPG, PNG, WebP)',
-    tooLarge: 'حجم الصورة كبير جداً (الحد الأقصى 5 ميجابايت)',
+    tooLarge: 'حجم الصورة كبير جداً (الحد الأقصى 20 ميجابايت)',
     failed: 'حدث خطأ أثناء رفع الصورة',
   },
   en: {
@@ -35,13 +39,15 @@ const uploadDict = {
     directUrl: 'Direct URL',
     processing: 'Processing and uploading image...',
     dropPrompt: 'Click to select an image from your device or drag & drop',
-    supportedFormats: 'Supports JPG, PNG, WebP (max 5MB)',
-    urlPlaceholder: 'https://images.unsplash.com/... or verified image URL',
+    supportedFormats: 'Supports JPG, PNG, WebP (max 20MB)',
+    urlPlaceholder: 'https://... verified image URL',
+    altLabel: 'Image Alt Text (SEO)',
+    altPlaceholder: 'e.g. Doctor name, specialty and hospital',
     success: 'Image attached successfully',
     localImage: 'Uploaded local file',
     remove: 'Remove image',
     invalidFile: 'Please select a valid image file (JPG, PNG, WebP)',
-    tooLarge: 'Image is too large (maximum 5MB)',
+    tooLarge: 'Image is too large (maximum 20MB)',
     failed: 'Failed to upload image',
   },
   fr: {
@@ -49,13 +55,15 @@ const uploadDict = {
     directUrl: 'Lien direct',
     processing: 'Traitement et téléversement de l’image...',
     dropPrompt: 'Cliquez pour sélectionner une image ou glissez-déposez',
-    supportedFormats: 'Prend en charge JPG, PNG, WebP (max 5 Mo)',
-    urlPlaceholder: 'https://images.unsplash.com/... ou URL directe',
+    supportedFormats: 'Prend en charge JPG, PNG, WebP (max 20 Mo)',
+    urlPlaceholder: 'https://... URL directe de l’image',
+    altLabel: 'Texte alternatif de l’image (Alt SEO)',
+    altPlaceholder: 'Ex: Nom du médecin, spécialité et hôpital',
     success: 'Image sélectionnée avec succès',
     localImage: 'Fichier local téléversé',
     remove: 'Supprimer l’image',
     invalidFile: 'Veuillez sélectionner un fichier image valide (JPG, PNG, WebP)',
-    tooLarge: 'L’image est trop volumineuse (maximum 5 Mo)',
+    tooLarge: 'L’image est trop volumineuse (maximum 20 Mo)',
     failed: 'Échec du téléversement de l’image',
   },
 };
@@ -67,6 +75,8 @@ export function ImageUploadField({
   folder = 'uploads',
   aspectRatio = 'auto',
   helperText,
+  altValue,
+  onAltChange,
 }: ImageUploadFieldProps) {
   const { language } = useLanguage();
   const langKey = language === 'fr' || language === 'en' || language === 'ar' ? language : 'ar';
@@ -75,29 +85,31 @@ export function ImageUploadField({
   const [isUploading, setIsUploading] = useState(false);
   const [mode, setMode] = useState<'upload' | 'url'>('upload');
   const [dragActive, setDragActive] = useState(false);
+  const [localAlt, setLocalAlt] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const currentAlt = altValue !== undefined ? altValue : localAlt;
 
   const handleFile = async (file: File) => {
-    if (!file.type.startsWith('image/')) {
+    if (!file.type.startsWith('image/') && !/\.(jpg|jpeg|png|webp|gif|avif|svg)$/i.test(file.name)) {
       toast.error(t.invalidFile);
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
+    if (file.size > 20 * 1024 * 1024) {
       toast.error(t.tooLarge);
       return;
     }
 
     setIsUploading(true);
     try {
-      const resultUrl = await uploadImageFile(file, folder);
+      const resultUrl = await uploadImageFile(file, folder, currentAlt);
       if (resultUrl) {
         onChange(resultUrl);
         toast.success(t.success);
       }
     } catch (err) {
       console.error('Failed to process image:', err);
-      toast.error(t.failed);
+      toast.error(err instanceof Error ? err.message : t.failed);
     } finally {
       setIsUploading(false);
     }
@@ -227,6 +239,23 @@ export function ImageUploadField({
         </div>
       )}
 
+      {/* Alt Text Input Field (SEO) */}
+      <div>
+        <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+          {t.altLabel}
+        </label>
+        <input
+          type="text"
+          value={currentAlt}
+          onChange={(e) => {
+            if (onAltChange) onAltChange(e.target.value);
+            else setLocalAlt(e.target.value);
+          }}
+          placeholder={t.altPlaceholder}
+          className="w-full bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl py-1.5 px-3 text-xs text-slate-800 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500"
+        />
+      </div>
+
       {/* High-Fidelity Responsive Preview Card */}
       {value && (
         <div className="relative w-full overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-700/80 bg-slate-50/80 dark:bg-slate-800/50 p-3 sm:p-4 mt-2 shadow-2xs">
@@ -240,7 +269,7 @@ export function ImageUploadField({
               >
                 <img
                   src={value}
-                  alt="Uploaded Preview"
+                  alt={currentAlt || label || 'Uploaded preview'}
                   className="w-full h-full object-cover"
                   onError={(e) => {
                     (e.target as HTMLElement).style.display = 'none';

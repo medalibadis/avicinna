@@ -1,7 +1,12 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
-import { readCmsStore } from '@/lib/cmsStore';
+import {
+  getAllHospitals,
+  getAllStories,
+  getAllTreatments,
+  getDoctorsByIds,
+} from '@/lib/cmsStore';
 import {
   buildLanguageAlternates,
   findEntityByAnySlug,
@@ -24,8 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang, slug } = await params;
   if (!isValidLocale(lang)) return { robots: { index: false, follow: false } };
 
-  const store = readCmsStore();
-  const story = findEntityByAnySlug(store.stories, slug);
+  const story = findEntityByAnySlug(getAllStories(), slug);
   if (!story) {
     return {
       title: 'Patient Story Not Found | AVICINNA',
@@ -61,14 +65,41 @@ export default async function PatientStoryDetailPage({ params }: Props) {
   const { lang, slug } = await params;
   if (!isValidLocale(lang)) notFound();
 
-  const store = readCmsStore();
-  const story = findEntityByAnySlug(store.stories, slug);
+  const story = findEntityByAnySlug(getAllStories(), slug);
   if (!story) notFound();
 
   const expectedSlug = getEntitySlug(story, lang);
   if (decodeURIComponent(slug) !== expectedSlug) {
     permanentRedirect(getLocalizedEntityPath('patient-stories', story, lang));
   }
+
+  const allHospitals = getAllHospitals();
+  const linkedHospital =
+    (story.sourceHospitalId
+      ? allHospitals.find((h) => h.id === story.sourceHospitalId)
+      : undefined) ||
+    allHospitals.find(
+      (h) =>
+        h.name?.en?.toLowerCase() === story.hospital?.en?.toLowerCase() ||
+        h.name?.ar === story.hospital?.ar
+    ) ||
+    null;
+
+  const allTreatments = getAllTreatments();
+  const linkedTreatment =
+    (story.treatmentSlug
+      ? allTreatments.find(
+          (t) =>
+            t.slug === story.treatmentSlug ||
+            t.slugs?.ar === story.treatmentSlug ||
+            t.slugs?.en === story.treatmentSlug
+        )
+      : undefined) || null;
+
+  const linkedDoctors =
+    Array.isArray(story.doctorIds) && story.doctorIds.length > 0
+      ? getDoctorsByIds(story.doctorIds)
+      : [];
 
   const baseUrl = getPublicBaseUrl();
   const pageUrl = `${baseUrl}${getLocalizedEntityPath('patient-stories', story, lang)}`;
@@ -112,7 +143,12 @@ export default async function PatientStoryDetailPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      <PatientStoryDetailView initialStory={story} />
+      <PatientStoryDetailView
+        initialStory={story}
+        linkedHospital={linkedHospital}
+        linkedTreatment={linkedTreatment}
+        linkedDoctors={linkedDoctors}
+      />
     </>
   );
 }

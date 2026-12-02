@@ -41,11 +41,17 @@ const iconMap: Record<string, React.FC<{ className?: string }>> = {
   FileCheck2,
 };
 
-export function TreatmentDetailView({ initialTreatment }: { initialTreatment?: Treatment }) {
+export function TreatmentDetailView({
+  initialTreatment,
+  initialDoctors = [],
+}: {
+  initialTreatment?: Treatment;
+  initialDoctors?: import('@/data/doctors').Doctor[];
+}) {
   const params = useParams();
   const slug = (params?.slug as string) || initialTreatment?.slug || '';
   const { language, direction } = useLanguage();
-  const { treatments: treatmentsData, doctors: doctorsData, sections, settings } = useData();
+  const { treatments: treatmentsData, sections, settings } = useData();
   const ArrowIcon = direction === 'rtl' ? ChevronLeft : ChevronRight;
 
   const [activeFaq, setActiveFaq] = useState<number | null>(0);
@@ -80,9 +86,7 @@ export function TreatmentDetailView({ initialTreatment }: { initialTreatment?: T
   }
 
   const IconComponent = iconMap[treatment.iconName] || Stethoscope;
-  const relatedDoctors = doctorsData.filter((doc) =>
-    treatment.doctorIds.includes(doc.id)
-  );
+  const relatedDoctors = initialDoctors;
 
   const content = {
     ar: {
@@ -324,7 +328,7 @@ export function TreatmentDetailView({ initialTreatment }: { initialTreatment?: T
                     ? 'احصل على دراسة مجانية لتقاريرك الطبية وعرض سعر تفصيلي شامل الفندق والمواصلات في إسطنبول.'
                     : language === 'fr'
                     ? 'Bénéficiez d’une étude gratuite de votre dossier et d’un devis clair tout compris avec hébergement et transferts à Istanbul.'
-                    : 'Receive a complimentary clinical evaluation and an all-inclusive quote covering accommodation and VIP transfers in Istanbul.'}
+                    : 'Receive a complimentary clinical evaluation and an all-inclusive quote covering accommodation and private transfers in Istanbul.'}
                 </p>
 
                 <div className="space-y-3">

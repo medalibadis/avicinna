@@ -52,15 +52,22 @@ function getEmbedUrl(url?: string): string {
   return trimmed;
 }
 
-export function DoctorDetailView({ initialDoctor }: { initialDoctor?: Doctor }) {
+export function DoctorDetailView({
+  initialDoctor,
+  colleagueDoctors = [],
+  linkedHospital = null,
+}: {
+  initialDoctor?: Doctor;
+  colleagueDoctors?: Doctor[];
+  linkedHospital?: import('@/data/hospitals').HospitalPartner | null;
+}) {
   const params = useParams();
   const slug = (params?.slug as string) || initialDoctor?.slug || '';
   const { language, direction } = useLanguage();
-  const { doctors, sections, settings } = useData();
+  const { hospitals, sections, settings } = useData();
   const ArrowIcon = direction === 'rtl' ? ChevronLeft : ChevronRight;
 
-  const doctor =
-    doctors.find((d) => d.id === initialDoctor?.id || d.slug === slug) || initialDoctor;
+  const doctor = initialDoctor;
 
   // Active Video state
   const [activeVideoIndex, setActiveVideoIndex] = useState(0);
@@ -284,8 +291,50 @@ export function DoctorDetailView({ initialDoctor }: { initialDoctor?: Doctor }) 
     `Hello AVICINNA, I would like to book a direct consultation with ${doctor.name.en} (${doctor.specialtyName.en}).`
   )}`;
 
-  const surgeries = doctor.surgeriesCount || (doctor.experienceYears * 170);
-  const publications = doctor.publicationsCount || (doctor.experienceYears * 4);
+  const expYears =
+    typeof doctor.experienceYears === 'number' && doctor.experienceYears > 0
+      ? doctor.experienceYears
+      : 0;
+  const surgeries =
+    typeof doctor.surgeriesCount === 'number' && doctor.surgeriesCount > 0
+      ? doctor.surgeriesCount
+      : 0;
+  const publications =
+    typeof doctor.publicationsCount === 'number' && doctor.publicationsCount > 0
+      ? doctor.publicationsCount
+      : 0;
+  const hasAnyMetrics = expYears > 0 || surgeries > 0 || publications > 0;
+
+  const resolvedHospital =
+    linkedHospital ||
+    hospitals.find(
+      (h) => h.id === doctor.hospitalId || h.slug === doctor.hospitalSlug
+    ) ||
+    null;
+  const hospitalHref = resolvedHospital
+    ? getLocalizedEntityPath('hospitals', resolvedHospital, language)
+    : doctor.hospitalId
+    ? getLocalizedEntityPath(
+        'hospitals',
+        { slug: doctor.hospitalSlug || doctor.hospitalId, id: doctor.hospitalId },
+        language
+      )
+    : getLocalizedPath('/hospitals', language);
+  const hospitalSpecialtyHref =
+    (resolvedHospital || doctor.hospitalId) && doctor.specialtySlug
+      ? `${hospitalHref}/${encodeURIComponent(doctor.specialtySlug)}`
+      : null;
+
+  const docDisplayName = doctor.name[language] || doctor.name.en || doctor.name.ar;
+  const docDisplaySpec =
+    doctor.specialtyName[language] || doctor.specialtyName.en || doctor.specialtyName.ar;
+  const docDisplayHosp = doctor.hospital[language] || doctor.hospital.en || doctor.hospital.ar;
+  const doctorImgAlt = `${docDisplayName} - ${docDisplaySpec}${docDisplayHosp ? ` - ${docDisplayHosp}` : ''}`;
+
+  const expertiseItems = doctor.areasOfExpertise?.[language] || doctor.areasOfExpertise?.ar || [];
+  const procedureItems = doctor.procedures?.[language] || doctor.procedures?.ar || [];
+  const educationItems = doctor.education?.[language] || doctor.education?.ar || [];
+  const bioText = doctor.biography?.[language] || doctor.biography?.en || doctor.biography?.ar || '';
 
   return (
     <div className="pt-24 pb-20 bg-slate-50 dark:bg-slate-950 min-h-screen text-slate-800 dark:text-slate-100 transition-colors">
@@ -313,12 +362,16 @@ export function DoctorDetailView({ initialDoctor }: { initialDoctor?: Doctor }) 
 
           {/* Photo Column */}
           <div className="lg:col-span-4 flex justify-center">
-            <div className="relative rounded-3xl overflow-hidden aspect-square w-full max-w-[320px] bg-slate-100 dark:bg-slate-800 shadow-md border-4 border-white dark:border-slate-800">
-              <img
-                src={doctor.image}
-                alt={doctor.name[language]}
-                className="w-full h-full object-cover"
-              />
+            <div className="relative rounded-3xl overflow-hidden aspect-square w-full max-w-[320px] bg-slate-100 dark:bg-slate-800 shadow-md border-4 border-white dark:border-slate-800 flex items-center justify-center">
+              {doctor.image ? (
+                <img
+                  src={doctor.image}
+                  alt={doctorImgAlt}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <Stethoscope className="w-16 h-16 text-slate-400" />
+              )}
               <div className="absolute top-3 right-3 rtl:right-auto rtl:left-3 bg-emerald-500 text-white text-[11px] font-bold px-3 py-1 rounded-full flex items-center gap-1.5 shadow-md">
                 <ShieldCheck className="w-4 h-4" />
                 <span>{content.verifiedSpecialist}</span>
@@ -330,83 +383,106 @@ export function DoctorDetailView({ initialDoctor }: { initialDoctor?: Doctor }) 
           <div className="lg:col-span-8 space-y-4">
             <div className="inline-flex items-center gap-2 text-[#0097FB] dark:text-sky-400 text-xs font-bold uppercase tracking-wider bg-[#EAF6FF] dark:bg-sky-950/60 border border-sky-100 dark:border-sky-900/40 px-3.5 py-1 rounded-full">
               <Stethoscope className="w-4 h-4" />
-              <span>{doctor.specialtyName[language]}</span>
+              <span>{docDisplaySpec}</span>
             </div>
 
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 dark:text-white leading-tight">
-              {doctor.name[language]}
+              {docDisplayName}
             </h1>
 
-            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 font-semibold leading-relaxed">
-              {doctor.title[language]}
-            </p>
+            {(doctor.title[language] || doctor.title.en) && (
+              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 font-semibold leading-relaxed">
+                {doctor.title[language] || doctor.title.en}
+              </p>
+            )}
 
-            {/* Hospital Tag Link */}
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link
-                href={doctor.hospitalId ? getLocalizedEntityPath('hospitals', { slug: doctor.hospitalSlug || doctor.hospitalId, id: doctor.hospitalId }, language) : getLocalizedPath('/hospitals', language)}
-                className="inline-flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800/80 hover:bg-[#EAF6FF] dark:hover:bg-sky-950/60 hover:text-[#0097FB] dark:hover:text-sky-400 px-3.5 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-700 transition-colors"
-              >
-                <Building2 className="w-4 h-4 text-[#0097FB] dark:text-sky-400" />
-                <span>{doctor.hospital[language]}</span>
-                <ExternalLink className="w-3 h-3 opacity-60" />
-              </Link>
-            </div>
+            {/* Hospital & Hospital-Specialty Tag Links */}
+            {docDisplayHosp && (
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                <Link
+                  href={hospitalHref}
+                  className="inline-flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800/80 hover:bg-[#EAF6FF] dark:hover:bg-sky-950/60 hover:text-[#0097FB] dark:hover:text-sky-400 px-3.5 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-700 transition-colors"
+                >
+                  <Building2 className="w-4 h-4 text-[#0097FB] dark:text-sky-400" />
+                  <span>{docDisplayHosp}</span>
+                  <ExternalLink className="w-3 h-3 opacity-60" />
+                </Link>
+                {hospitalSpecialtyHref && (
+                  <Link
+                    href={hospitalSpecialtyHref}
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0097FB] dark:text-sky-400 bg-[#EAF6FF] dark:bg-sky-950/60 hover:bg-[#0097FB] hover:text-white px-3.5 py-1.5 rounded-xl border border-sky-200/80 dark:border-sky-800/60 transition-colors"
+                  >
+                    <Stethoscope className="w-3.5 h-3.5" />
+                    <span>{docDisplaySpec}</span>
+                  </Link>
+                )}
+              </div>
+            )}
 
-            {/* Clinical Credential Counters */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-2">
-              <motion.div
-                whileHover={{ y: -3 }}
-                className="bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-750 rounded-2xl p-3 text-center shadow-xs hover:border-sky-400/40 transition-colors"
-              >
-                <div className="text-xl sm:text-2xl font-black text-[#0097FB] dark:text-sky-400 tabular-nums">
-                  +{doctor.experienceYears}
-                </div>
-                <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">
-                  {content.experienceBadge}
-                </div>
-              </motion.div>
+            {/* Real Clinical Credential Counters ONLY — show nothing when data is absent */}
+            {hasAnyMetrics && (
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-2">
+                {expYears > 0 && (
+                  <motion.div
+                    whileHover={{ y: -3 }}
+                    className="bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-750 rounded-2xl p-3 text-center shadow-xs hover:border-sky-400/40 transition-colors"
+                  >
+                    <div className="text-xl sm:text-2xl font-black text-[#0097FB] dark:text-sky-400 tabular-nums">
+                      +{expYears}
+                    </div>
+                    <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">
+                      {content.experienceBadge}
+                    </div>
+                  </motion.div>
+                )}
 
-              <motion.div
-                whileHover={{ y: -3 }}
-                className="bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-750 rounded-2xl p-3 text-center shadow-xs hover:border-emerald-400/40 transition-colors"
-              >
-                <div className="text-xl sm:text-2xl font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
-                  +{surgeries.toLocaleString()}
-                </div>
-                <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">
-                  {content.surgeriesBadge}
-                </div>
-              </motion.div>
+                {surgeries > 0 && (
+                  <motion.div
+                    whileHover={{ y: -3 }}
+                    className="bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-750 rounded-2xl p-3 text-center shadow-xs hover:border-emerald-400/40 transition-colors"
+                  >
+                    <div className="text-xl sm:text-2xl font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
+                      +{surgeries.toLocaleString()}
+                    </div>
+                    <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">
+                      {content.surgeriesBadge}
+                    </div>
+                  </motion.div>
+                )}
 
-              <motion.div
-                whileHover={{ y: -3 }}
-                className="bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-750 rounded-2xl p-3 text-center shadow-xs hover:border-sky-400/40 transition-colors col-span-2 sm:col-span-1"
-              >
-                <div className="text-xl sm:text-2xl font-black text-slate-800 dark:text-slate-200 tabular-nums">
-                  +{publications}
-                </div>
-                <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">
-                  {content.publicationsBadge}
-                </div>
-              </motion.div>
-            </div>
+                {publications > 0 && (
+                  <motion.div
+                    whileHover={{ y: -3 }}
+                    className="bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-750 rounded-2xl p-3 text-center shadow-xs hover:border-sky-400/40 transition-colors col-span-2 sm:col-span-1"
+                  >
+                    <div className="text-xl sm:text-2xl font-black text-slate-800 dark:text-slate-200 tabular-nums">
+                      +{publications}
+                    </div>
+                    <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">
+                      {content.publicationsBadge}
+                    </div>
+                  </motion.div>
+                )}
+              </div>
+            )}
 
             {/* Spoken Languages */}
-            <div className="pt-2 flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
-              <Languages className="w-4 h-4 text-[#0097FB] dark:text-sky-400" />
-              <span className="font-bold">{content.languagesSpoken}</span>
-              <div className="flex flex-wrap gap-1.5">
-                {doctor.languages.map((lang, idx) => (
-                  <span
-                    key={idx}
-                    className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-0.5 rounded-md text-[11px] font-medium text-slate-700 dark:text-slate-200"
-                  >
-                    {lang}
-                  </span>
-                ))}
+            {doctor.languages && doctor.languages.length > 0 && (
+              <div className="pt-2 flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+                <Languages className="w-4 h-4 text-[#0097FB] dark:text-sky-400" />
+                <span className="font-bold">{content.languagesSpoken}</span>
+                <div className="flex flex-wrap gap-1.5">
+                  {doctor.languages.map((lang, idx) => (
+                    <span
+                      key={idx}
+                      className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-0.5 rounded-md text-[11px] font-medium text-slate-700 dark:text-slate-200"
+                    >
+                      {lang}
+                    </span>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
 
             {/* CTAs */}
             <div className="pt-4 flex flex-wrap gap-3">
@@ -455,12 +531,12 @@ export function DoctorDetailView({ initialDoctor }: { initialDoctor?: Doctor }) 
           </div>
 
           {[
-            { id: 'bio', label: content.navBio, icon: BookOpen },
+            ...(bioText ? [{ id: 'bio', label: content.navBio, icon: BookOpen }] : []),
             ...(videosList.length > 0 ? [{ id: 'video', label: content.navVideo, icon: Video }] : []),
-            { id: 'expertise', label: content.navExpertise, icon: Stethoscope },
-            { id: 'procedures', label: content.navProcedures, icon: Activity },
+            ...(expertiseItems.length > 0 ? [{ id: 'expertise', label: content.navExpertise, icon: Stethoscope }] : []),
+            ...(procedureItems.length > 0 ? [{ id: 'procedures', label: content.navProcedures, icon: Activity }] : []),
             ...(doctor.careerHistory && doctor.careerHistory.length > 0 ? [{ id: 'career', label: content.navCareer, icon: Briefcase }] : []),
-            { id: 'education', label: content.navEducation, icon: GraduationCap },
+            ...(educationItems.length > 0 ? [{ id: 'education', label: content.navEducation, icon: GraduationCap }] : []),
             ...(doctor.memberships && doctor.memberships[language]?.length > 0 ? [{ id: 'memberships', label: content.navMemberships, icon: Users }] : []),
             ...(doctor.technologies && doctor.technologies[language]?.length > 0 ? [{ id: 'technologies', label: content.navTechnologies, icon: Cpu }] : []),
           ].map((tab) => {
@@ -500,34 +576,37 @@ export function DoctorDetailView({ initialDoctor }: { initialDoctor?: Doctor }) 
           {/* Main Column (8 cols) */}
           <div className="lg:col-span-8 space-y-6">
             {/* Card 1: Professional Bio & Summary */}
-            <div id="bio" className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80 dark:border-slate-800">
-              <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white mb-4 flex items-center gap-2.5 border-b border-slate-100 dark:border-slate-800 pb-3">
-                <Activity className="w-5 h-5 text-[#0097FB] dark:text-sky-400" />
-                <span>{content.bioHeading}</span>
-              </h2>
-              <div className="prose prose-slate dark:prose-invert max-w-none text-slate-600 dark:text-slate-300 leading-relaxed text-sm sm:text-base space-y-3">
-                <p>{doctor.biography[language] || doctor.biography.en}</p>
-              </div>
-
-              {/* Quick highlights callout */}
-              <div className="mt-6 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-750 flex items-start gap-3">
-                <Sparkles className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
-                <div className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                  <span className="font-bold text-slate-900 dark:text-white">
-                    {language === 'ar'
-                      ? 'الاعتماد الدولي والخبرة السريرية: '
-                      : language === 'fr'
-                      ? 'Reconnaissance Internationale et Pratique Clinique : '
-                      : 'International Clinical Distinction: '}
-                  </span>
-                  {language === 'ar'
-                    ? `يحمل البروفيسور د. ${doctor.name.ar} سجلاً استثنائياً يمتد لأكثر من ${doctor.experienceYears} عاماً مع إشراف مباشر على جراحات معقدة ودراسات متعددة المراكز في المستشفيات التركية الحائزة على شهادة JCI.`
-                    : language === 'fr'
-                    ? `Le Pr. Dr. ${doctor.name.fr || doctor.name.en} possède une trajectoire d'exception de plus de ${doctor.experienceYears} années, dirigeant des interventions chirurgicales complexes au sein d’établissements accrédités JCI.`
-                    : `Prof. Dr. ${doctor.name.en} carries an outstanding career of over ${doctor.experienceYears} years, leading complex surgical procedures in top JCI-accredited medical centers.`}
+            {bioText && (
+              <div id="bio" className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80 dark:border-slate-800">
+                <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white mb-4 flex items-center gap-2.5 border-b border-slate-100 dark:border-slate-800 pb-3">
+                  <Activity className="w-5 h-5 text-[#0097FB] dark:text-sky-400" />
+                  <span>{content.bioHeading}</span>
+                </h2>
+                <div className="prose prose-slate dark:prose-invert max-w-none text-slate-600 dark:text-slate-300 leading-relaxed text-sm sm:text-base space-y-3">
+                  <p>{bioText}</p>
                 </div>
+
+                {expYears > 0 && (
+                  <div className="mt-6 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-750 flex items-start gap-3">
+                    <Sparkles className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
+                    <div className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                      <span className="font-bold text-slate-900 dark:text-white">
+                        {language === 'ar'
+                          ? 'الخبرة السريرية الموثقة: '
+                          : language === 'fr'
+                          ? 'Pratique Clinique Documentée : '
+                          : 'Documented Clinical Practice: '}
+                      </span>
+                      {language === 'ar'
+                        ? `يمتلك ${docDisplayName} خبرة تمتد لأكثر من ${expYears} عاماً في ${docDisplaySpec}.`
+                        : language === 'fr'
+                        ? `${docDisplayName} dispose de plus de ${expYears} années d’expérience en ${docDisplaySpec}.`
+                        : `${docDisplayName} brings over ${expYears} years of clinical experience in ${docDisplaySpec}.`}
+                    </div>
+                  </div>
+                )}
               </div>
-            </div>
+            )}
 
             {/* Card 2: Doctor Video Card (Official Video & Media) */}
             {videosList.length > 0 && currentVideo && (
@@ -630,47 +709,51 @@ export function DoctorDetailView({ initialDoctor }: { initialDoctor?: Doctor }) 
             )}
 
             {/* Card 3: Areas of Expertise */}
-            <div id="expertise" className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80 dark:border-slate-800">
-              <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white mb-4 flex items-center gap-2.5 border-b border-slate-100 dark:border-slate-800 pb-3">
-                <ShieldCheck className="w-5 h-5 text-[#0097FB] dark:text-sky-400" />
-                <span>{content.expertiseHeading}</span>
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {doctor.areasOfExpertise[language].map((area, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-start gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-750 text-xs sm:text-sm text-slate-800 dark:text-slate-200 font-medium hover:border-[#0097FB]/40 dark:hover:border-sky-500/50 transition-colors"
-                  >
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" />
-                    <span>{area}</span>
-                  </div>
-                ))}
+            {expertiseItems.length > 0 && (
+              <div id="expertise" className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80 dark:border-slate-800">
+                <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white mb-4 flex items-center gap-2.5 border-b border-slate-100 dark:border-slate-800 pb-3">
+                  <ShieldCheck className="w-5 h-5 text-[#0097FB] dark:text-sky-400" />
+                  <span>{content.expertiseHeading}</span>
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {expertiseItems.map((area, idx) => (
+                    <div
+                      key={idx}
+                      className="flex items-start gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-750 text-xs sm:text-sm text-slate-800 dark:text-slate-200 font-medium hover:border-[#0097FB]/40 dark:hover:border-sky-500/50 transition-colors"
+                    >
+                      <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" />
+                      <span>{area}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Card 4: Key Procedures */}
-            <div id="procedures" className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80 dark:border-slate-800">
-              <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white mb-4 flex items-center gap-2.5 border-b border-slate-100 dark:border-slate-800 pb-3">
-                <Stethoscope className="w-5 h-5 text-[#0097FB] dark:text-sky-400" />
-                <span>{content.proceduresHeading}</span>
-              </h2>
-              <div className="space-y-3">
-                {doctor.procedures[language].map((proc, idx) => (
-                  <div
-                    key={idx}
-                    className="p-4 rounded-2xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-800/60 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700 transition-colors"
-                  >
-                    <div className="flex items-center gap-2">
-                      <div className="w-2 h-2 rounded-full bg-[#0097FB] dark:bg-sky-400" />
-                      <span>{proc}</span>
+            {procedureItems.length > 0 && (
+              <div id="procedures" className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80 dark:border-slate-800">
+                <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white mb-4 flex items-center gap-2.5 border-b border-slate-100 dark:border-slate-800 pb-3">
+                  <Stethoscope className="w-5 h-5 text-[#0097FB] dark:text-sky-400" />
+                  <span>{content.proceduresHeading}</span>
+                </h2>
+                <div className="space-y-3">
+                  {procedureItems.map((proc, idx) => (
+                    <div
+                      key={idx}
+                      className="p-4 rounded-2xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-800/60 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700 transition-colors"
+                    >
+                      <div className="flex items-center gap-2">
+                        <div className="w-2 h-2 rounded-full bg-[#0097FB] dark:bg-sky-400" />
+                        <span>{proc}</span>
+                      </div>
+                      <span className="text-[#0097FB] dark:text-sky-400 text-[11px] font-bold bg-[#EAF6FF] dark:bg-sky-950/60 px-2.5 py-1 rounded-md self-start sm:self-auto border border-sky-100 dark:border-sky-900/40">
+                        {content.availableAtHospital}
+                      </span>
                     </div>
-                    <span className="text-[#0097FB] dark:text-sky-400 text-[11px] font-bold bg-[#EAF6FF] dark:bg-sky-950/60 px-2.5 py-1 rounded-md self-start sm:self-auto border border-sky-100 dark:border-sky-900/40">
-                      {content.availableAtHospital}
-                    </span>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Card 5: Professional Career & Hospital Appointments Timeline */}
             {doctor.careerHistory && doctor.careerHistory.length > 0 && (
@@ -704,23 +787,25 @@ export function DoctorDetailView({ initialDoctor }: { initialDoctor?: Doctor }) 
             )}
 
             {/* Card 6: Education & Academic Qualifications */}
-            <div id="education" className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80 dark:border-slate-800">
-              <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white mb-4 flex items-center gap-2.5 border-b border-slate-100 dark:border-slate-800 pb-3">
-                <GraduationCap className="w-5 h-5 text-[#0097FB] dark:text-sky-400" />
-                <span>{content.educationHeading}</span>
-              </h2>
-              <ul className="space-y-3">
-                {doctor.education[language].map((edu, idx) => (
-                  <li
-                    key={idx}
-                    className="flex items-start gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-750 text-xs sm:text-sm text-slate-800 dark:text-slate-200"
-                  >
-                    <div className="w-2.5 h-2.5 rounded-full bg-[#0097FB] dark:bg-sky-400 mt-1.5 flex-shrink-0" />
-                    <span className="font-medium leading-relaxed">{edu}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            {educationItems.length > 0 && (
+              <div id="education" className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80 dark:border-slate-800">
+                <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white mb-4 flex items-center gap-2.5 border-b border-slate-100 dark:border-slate-800 pb-3">
+                  <GraduationCap className="w-5 h-5 text-[#0097FB] dark:text-sky-400" />
+                  <span>{content.educationHeading}</span>
+                </h2>
+                <ul className="space-y-3">
+                  {educationItems.map((edu, idx) => (
+                    <li
+                      key={idx}
+                      className="flex items-start gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-750 text-xs sm:text-sm text-slate-800 dark:text-slate-200"
+                    >
+                      <div className="w-2.5 h-2.5 rounded-full bg-[#0097FB] dark:bg-sky-400 mt-1.5 flex-shrink-0" />
+                      <span className="font-medium leading-relaxed">{edu}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             {/* Card 7: International Memberships & Societies */}
             {doctor.memberships && doctor.memberships[language]?.length > 0 && (
@@ -763,6 +848,74 @@ export function DoctorDetailView({ initialDoctor }: { initialDoctor?: Doctor }) 
                 </div>
               </div>
             )}
+            {/* Colleagues in the Same Specialty (4-6 internal links for SEO & patient discovery) */}
+            {colleagueDoctors.length > 0 && (
+              <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+                  <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white flex items-center gap-2.5">
+                    <Users className="w-5 h-5 text-[#0097FB] dark:text-sky-400" />
+                    <span>
+                      {language === 'ar'
+                        ? `أطباء آخرون في تخصص ${docDisplaySpec}`
+                        : language === 'fr'
+                        ? `Autres spécialistes en ${docDisplaySpec}`
+                        : `Colleagues in ${docDisplaySpec}`}
+                    </span>
+                  </h2>
+                  {hospitalSpecialtyHref && (
+                    <Link
+                      href={hospitalSpecialtyHref}
+                      className="text-xs font-bold text-[#0097FB] dark:text-sky-400 hover:underline inline-flex items-center gap-1"
+                    >
+                      <span>{docDisplayHosp}</span>
+                      <ArrowIcon className="w-3.5 h-3.5" />
+                    </Link>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {colleagueDoctors.map((colleague) => {
+                    const colName = colleague.name[language] || colleague.name.en || colleague.name.ar;
+                    const colSpec = colleague.specialtyName[language] || colleague.specialtyName.en || docDisplaySpec;
+                    const colHosp = colleague.hospital[language] || colleague.hospital.en || '';
+                    const colHref = getLocalizedEntityPath('doctors', colleague, language);
+                    const colAlt = `${colName} - ${colSpec}${colHosp ? ` - ${colHosp}` : ''}`;
+
+                    return (
+                      <Link
+                        key={colleague.id}
+                        href={colHref}
+                        className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 hover:border-sky-400/50 transition-all flex items-center gap-3.5 group"
+                      >
+                        {colleague.image ? (
+                          <img
+                            src={colleague.image}
+                            alt={colAlt}
+                            loading="lazy"
+                            className="w-14 h-14 rounded-xl object-cover shrink-0 border border-slate-200 dark:border-slate-700"
+                          />
+                        ) : (
+                          <div className="w-14 h-14 rounded-xl bg-slate-200 dark:bg-slate-700 flex items-center justify-center shrink-0">
+                            <Stethoscope className="w-5 h-5 text-slate-400" />
+                          </div>
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-sky-600 truncate">
+                            {colName}
+                          </div>
+                          {colHosp && (
+                            <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                              {colHosp}
+                            </div>
+                          )}
+                        </div>
+                        <ArrowIcon className="w-4 h-4 text-slate-400 group-hover:text-sky-500 shrink-0" />
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Sidebar Column (4 cols) */}
@@ -772,13 +925,15 @@ export function DoctorDetailView({ initialDoctor }: { initialDoctor?: Doctor }) 
               <div className="pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full bg-sky-500/20 blur-3xl" />
               <div className="relative z-10 space-y-4">
                 <div className="flex items-center gap-3">
-                  <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-2xl border-2 border-sky-400/40 bg-slate-900 shadow-md">
-                    <img
-                      src={doctor.image}
-                      alt={doctor.name[language]}
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
+                  {doctor.image && (
+                    <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-2xl border-2 border-sky-400/40 bg-slate-900 shadow-md">
+                      <img
+                        src={doctor.image}
+                        alt={doctorImgAlt}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                  )}
                   <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 text-[11px] font-bold text-emerald-300">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
                     <span>{language === 'ar' ? 'متاح للاستشارة الفورية' : 'Available for Consultation'}</span>
@@ -842,12 +997,21 @@ export function DoctorDetailView({ initialDoctor }: { initialDoctor?: Doctor }) 
               </div>
 
               <Link
-                href={getLocalizedPath('/hospitals', language)}
+                href={hospitalHref}
                 className="w-full inline-flex items-center justify-center gap-1.5 text-xs font-bold text-[#0097FB] dark:text-sky-400 bg-[#EAF6FF] dark:bg-sky-950/60 hover:bg-[#0097FB] dark:hover:bg-sky-600 hover:text-white py-2.5 rounded-xl transition-colors cursor-pointer border border-sky-100 dark:border-sky-900/40"
               >
-                <span>{content.hospitalViewBtn}</span>
+                <span>{docDisplayHosp || content.hospitalViewBtn}</span>
                 <ArrowIcon className="w-3.5 h-3.5" />
               </Link>
+              {hospitalSpecialtyHref && (
+                <Link
+                  href={hospitalSpecialtyHref}
+                  className="w-full inline-flex items-center justify-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 py-2.5 rounded-xl transition-colors cursor-pointer"
+                >
+                  <Stethoscope className="w-3.5 h-3.5 text-[#0097FB]" />
+                  <span>{docDisplaySpec}</span>
+                </Link>
+              )}
             </div>
           </div>
         </div>

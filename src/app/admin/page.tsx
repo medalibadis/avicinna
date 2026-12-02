@@ -295,7 +295,7 @@ const pageDict = {
 
 export default function AdminOverviewPage() {
   const router = useRouter();
-  const { doctors, treatments, hospitals, inquiries, updateInquiryStatus, clearLocalCache } = useData();
+  const { doctorCount, treatments, hospitals, inquiries, updateInquiryStatus, clearLocalCache } = useData();
   const { language, direction } = useLanguage();
   const { accentOption } = useAccent();
 
@@ -314,7 +314,7 @@ export default function AdminOverviewPage() {
   // Range-derived dynamic numbers for responsive animated tickers
   const rangeMultiplier = timeRange === '7d' ? 0.35 : timeRange === '90d' ? 2.6 : 1.0;
   const displayInquiriesCount = inquiries.length === 0 ? 0 : Math.max(1, Math.round(inquiries.length * rangeMultiplier));
-  const displayDoctorsCount = doctors.length;
+  const displayDoctorsCount = doctorCount;
   const displayHospitalsCount = hospitals.length;
   const displayTreatmentsCount = treatments.length;
 

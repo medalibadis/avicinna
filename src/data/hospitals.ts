@@ -311,9 +311,9 @@ export const hospitalsData: HospitalPartner[] = [
       fr: 'Hôpitaux Internationaux Liv',
     },
     type: {
-      ar: 'مستشفيات النخبة للجراحة الروبوتية والتجميل',
-      en: 'Center of Excellence in Robotic Surgery & VIP Care',
-      fr: 'Centre d’Excellence en Chirurgie Robotique & Soins VIP',
+      ar: 'مستشفيات النخبة للجراحة الروبوتية والطب التجديدي',
+      en: 'Center of Excellence in Robotic Surgery & Regenerative Care',
+      fr: 'Centre d’Excellence en Chirurgie Robotique & Soins Avancés',
     },
     city: {
       ar: 'إسطنبول (أولوس ووادي إسطنبول - الجانب الأوروبي)',
@@ -329,9 +329,9 @@ export const hospitalsData: HospitalPartner[] = [
     accreditation: 'JCI Accredited & SRC Center of Excellence in Robotic Surgery',
     accreditationBadge: 'JCI',
     description: {
-      ar: 'صُمم لتقديم مفهوم الضيافة الفاخرة للرعاية الطبية (Leading International Vision). حائز على اعتماد SRC الأمريكي كمركز تميز عالمي في الجراحة الروبوتية والطب التجديدي والعلاج بالخلايا الجذعية.',
-      en: 'Stands for "Leading International Vision," delivering 7-star boutique medical hospitality. Certified by the US Surgical Review Corporation (SRC) as a Center of Excellence in Robotic Surgery and Regenerative Medicine.',
-      fr: 'Incarne la "Leading International Vision", alliant hôtellerie médicale 7 étoiles et excellence chirurgicale certifiée SRC (USA) en robotique et médecine régénérative.',
+      ar: 'صُمم لتقديم رعاية طبية دولية متكاملة (Leading International Vision). حائز على اعتماد SRC الأمريكي كمركز تميز عالمي في الجراحة الروبوتية والطب التجديدي والعلاج بالخلايا الجذعية.',
+      en: 'Stands for "Leading International Vision," delivering coordinated international patient care. Certified by the US Surgical Review Corporation (SRC) as a Center of Excellence in Robotic Surgery and Regenerative Medicine.',
+      fr: 'Incarne la "Leading International Vision", alliant prise en charge internationale structurée et excellence chirurgicale certifiée SRC (USA) en robotique et médecine régénérative.',
     },
     image: '/images/hospitals/liv-hospital.jpg',
     gallery: ['/images/hospitals/liv-hospital.jpg'],

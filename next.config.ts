@@ -18,8 +18,13 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     cpus: 1,
+    proxyClientMaxBodySize: '20mb',
+    serverActions: {
+      bodySizeLimit: '20mb',
+    },
   },
   images: {
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: 'https',

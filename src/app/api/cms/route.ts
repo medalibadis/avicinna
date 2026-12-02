@@ -1,55 +1,81 @@
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { requireApiAuth } from '@/lib/serverAuth';
-import { appendActivityLog, getPublicTrackingConfig, readCmsStore, updateCmsStore } from '@/lib/cmsStore';
+import {
+  appendActivityLog,
+  getPublicTrackingConfig,
+  readCmsStore,
+  readLiteCmsState,
+  writePartialCmsState,
+} from '@/lib/cmsStore';
 import { getClientIp } from '@/lib/rateLimit';
 
 export async function GET(request: Request) {
-  const store = readCmsStore();
   const url = new URL(request.url);
   const includeAdmin = url.searchParams.get('admin') === 'true';
+  const includeFullDoctors = url.searchParams.get('full') === 'true';
+  const lite = url.searchParams.get('lite') === 'true' || !includeFullDoctors;
 
   if (includeAdmin) {
     const auth = await requireApiAuth(request);
     if (!auth.ok) return auth.response;
+
+    const store = includeFullDoctors ? readCmsStore() : readLiteCmsState();
     const isAdmin = auth.session.role === 'admin';
-    return NextResponse.json({
+    return NextResponse.json(
+      {
+        sections: store.sections,
+        settings: isAdmin
+          ? store.settings
+          : {
+              ...store.settings,
+              tracking: getPublicTrackingConfig(),
+              notifications: undefined,
+            },
+        doctors: includeFullDoctors ? store.doctors : [],
+        doctorCount: 'doctorCount' in store ? store.doctorCount : store.doctors.length,
+        hospitals: store.hospitals,
+        treatments: store.treatments,
+        stories: store.stories,
+        articles: store.articles,
+        pages: store.pages,
+        redirects: auth.session.role === 'coordinator' ? [] : store.redirects,
+        media: auth.session.role === 'coordinator' ? [] : store.media,
+        socialVideos: store.socialVideos,
+        inquiries: auth.session.role === 'editor' ? [] : store.inquiries,
+      },
+      {
+        headers: {
+          'Cache-Control': 'no-store',
+        },
+      }
+    );
+  }
+
+  const store = lite ? readLiteCmsState() : readCmsStore();
+  return NextResponse.json(
+    {
       sections: store.sections,
-      settings: isAdmin
-        ? store.settings
-        : {
-            ...store.settings,
-            tracking: getPublicTrackingConfig(),
-            notifications: undefined,
-          },
-      doctors: store.doctors,
+      doctors: includeFullDoctors ? store.doctors : [],
+      doctorCount: 'doctorCount' in store ? store.doctorCount : store.doctors.length,
       hospitals: store.hospitals,
       treatments: store.treatments,
       stories: store.stories,
       articles: store.articles,
-      pages: store.pages,
-      redirects: auth.session.role === 'coordinator' ? [] : store.redirects,
-      media: auth.session.role === 'coordinator' ? [] : store.media,
+      pages: store.pages.filter((p) => p.status === 'published'),
       socialVideos: store.socialVideos,
-      inquiries: auth.session.role === 'editor' ? [] : store.inquiries,
-    });
-  }
-
-  return NextResponse.json({
-    sections: store.sections,
-    doctors: store.doctors,
-    hospitals: store.hospitals,
-    treatments: store.treatments,
-    stories: store.stories,
-    articles: store.articles,
-    pages: store.pages.filter((p) => p.status === 'published'),
-    socialVideos: store.socialVideos,
-    publicSettings: {
-      contact: store.settings.contact,
-      sectionsVisibility: store.settings.sectionsVisibility,
-      tracking: getPublicTrackingConfig(),
+      publicSettings: {
+        contact: store.settings.contact,
+        sectionsVisibility: store.settings.sectionsVisibility,
+        tracking: getPublicTrackingConfig(),
+      },
     },
-  });
+    {
+      headers: {
+        'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60',
+      },
+    }
+  );
 }
 
 export async function POST(request: Request) {
@@ -60,76 +86,94 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
-    const { entityType, data } = body as { entityType: string; data: any };
+    const { entityType, data } = body as { entityType: string; data: unknown };
 
     if (!entityType || data === undefined) {
       return NextResponse.json({ error: 'entityType and data are required' }, { status: 400 });
     }
 
     if (entityType === 'settings' && auth.session.role !== 'admin') {
-      return NextResponse.json({ error: 'Only administrators can modify platform settings' }, { status: 403 });
+      return NextResponse.json(
+        { error: 'Only administrators can modify platform settings' },
+        { status: 403 }
+      );
     }
 
     const now = new Date().toISOString();
+    const current = readLiteCmsState();
 
-    updateCmsStore((state) => {
-      switch (entityType) {
-        case 'sections':
-          return { ...state, sections: data };
-        case 'settings':
-          return { ...state, settings: { ...state.settings, ...data } };
-        case 'doctors':
-          return {
-            ...state,
-            doctors: Array.isArray(data)
-              ? data.map((d) => ({ ...d, updatedAt: d.updatedAt || now }))
-              : state.doctors,
-          };
-        case 'hospitals':
-          return {
-            ...state,
-            hospitals: Array.isArray(data)
-              ? data.map((h) => ({ ...h, updatedAt: h.updatedAt || now }))
-              : state.hospitals,
-          };
-        case 'treatments':
-          return {
-            ...state,
-            treatments: Array.isArray(data)
-              ? data.map((t) => ({ ...t, updatedAt: t.updatedAt || now }))
-              : state.treatments,
-          };
-        case 'stories':
-          return {
-            ...state,
-            stories: Array.isArray(data)
-              ? data.map((s) => ({ ...s, updatedAt: s.updatedAt || now }))
-              : state.stories,
-          };
-        case 'articles':
-          return {
-            ...state,
-            articles: Array.isArray(data)
-              ? data.map((a) => ({ ...a, updatedAt: a.updatedAt || now }))
-              : state.articles,
-          };
-        case 'pages':
-          return {
-            ...state,
-            pages: Array.isArray(data)
-              ? data.map((p) => ({ ...p, updatedAt: p.updatedAt || now }))
-              : state.pages,
-          };
-        case 'socialVideos':
-          return { ...state, socialVideos: Array.isArray(data) ? data : state.socialVideos };
-        case 'redirects':
-          return { ...state, redirects: Array.isArray(data) ? data : state.redirects };
-        case 'media':
-          return { ...state, media: Array.isArray(data) ? data : state.media };
-        default:
-          return state;
-      }
-    });
+    switch (entityType) {
+      case 'sections':
+        writePartialCmsState({ sections: data as typeof current.sections });
+        break;
+      case 'settings':
+        writePartialCmsState({
+          settings: {
+            ...current.settings,
+            ...(data as Partial<typeof current.settings>),
+          },
+        });
+        break;
+      case 'doctors':
+        if (Array.isArray(data)) {
+          writePartialCmsState({
+            doctors: data.map((d) => ({ ...d, updatedAt: d.updatedAt || now })),
+          });
+        }
+        break;
+      case 'hospitals':
+        if (Array.isArray(data)) {
+          writePartialCmsState({
+            hospitals: data.map((h) => ({ ...h, updatedAt: h.updatedAt || now })),
+          });
+        }
+        break;
+      case 'treatments':
+        if (Array.isArray(data)) {
+          writePartialCmsState({
+            treatments: data.map((t) => ({ ...t, updatedAt: t.updatedAt || now })),
+          });
+        }
+        break;
+      case 'stories':
+        if (Array.isArray(data)) {
+          writePartialCmsState({
+            stories: data.map((s) => ({ ...s, updatedAt: s.updatedAt || now })),
+          });
+        }
+        break;
+      case 'articles':
+        if (Array.isArray(data)) {
+          writePartialCmsState({
+            articles: data.map((a) => ({ ...a, updatedAt: a.updatedAt || now })),
+          });
+        }
+        break;
+      case 'pages':
+        if (Array.isArray(data)) {
+          writePartialCmsState({
+            pages: data.map((p) => ({ ...p, updatedAt: p.updatedAt || now })),
+          });
+        }
+        break;
+      case 'socialVideos':
+        if (Array.isArray(data)) {
+          writePartialCmsState({ socialVideos: data });
+        }
+        break;
+      case 'redirects':
+        if (Array.isArray(data)) {
+          writePartialCmsState({ redirects: data });
+        }
+        break;
+      case 'media':
+        if (Array.isArray(data)) {
+          writePartialCmsState({ media: data });
+        }
+        break;
+      default:
+        break;
+    }
 
     appendActivityLog({
       actorId: auth.session.userId,
@@ -154,4 +198,3 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Failed to persist CMS update' }, { status: 500 });
   }
 }
-

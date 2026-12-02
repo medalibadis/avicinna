@@ -38,9 +38,20 @@ interface CommandMenuProps {
 
 export function CommandMenu({ open, onOpenChange }: CommandMenuProps) {
   const router = useRouter();
-  const { doctors, hospitals, clearLocalCache } = useData();
+  const { hospitals, clearLocalCache } = useData();
+  const [quickDoctors, setQuickDoctors] = React.useState<typeof import('@/data/doctors').doctorsData>([]);
   const { language, setLanguage } = useLanguage();
   const { theme, toggleTheme } = useTheme();
+
+  React.useEffect(() => {
+    if (!open) return;
+    fetch('/api/doctors?includeHidden=true&facets=false&limit=5')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (Array.isArray(j?.items)) setQuickDoctors(j.items);
+      })
+      .catch(() => {});
+  }, [open]);
 
   // Keyboard shortcut Cmd+K / Ctrl+K
   useEffect(() => {
@@ -317,9 +328,9 @@ export function CommandMenu({ open, onOpenChange }: CommandMenuProps) {
             </Command.Group>
 
             {/* Doctors Quick Search */}
-            {doctors.length > 0 && (
+            {quickDoctors.length > 0 && (
               <Command.Group heading={labels.doctors} className="px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 mt-2">
-                {doctors.slice(0, 5).map((doc) => (
+                {quickDoctors.slice(0, 5).map((doc) => (
                   <Command.Item
                     key={doc.id}
                     onSelect={() => runCommand(() => router.push(`/admin/doctors?id=${doc.id}`))}

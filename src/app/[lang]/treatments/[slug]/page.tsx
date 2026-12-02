@@ -1,7 +1,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
-import { readCmsStore } from '@/lib/cmsStore';
+import { getDoctorsForSpecialtyOrHospital, readCmsStore } from '@/lib/cmsStore';
 import {
   buildLanguageAlternates,
   findEntityByAnySlug,
@@ -134,6 +134,12 @@ export default async function TreatmentDetailPage({ params }: Props) {
     ],
   };
 
+  const relatedDoctors = getDoctorsForSpecialtyOrHospital({
+    specialtySlug: treatment.slug,
+    doctorIds: treatment.doctorIds,
+    limit: 12,
+  });
+
   return (
     <>
       <RegisterLocaleAlternates
@@ -153,7 +159,7 @@ export default async function TreatmentDetailPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(procedureSchema) }}
       />
-      <TreatmentDetailView initialTreatment={treatment} />
+      <TreatmentDetailView initialTreatment={treatment} initialDoctors={relatedDoctors} />
     </>
   );
 }

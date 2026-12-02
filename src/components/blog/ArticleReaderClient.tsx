@@ -99,9 +99,17 @@ const readerDict = {
   },
 };
 
-export function ArticleReaderClient({ article, forcedLang }: ArticleReaderClientProps) {
+export function ArticleReaderClient({
+  article,
+  forcedLang,
+  linkedAuthorDoctor = undefined,
+  linkedReviewerDoctor = undefined,
+}: ArticleReaderClientProps & {
+  linkedAuthorDoctor?: import('@/data/doctors').Doctor;
+  linkedReviewerDoctor?: import('@/data/doctors').Doctor;
+}) {
   const { language } = useLanguage();
-  const { doctors, settings, sections } = useData();
+  const { settings, sections } = useData();
   const routeLang = (forcedLang || language || 'ar') as Lang;
   const currentLang: Lang = routeLang === 'fr' || routeLang === 'en' ? routeLang : 'ar';
 
@@ -261,7 +269,6 @@ export function ArticleReaderClient({ article, forcedLang }: ArticleReaderClient
   const localizedCategory =
     activeContent?.category || article.categoryName?.[activeArticleLang] || article.categoryName?.ar || '';
 
-  const linkedAuthorDoctor = doctors.find((d) => d.id === article.authorDoctorId);
   const localizedAuthorName =
     linkedAuthorDoctor?.name?.[activeArticleLang] ||
     article.author?.name?.[activeArticleLang] ||
@@ -273,9 +280,7 @@ export function ArticleReaderClient({ article, forcedLang }: ArticleReaderClient
     article.author?.role?.ar ||
     '';
 
-  const reviewerDoctor = article.medicalReviewer?.doctorId
-    ? doctors.find((d) => d.id === article.medicalReviewer.doctorId)
-    : undefined;
+  const reviewerDoctor = linkedReviewerDoctor;
   const reviewerName =
     reviewerDoctor?.name?.[activeArticleLang] ||
     article.medicalReviewer?.name?.[activeArticleLang] ||

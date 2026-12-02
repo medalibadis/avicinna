@@ -2,6 +2,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { HomeView } from '@/components/pages/HomeView';
+import { getFeaturedDoctorsList } from '@/lib/cmsStore';
 import { buildLanguageAlternates, getPublicBaseUrl, isValidLocale } from '@/lib/i18nRoutes';
 import type { Locale } from '@/types/cms';
 
@@ -71,6 +72,7 @@ export default async function LocalizedHomePage({
 }) {
   const { lang } = await params;
   if (!isValidLocale(lang)) notFound();
-  return <HomeView locale={lang} />;
+  const featuredDoctors = getFeaturedDoctorsList(24);
+  return <HomeView locale={lang} featuredDoctors={featuredDoctors} />;
 }
 

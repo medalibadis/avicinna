@@ -99,7 +99,7 @@ const mobileHeroText = {
 
 export const HeroSection: React.FC = () => {
   const { t, language, direction } = useLanguage();
-  const { sections, doctors, hospitals, treatments } = useData();
+  const { sections, hospitals, treatments } = useData();
   const router = useRouter();
 
   const langKey = language === 'ar' || language === 'en' || language === 'fr' ? language : 'ar';
@@ -108,6 +108,7 @@ export const HeroSection: React.FC = () => {
   const ArrowIcon = isRtl ? ChevronLeft : ChevronRight;
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [remoteDoctors, setRemoteDoctors] = useState<typeof import('@/data/doctors').doctorsData>([]);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -178,27 +179,44 @@ export const HeroSection: React.FC = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Compute live search suggestions across Doctors, Hospitals, Treatments
+  // Debounced server-side doctor search via paginated API (finds visible + searchable hidden doctors across 2,500+ profiles)
+  useEffect(() => {
+    const q = searchQuery.trim();
+    if (!q) {
+      setRemoteDoctors([]);
+      return;
+    }
+    const ctrl = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(
+          `/api/doctors?limit=4&facets=false&search=${encodeURIComponent(q)}`,
+          { signal: ctrl.signal }
+        );
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.items)) {
+            setRemoteDoctors(data.items);
+          }
+        }
+      } catch {
+        // ignore abort
+      }
+    }, 150);
+    return () => {
+      ctrl.abort();
+      clearTimeout(timer);
+    };
+  }, [searchQuery]);
+
+  // Compute live search suggestions across Doctors (API), Hospitals, Treatments
   const suggestions = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
     if (!q) {
       return { matchingDoctors: [], matchingHospitals: [], matchingTreatments: [] };
     }
 
-    const matchingDoctors = (doctors || []).filter((doc) => {
-      const matchName =
-        doc.name?.[langKey]?.toLowerCase().includes(q) ||
-        doc.name?.ar?.toLowerCase().includes(q) ||
-        doc.name?.en?.toLowerCase().includes(q) ||
-        doc.name?.fr?.toLowerCase().includes(q);
-      const matchTitle =
-        doc.title?.[langKey]?.toLowerCase().includes(q) ||
-        doc.title?.en?.toLowerCase().includes(q);
-      const matchSpec =
-        doc.specialtyName?.[langKey]?.toLowerCase().includes(q) ||
-        doc.specialtySlug?.toLowerCase().includes(q);
-      return matchName || matchTitle || matchSpec;
-    }).slice(0, 4);
+    const matchingDoctors = remoteDoctors.slice(0, 4);
 
     const matchingHospitals = (hospitals || []).filter((hosp) => {
       const matchName =
@@ -224,7 +242,7 @@ export const HeroSection: React.FC = () => {
     }).slice(0, 3);
 
     return { matchingDoctors, matchingHospitals, matchingTreatments };
-  }, [searchQuery, doctors, hospitals, treatments, langKey]);
+  }, [searchQuery, remoteDoctors, hospitals, treatments, langKey]);
 
   const hasMatches =
     suggestions.matchingDoctors.length > 0 ||

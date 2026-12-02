@@ -6,9 +6,11 @@ import { useParams } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
 import { useData } from '@/context/DataContext';
 import { getPatientName, type PatientStory } from '@/data/stories';
-import { getLocalizedPath } from '@/lib/i18nRoutes';
+import type { HospitalPartner } from '@/data/hospitals';
+import type { Treatment } from '@/data/treatments';
+import type { Doctor } from '@/data/doctors';
+import { getLocalizedEntityPath, getLocalizedPath } from '@/lib/i18nRoutes';
 import {
-  Star,
   Calendar,
   Building2,
   MapPin,
@@ -21,14 +23,25 @@ import {
   ShieldCheck,
   Stethoscope,
   PhoneCall,
+  ExternalLink,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-export function PatientStoryDetailView({ initialStory }: { initialStory?: PatientStory }) {
+export function PatientStoryDetailView({
+  initialStory,
+  linkedHospital = null,
+  linkedTreatment = null,
+  linkedDoctors = [],
+}: {
+  initialStory?: PatientStory;
+  linkedHospital?: HospitalPartner | null;
+  linkedTreatment?: Treatment | null;
+  linkedDoctors?: Doctor[];
+}) {
   const params = useParams();
   const slug = (params?.slug as string) || initialStory?.slug || '';
   const { language, setLanguage, direction } = useLanguage();
-  const { stories: patientStoriesData, sections, settings } = useData();
+  const { stories: patientStoriesData, hospitals, treatments, sections, settings } = useData();
   const ArrowIcon = direction === 'rtl' ? ChevronLeft : ChevronRight;
 
   const story =
@@ -75,6 +88,9 @@ export function PatientStoryDetailView({ initialStory }: { initialStory?: Patien
       experienceHeading: 'تفاصيل الرحلة والتعافي',
       hospitalLabel: 'المستشفى الشريك:',
       doctorLabel: 'الطبيب المعالج:',
+      treatmentLabel: 'العلاج / التخصص:',
+      sourceLabel: 'رابط المصدر الموثق:',
+      viewSourceBtn: 'عرض المصدر الأصلي',
       stayLabel: 'مدة الإقامة في تركيا:',
       bookSimilarCta: 'هل تعاني من حالة مشابهة وترغب في استشارة الطبيب؟',
       bookSimilarSubtitle:
@@ -90,6 +106,9 @@ export function PatientStoryDetailView({ initialStory }: { initialStory?: Patien
       experienceHeading: 'The Treatment Experience & Recovery',
       hospitalLabel: 'Partner Hospital:',
       doctorLabel: 'Treating Physician:',
+      treatmentLabel: 'Medical Treatment:',
+      sourceLabel: 'Source Reference:',
+      viewSourceBtn: 'Open Source Link',
       stayLabel: 'Duration of Stay in Turkey:',
       bookSimilarCta: 'Suffering From a Similar Condition?',
       bookSimilarSubtitle:
@@ -105,6 +124,9 @@ export function PatientStoryDetailView({ initialStory }: { initialStory?: Patien
       experienceHeading: 'Déroulement de l’Intervention & Rétablissement',
       hospitalLabel: 'Hôpital Partenaire :',
       doctorLabel: 'Chirurgien :',
+      treatmentLabel: 'Traitement Médical :',
+      sourceLabel: 'Lien Source Vérifié :',
+      viewSourceBtn: 'Voir la source',
       stayLabel: 'Durée du Séjour en Turquie :',
       bookSimilarCta: 'Vous Souffrez d’une Pathologie Similaire ?',
       bookSimilarSubtitle:
@@ -115,6 +137,38 @@ export function PatientStoryDetailView({ initialStory }: { initialStory?: Patien
   }[language];
 
   const patientDisplayName = getPatientName(story.patientName, language);
+  const resolvedHospital =
+    linkedHospital ||
+    (story.sourceHospitalId ? hospitals.find((h) => h.id === story.sourceHospitalId) : undefined) ||
+    hospitals.find(
+      (h) =>
+        h.name?.en?.toLowerCase() === story.hospital?.en?.toLowerCase() ||
+        h.name?.ar === story.hospital?.ar
+    ) ||
+    null;
+  const resolvedTreatment =
+    linkedTreatment ||
+    (story.treatmentSlug
+      ? treatments.find(
+          (t) =>
+            t.slug === story.treatmentSlug ||
+            t.slugs?.ar === story.treatmentSlug ||
+            t.slugs?.en === story.treatmentSlug
+        )
+      : undefined) ||
+    null;
+  const treatmentHref = resolvedTreatment
+    ? getLocalizedEntityPath('treatments', resolvedTreatment, language)
+    : story.treatmentSlug
+    ? getLocalizedPath(`/treatments/${encodeURIComponent(story.treatmentSlug)}`, language)
+    : getLocalizedPath('/treatments', language);
+  const hospitalHref = resolvedHospital
+    ? getLocalizedEntityPath('hospitals', resolvedHospital, language)
+    : null;
+  const treatmentDisplay = story.treatment[language] || story.treatment.ar;
+  const hospitalDisplay =
+    resolvedHospital?.name?.[language] || story.hospital[language] || story.hospital.en || '';
+  const storyImgAlt = `${patientDisplayName} - ${treatmentDisplay}${hospitalDisplay ? ` - ${hospitalDisplay}` : ''}`;
 
   return (
     <>
@@ -141,7 +195,7 @@ export function PatientStoryDetailView({ initialStory }: { initialStory?: Patien
             <div className="relative rounded-2xl overflow-hidden aspect-square bg-slate-100 dark:bg-slate-800 shadow-md">
               <img
                 src={story.image}
-                alt={patientDisplayName}
+                alt={storyImgAlt}
                 className="w-full h-full object-cover"
               />
               <div className="absolute top-3 left-3 rtl:left-auto rtl:right-3 bg-emerald-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 shadow">
@@ -153,10 +207,13 @@ export function PatientStoryDetailView({ initialStory }: { initialStory?: Patien
 
           <div className="lg:col-span-8 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="inline-flex items-center gap-2 text-blue-600 dark:text-sky-400 text-xs font-bold uppercase tracking-wider bg-blue-50 dark:bg-sky-950/60 px-3 py-1 rounded-full border border-blue-100 dark:border-sky-900/50">
+              <Link
+                href={treatmentHref}
+                className="inline-flex items-center gap-2 text-blue-600 dark:text-sky-400 hover:bg-blue-100 dark:hover:bg-sky-900/60 text-xs font-bold uppercase tracking-wider bg-blue-50 dark:bg-sky-950/60 px-3 py-1 rounded-full border border-blue-100 dark:border-sky-900/50 transition-colors"
+              >
                 <Stethoscope className="w-3.5 h-3.5" />
-                <span>{story.treatment[language] || story.treatment.ar}</span>
-              </div>
+                <span>{treatmentDisplay}</span>
+              </Link>
 
               {/* Inline Language Switcher Pill */}
               <div dir="ltr" className="relative inline-flex items-center rounded-full border border-slate-200 dark:border-slate-700 bg-slate-100/90 dark:bg-slate-800/90 p-1 shadow-2xs">
@@ -212,11 +269,6 @@ export function PatientStoryDetailView({ initialStory }: { initialStory?: Patien
                   <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-100 dark:border-slate-700">
                     <Clock className="w-4 h-4 text-blue-500 dark:text-sky-400" />
                     <span>{story.duration[language] || story.duration.ar}</span>
-                  </div>
-                  <div className="flex items-center gap-1 bg-amber-50 dark:bg-amber-950/40 px-3 py-1.5 rounded-xl border border-amber-100 dark:border-amber-900/40 text-amber-500">
-                    {[...Array(story.rating)].map((_, i) => (
-                      <Star key={i} className="w-3.5 h-3.5 fill-current" />
-                    ))}
                   </div>
                 </div>
 
@@ -287,19 +339,84 @@ export function PatientStoryDetailView({ initialStory }: { initialStory?: Patien
                   ? 'Détails de l’Intervention'
                   : 'Procedure Details'}
               </h3>
-              <div className="space-y-3 text-xs sm:text-sm">
+              <div className="space-y-3.5 text-xs sm:text-sm">
                 <div>
-                  <div className="text-slate-400 dark:text-slate-500 font-medium">{content.doctorLabel}</div>
-                  <div className="font-bold text-slate-800 dark:text-slate-200">{story.doctorName[language]}</div>
+                  <div className="text-slate-400 dark:text-slate-500 font-medium mb-1">{content.doctorLabel}</div>
+                  {linkedDoctors.length > 0 ? (
+                    <div className="space-y-2">
+                      {linkedDoctors.map((doc) => {
+                        const docName = doc.name[language] || doc.name.en || doc.name.ar;
+                        return (
+                          <Link
+                            key={doc.id}
+                            href={getLocalizedEntityPath('doctors', doc, language)}
+                            className="flex items-center gap-2.5 p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 hover:bg-sky-50 dark:hover:bg-sky-950/40 border border-slate-100 dark:border-slate-700/70 font-bold text-slate-800 dark:text-slate-200 hover:text-sky-600 transition-colors"
+                          >
+                            {doc.image && (
+                              <img
+                                src={doc.image}
+                                alt={`${docName} - ${doc.specialtyName[language] || ''}`}
+                                className="w-8 h-8 rounded-lg object-cover shrink-0"
+                              />
+                            )}
+                            <span className="truncate flex-1">{docName}</span>
+                            <ArrowIcon className="w-3.5 h-3.5 shrink-0 text-sky-500" />
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="font-bold text-slate-800 dark:text-slate-200">
+                      {story.doctorName[language] || story.doctorName.en || story.doctorName.ar}
+                    </div>
+                  )}
                 </div>
+
                 <div>
-                  <div className="text-slate-400 dark:text-slate-500 font-medium">{content.hospitalLabel}</div>
-                  <div className="font-bold text-slate-800 dark:text-slate-200">{story.hospital[language]}</div>
+                  <div className="text-slate-400 dark:text-slate-500 font-medium mb-0.5">{content.hospitalLabel}</div>
+                  {hospitalHref ? (
+                    <Link
+                      href={hospitalHref}
+                      className="inline-flex items-center gap-1.5 font-bold text-sky-600 dark:text-sky-400 hover:underline"
+                    >
+                      <Building2 className="w-4 h-4 shrink-0" />
+                      <span>{hospitalDisplay}</span>
+                    </Link>
+                  ) : (
+                    <div className="font-bold text-slate-800 dark:text-slate-200">{hospitalDisplay}</div>
+                  )}
                 </div>
+
+                <div>
+                  <div className="text-slate-400 dark:text-slate-500 font-medium mb-0.5">{content.treatmentLabel}</div>
+                  <Link
+                    href={treatmentHref}
+                    className="inline-flex items-center gap-1.5 font-bold text-sky-600 dark:text-sky-400 hover:underline"
+                  >
+                    <Stethoscope className="w-4 h-4 shrink-0" />
+                    <span>{treatmentDisplay}</span>
+                  </Link>
+                </div>
+
                 <div>
                   <div className="text-slate-400 dark:text-slate-500 font-medium">{content.stayLabel}</div>
                   <div className="font-bold text-slate-800 dark:text-slate-200">{story.duration[language]}</div>
                 </div>
+
+                {story.sourceLink && (
+                  <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
+                    <div className="text-slate-400 dark:text-slate-500 font-medium mb-1">{content.sourceLabel}</div>
+                    <a
+                      href={story.sourceLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/50 hover:bg-sky-100 px-3 py-2 rounded-xl border border-sky-200/70 dark:border-sky-800/60 transition-colors"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                      <span>{content.viewSourceBtn}</span>
+                    </a>
+                  </div>
+                )}
               </div>
             </div>
 

@@ -1,7 +1,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { readCmsStore } from '@/lib/cmsStore';
+import { getDoctorFacets, queryDoctors } from '@/lib/cmsStore';
 import {
   buildLanguageAlternates,
   getLocalizedEntityPath,
@@ -15,14 +15,17 @@ import type { Locale } from '@/types/cms';
 
 export const dynamic = 'force-dynamic';
 
-const metaByLang: Record<Locale, { title: string; description: string; badge: string; h1: string; sub: string; crumb: string }> = {
+const metaByLang: Record<
+  Locale,
+  { title: string; description: string; badge: string; h1: string; sub: string; crumb: string }
+> = {
   ar: {
     title: 'أفضل أطباء وجراحين في تركيا | نخبة استشاريي إسطنبول - AVICINNA',
     description:
       'تعرف على نخبة الأطباء والبروفيسورات الاستشاريين في أفضل مستشفيات إسطنبول المعتمدة دولياً JCI عبر جميع التخصصات الجراحية.',
     badge: 'الكادر الطبي الاستشاري',
     h1: 'نخبة أطباء وجراحي تركيا المعتمدين',
-    sub: 'تعرف على الأطباء والبروفيسورات الأكثر خبرة في إسطنبول، الحاصلين على أعلى الاعتمادات الطبية الأوروبية والأمريكية.',
+    sub: 'تعرف على الأطباء والبروفيسورات الأكثر خبرة في إسطنبول عبر مختلف التخصصات الطبية والجراحية.',
     crumb: 'الأطباء والجراحون',
   },
   fr: {
@@ -40,40 +43,69 @@ const metaByLang: Record<Locale, { title: string; description: string; badge: st
       'Explore Turkey’s leading medical faculty and board-certified surgeons across JCI-accredited hospitals in Istanbul.',
     badge: 'Consulting Medical Faculty',
     h1: 'Turkey’s Premier Certified Surgeons & Professors',
-    sub: 'Meet Istanbul’s leading specialist professors holding US and European clinical fellowships.',
+    sub: 'Meet Istanbul’s leading board-certified specialists and surgeons across accredited partner hospitals.',
     crumb: 'Doctors & Surgeons',
   },
 };
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<{ lang: string }>;
+  searchParams: Promise<{ page?: string; specialty?: string; hospital?: string; search?: string }>;
 }): Promise<Metadata> {
   const { lang } = await params;
   if (!isValidLocale(lang)) return { robots: { index: false, follow: false } };
+  const sp = await searchParams;
+  const page = Math.max(1, Number(sp?.page || '1') || 1);
   const m = metaByLang[lang];
+  const bareWithPage = page > 1 ? `/doctors?page=${page}` : '/doctors';
+
   return {
-    title: m.title,
+    title: page > 1 ? `${m.title} — Page ${page}` : m.title,
     description: m.description,
-    alternates: buildLanguageAlternates({ barePath: '/doctors', currentLang: lang }),
+    alternates: buildLanguageAlternates({ barePath: bareWithPage, currentLang: lang }),
   };
 }
 
 export default async function DoctorsPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ lang: string }>;
+  searchParams: Promise<{
+    page?: string;
+    specialty?: string;
+    hospital?: string;
+    search?: string;
+    q?: string;
+  }>;
 }) {
   const { lang } = await params;
   if (!isValidLocale(lang)) notFound();
 
-  const store = readCmsStore();
+  const sp = await searchParams;
+  const page = Math.max(1, Number(sp?.page || '1') || 1);
+  const specialty = sp?.specialty || 'all';
+  const hospital = sp?.hospital || 'all';
+  const search = (sp?.search || sp?.q || '').trim();
+  const limit = 24;
+
+  const queryRes = queryDoctors({
+    page,
+    limit,
+    specialty,
+    hospital,
+    search,
+    includeHidden: Boolean(search),
+  });
+  const facets = getDoctorFacets({ includeHidden: false });
+
   const baseUrl = getPublicBaseUrl();
   const m = metaByLang[lang];
-  const pageUrl = `${baseUrl}${getLocalizedPath('/doctors', lang)}`;
+  const pageUrl = `${baseUrl}${getLocalizedPath(page > 1 ? `/doctors?page=${page}` : '/doctors', lang)}`;
 
-  // Notice: ZERO AggregateRating / Review schema anywhere
   const doctorsSchema = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -101,26 +133,33 @@ export default async function DoctorsPage({
             '@type': 'ListItem',
             position: 2,
             name: m.crumb,
-            item: pageUrl,
+            item: `${baseUrl}${getLocalizedPath('/doctors', lang)}`,
           },
         ],
       },
       {
         '@type': 'ItemList',
-        itemListElement: store.doctors.map((doc, idx) => ({
+        numberOfItems: queryRes.total,
+        itemListElement: queryRes.items.map((doc, idx) => ({
           '@type': 'ListItem',
-          position: idx + 1,
+          position: (queryRes.page - 1) * queryRes.limit + idx + 1,
           item: {
             '@type': 'Physician',
-            name: doc.name[lang] || doc.name.ar,
+            name: doc.name[lang] || doc.name.en || doc.name.ar,
             url: `${baseUrl}${getLocalizedEntityPath('doctors', doc, lang)}`,
-            image: doc.image,
-            jobTitle: doc.title[lang] || doc.title.ar,
-            medicalSpecialty: doc.specialtyName[lang] || doc.specialtyName.ar,
-            hospitalAffiliation: {
-              '@type': 'Hospital',
-              name: doc.hospital[lang] || doc.hospital.ar,
-            },
+            ...(doc.image ? { image: doc.image } : {}),
+            ...(doc.title[lang] || doc.title.en
+              ? { jobTitle: doc.title[lang] || doc.title.en }
+              : {}),
+            medicalSpecialty: doc.specialtyName[lang] || doc.specialtyName.en || doc.specialtyName.ar,
+            ...(doc.hospital[lang] || doc.hospital.en
+              ? {
+                  hospitalAffiliation: {
+                    '@type': 'Hospital',
+                    name: doc.hospital[lang] || doc.hospital.en,
+                  },
+                }
+              : {}),
           },
         })),
       },
@@ -149,11 +188,18 @@ export default async function DoctorsPage({
         </div>
 
         <DoctorsDirectoryClient
-          initialDoctors={store.doctors}
-          initialTreatments={store.treatments}
+          initialDoctors={queryRes.items}
+          total={queryRes.total}
+          page={queryRes.page}
+          limit={queryRes.limit}
+          totalPages={queryRes.totalPages}
+          initialSearch={search}
+          initialSpecialty={specialty}
+          initialHospital={hospital}
+          specialtyFacets={facets.specialties}
+          hospitalFacets={facets.hospitals}
         />
       </div>
     </>
   );
 }
-

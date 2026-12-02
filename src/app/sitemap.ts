@@ -1,5 +1,5 @@
 import { MetadataRoute } from 'next';
-import { readCmsStore } from '@/lib/cmsStore';
+import { getSitemapEntities } from '@/lib/cmsStore';
 import {
   DEFAULT_ENTITY_UPDATED_AT,
   SUPPORTED_LOCALES,
@@ -13,10 +13,14 @@ export const dynamic = 'force-dynamic';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = getPublicBaseUrl();
-  const store = readCmsStore();
+  const entities = getSitemapEntities();
   const routes: MetadataRoute.Sitemap = [];
 
-  const staticPaths: Array<{ path: string; changeFrequency: 'weekly' | 'monthly'; priority: number }> = [
+  const staticPaths: Array<{
+    path: string;
+    changeFrequency: 'weekly' | 'monthly';
+    priority: number;
+  }> = [
     { path: '/', changeFrequency: 'weekly', priority: 1.0 },
     { path: '/treatments', changeFrequency: 'weekly', priority: 0.9 },
     { path: '/doctors', changeFrequency: 'weekly', priority: 0.9 },
@@ -49,7 +53,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }
 
   // 2. Treatments
-  for (const t of store.treatments) {
+  for (const t of entities.treatments) {
     const languages = {
       ar: `${baseUrl}${getLocalizedEntityPath('treatments', t, 'ar')}`,
       fr: `${baseUrl}${getLocalizedEntityPath('treatments', t, 'fr')}`,
@@ -68,8 +72,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   }
 
-  // 3. Doctors
-  for (const d of store.doctors) {
+  // 3. ALL Doctors (including isHidden doctors so Google indexes every profile)
+  for (const d of entities.doctors) {
     const languages = {
       ar: `${baseUrl}${getLocalizedEntityPath('doctors', d, 'ar')}`,
       fr: `${baseUrl}${getLocalizedEntityPath('doctors', d, 'fr')}`,
@@ -82,14 +86,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
         url: languages[locale],
         lastModified: lastMod,
         changeFrequency: 'monthly',
-        priority: 0.8,
+        priority: d.isHidden ? 0.65 : 0.8,
         alternates: { languages },
       });
     }
   }
 
   // 4. Hospitals
-  for (const h of store.hospitals) {
+  for (const h of entities.hospitals) {
     const languages = {
       ar: `${baseUrl}${getLocalizedEntityPath('hospitals', h, 'ar')}`,
       fr: `${baseUrl}${getLocalizedEntityPath('hospitals', h, 'fr')}`,
@@ -108,8 +112,30 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   }
 
-  // 5. Patient Stories
-  for (const s of store.stories) {
+  // 5. Hospital x Specialty pages (/hospitals/[hospital]/[specialty])
+  for (const pair of entities.hospitalSpecialties) {
+    const hospRef = { slug: pair.hospitalSlug, slugs: pair.hospitalSlugs, id: pair.hospitalId };
+    const specEncoded = encodeURIComponent(pair.specialtySlug);
+    const languages = {
+      ar: `${baseUrl}${getLocalizedEntityPath('hospitals', hospRef, 'ar')}/${specEncoded}`,
+      fr: `${baseUrl}${getLocalizedEntityPath('hospitals', hospRef, 'fr')}/${specEncoded}`,
+      en: `${baseUrl}${getLocalizedEntityPath('hospitals', hospRef, 'en')}/${specEncoded}`,
+      'x-default': `${baseUrl}${getLocalizedEntityPath('hospitals', hospRef, 'ar')}/${specEncoded}`,
+    };
+    const lastMod = parseRealDate(pair.updatedAt, DEFAULT_ENTITY_UPDATED_AT);
+    for (const locale of SUPPORTED_LOCALES) {
+      routes.push({
+        url: languages[locale],
+        lastModified: lastMod,
+        changeFrequency: 'weekly',
+        priority: 0.75,
+        alternates: { languages },
+      });
+    }
+  }
+
+  // 6. Patient Stories
+  for (const s of entities.stories) {
     const languages = {
       ar: `${baseUrl}${getLocalizedEntityPath('patient-stories', s, 'ar')}`,
       fr: `${baseUrl}${getLocalizedEntityPath('patient-stories', s, 'fr')}`,
@@ -128,8 +154,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   }
 
-  // 6. Medical Blog Articles (real updatedDate / updatedAt / publishedDate)
-  for (const art of store.articles) {
+  // 7. Medical Blog Articles
+  for (const art of entities.articles) {
     const languages = {
       ar: `${baseUrl}${getLocalizedEntityPath('blog', art, 'ar')}`,
       fr: `${baseUrl}${getLocalizedEntityPath('blog', art, 'fr')}`,
@@ -151,8 +177,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   }
 
-  // 7. Standalone CMS Pages (/privacy, /terms, custom published pages)
-  for (const page of store.pages.filter((p) => p.status === 'published')) {
+  // 8. Published CMS Pages (/privacy, /terms, custom pages)
+  for (const page of entities.pages) {
     const getPageSlug = (loc: 'ar' | 'fr' | 'en') => page.slugs?.[loc]?.trim() || page.slug;
     const languages = {
       ar: `${baseUrl}${getLocalizedPath(`/${getPageSlug('ar')}`, 'ar')}`,

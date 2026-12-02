@@ -130,7 +130,7 @@ export function normalizeWordPressPost(raw: WordPressRawPost): WordPressArticle 
     .filter(Boolean);
 
   const readingTime = Number(raw.meta?.reading_time) || 5;
-  const authorName = raw.meta?.author_name || 'أ. د. سردار تورهال';
+  const authorName = raw.meta?.author_name || 'فريق أفيسينا الطبي';
   const authorRole = raw.meta?.author_role || 'استشاري طب الأورام السريري';
   const hospitalName = raw.meta?.hospital_name || 'مستشفى أجيبادم للأورام والمركز المعتمد بتركيا';
   const categorySlug = raw.meta?.category_slug || 'oncology';

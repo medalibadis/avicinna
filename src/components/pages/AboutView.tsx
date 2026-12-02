@@ -55,12 +55,12 @@ export function AboutView() {
         {
           icon: Award,
           title: 'نخبة الأطباء البروفيسورات والاستشاريين',
-          desc: 'يتم اختيار أطبائنا بعناية فائقة وفق سجلاتهم الجراحية وخبراتهم التي تتجاوز 15 إلى 25 عاماً، وعضوياتهم في كبرى الجمعيات الطبية الأمريكية والأوروبية.',
+          desc: 'يتم اختيار أطبائنا بعناية فائقة وفق سجلاتهم الجراحية وخبراتهم السريرية الطويلة ومكانتهم الأكاديمية في كبرى المراكز الطبية التخصصية في تركيا.',
         },
         {
           icon: HeartHandshake,
-          title: 'مرافقة كونسيرج 360°',
-          desc: 'من لحظة وصولكم مطار إسطنبول: استقبال VIP بسيارات خاصة، إقامة في فنادق 5 نجوم، ومترجم طبي خاص يرافقكم في كل موعد واستشارة.',
+          title: 'مرافقة طبية متكاملة 360°',
+          desc: 'من لحظة وصولكم مطار إسطنبول: استقبال بسيارات خاصة، تنظيم إقامة فندقية مريحة، ومترجم طبي خاص يرافقكم في كل موعد واستشارة.',
         },
         {
           icon: Globe2,
@@ -73,12 +73,12 @@ export function AboutView() {
         'تأسست منصة AVICINNA في إسطنبول برؤية واضحة: إزالة كل الحواجز اللغوية واللوجستية التي قد يواجهها المريض الدولي الراغب في العلاج في تركيا.',
       storyP2:
         'نحن لا نكتفي بحجز موعد طبي، بل نقوم بمراجعة ملفك الطبي مسبقاً مع الأطباء عبر مجالس طبية استشارية متخصصة، ونضع خطة علاجية مخصصة ومفصلة.',
-      accreditationTitle: 'الاعتمادات والتراخيص الرسمية',
+      accreditationTitle: 'معايير الجودة والشراكات الصحية',
       accreditations: [
-        'مرخص رسمياً من وزارة الصحة التركية للسياحة العلاجية الدولية',
+        'تنسيق علاجي مع مستشفيات ومراكز طبية رائدة في تركيا',
         'مستشفيات شريكة معتمدة من اللجنة الدولية المشتركة JCI',
         'شهادات الجودة العالمية ISO 9001 لإدارة الخدمات الصحية',
-        'عضوية جمعية وكالات السفر والسياحة التركية TÜRSAB',
+        'تنسيق إداري ولوجستي وفق أعلى معايير الضيافة والرعاية',
       ],
       ctaTitle: 'هل تبحث عن استشارة طبية موثوقة في تركيا؟',
       ctaSubtitle: 'أرسل تقاريرك الطبية الآن واحصل على رأي طبي ثانٍ مجاني من أفضل أطباء إسطنبول خلال 24 ساعة.',
@@ -101,12 +101,12 @@ export function AboutView() {
         {
           icon: Award,
           title: 'Top Professors & Clinical Leaders',
-          desc: 'Our physicians are vetted for outstanding surgical outcomes, holding 15 to 25+ years of clinical experience and active fellowships in European and US associations.',
+          desc: 'Our physicians are vetted for clinical expertise, academic track records, and active memberships in specialized medical associations.',
         },
         {
           icon: HeartHandshake,
-          title: '360° Dedicated Concierge Care',
-          desc: 'From VIP airport pickup to 5-star hotel lodging and personal multilingual medical interpreters throughout your hospital consultations and recovery.',
+          title: '360° Dedicated Care Coordination',
+          desc: 'From private airport pickup to partner hotel arrangements near your clinic and personal multilingual medical interpreters throughout your stay.',
         },
         {
           icon: Globe2,
@@ -119,12 +119,12 @@ export function AboutView() {
         'AVICINNA was founded in Istanbul with an unwavering mission: eliminating language and logistical barriers for international patients seeking cutting-edge medical treatments.',
       storyP2:
         'We present your medical records directly to specialist clinical boards, delivering personalized treatment protocols tailored to your exact diagnosis.',
-      accreditationTitle: 'Official Accreditations & Certifications',
+      accreditationTitle: 'Accreditations & Quality Standards',
       accreditations: [
-        'Officially licensed by the Republic of Turkey Ministry of Health for International Medical Tourism',
+        'Direct coordination with accredited Turkish hospitals and specialist centers',
         'Partner hospitals accredited by Joint Commission International (JCI)',
         'ISO 9001 certified healthcare facilitation and management standards',
-        'Member of the Association of Turkish Travel Agencies (TÜRSAB)',
+        'Structured multilingual international patient care pathways',
       ],
       ctaTitle: 'Looking for a Trusted Medical Consultation in Turkey?',
       ctaSubtitle: 'Submit your medical reports today for a complimentary second opinion from Istanbul’s leading physicians within 24 hours.',
@@ -147,12 +147,12 @@ export function AboutView() {
         {
           icon: Award,
           title: 'Professeurs et Spécialistes Renommés',
-          desc: 'Des chirurgiens chevronnés cumulant plus de 15 à 25 ans d’expérience, membres des sociétés savantes européennes et américaines.',
+          desc: 'Des chirurgiens expérimentés et reconnus dans leurs spécialités, membres des sociétés savantes nationales et internationales.',
         },
         {
           icon: HeartHandshake,
-          title: 'Conciergerie Médicale Dédiée 360°',
-          desc: 'Accueil VIP à l’aéroport, hébergement en hôtel 5 étoiles et présence d’un interprète médical dédié à chaque étape de vos consultations.',
+          title: 'Coordination Médicale Dédiée 360°',
+          desc: 'Accueil privé à l’aéroport, hébergement en hôtel partenaire à proximité et présence d’un interprète médical dédié à chaque étape.',
         },
         {
           icon: Globe2,
@@ -165,12 +165,12 @@ export function AboutView() {
         'Fondée à Istanbul, la plateforme AVICINNA a pour vocation de simplifier l’accès aux soins de pointe en Turquie pour les patients internationaux.',
       storyP2:
         'Nous soumettons vos bilans à des collèges d’experts multidisciplinaires pour vous délivrer un protocole thérapeutique personnalisé et fiable.',
-      accreditationTitle: 'Agréments et Certifications Officielles',
+      accreditationTitle: 'Accréditations et Normes de Qualité',
       accreditations: [
-        'Agrément officiel du Ministère de la Santé de Turquie pour le Tourisme Médical International',
+        'Collaboration directe avec des centres hospitaliers accrédités en Turquie',
         'Hôpitaux partenaires accrédités par la Joint Commission International (JCI)',
         'Normes de gestion certifiées ISO 9001',
-        'Membre certifié de l’Association des Agences de Voyage de Turquie (TÜRSAB)',
+        'Parcours de coordination médicale multilingue structuré',
       ],
       ctaTitle: 'Besoin d’un Avis Médical Fiable en Turquie ?',
       ctaSubtitle: 'Transmettez vos rapports médicaux pour obtenir un deuxième avis gratuit des meilleurs spécialistes d’Istanbul sous 24h.',

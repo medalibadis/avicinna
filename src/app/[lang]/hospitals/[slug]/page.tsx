@@ -1,7 +1,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
-import { readCmsStore } from '@/lib/cmsStore';
+import { getAllHospitals, getHospitalDoctorsGrouped } from '@/lib/cmsStore';
 import {
   buildLanguageAlternates,
   findEntityByAnySlug,
@@ -24,8 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang, slug } = await params;
   if (!isValidLocale(lang)) return { robots: { index: false, follow: false } };
 
-  const store = readCmsStore();
-  const hospital = findEntityByAnySlug(store.hospitals, slug);
+  const hospital = findEntityByAnySlug(getAllHospitals(), slug);
   if (!hospital) {
     return {
       title: 'Hospital Not Found | AVICINNA',
@@ -74,14 +73,21 @@ export default async function HospitalDetailPage({ params }: Props) {
   const { lang, slug } = await params;
   if (!isValidLocale(lang)) notFound();
 
-  const store = readCmsStore();
-  const hospital = findEntityByAnySlug(store.hospitals, slug);
+  const hospital = findEntityByAnySlug(getAllHospitals(), slug);
   if (!hospital) notFound();
 
   const expectedSlug = getEntitySlug(hospital, lang);
   if (decodeURIComponent(slug) !== expectedSlug) {
     permanentRedirect(getLocalizedEntityPath('hospitals', hospital, lang));
   }
+
+  const specialtyGroups = getHospitalDoctorsGrouped(hospital.id);
+  const allHospitalSpecialties = Array.from(
+    new Set([
+      ...(hospital.specialties || []),
+      ...specialtyGroups.map((g) => g.specialtyName[lang] || g.specialtyName.en || g.specialtySlug),
+    ])
+  );
 
   const baseUrl = getPublicBaseUrl();
   const pageUrl = `${baseUrl}${getLocalizedEntityPath('hospitals', hospital, lang)}`;
@@ -105,7 +111,7 @@ export default async function HospitalDetailPage({ params }: Props) {
           addressLocality: hospital.city[lang] || hospital.city.en,
           addressCountry: 'TR',
         },
-        medicalSpecialty: hospital.specialties,
+        medicalSpecialty: allHospitalSpecialties,
       },
       {
         '@type': 'BreadcrumbList',
@@ -146,7 +152,7 @@ export default async function HospitalDetailPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
-      <HospitalDetailView initialHospital={hospital} initialDoctors={store.doctors} />
+      <HospitalDetailView initialHospital={hospital} specialtyGroups={specialtyGroups} />
     </>
   );
 }

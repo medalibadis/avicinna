@@ -324,19 +324,19 @@ export const articlesData: Article[] = [
       ar: [
         'تعد عملية المجازة التاجية (CABG) من أهم العمليات المنقذة للحياة للمرضى الذين يعانون من تضيق شديد في الشرايين التاجية المغذية لعضلة القلب.',
         'يطبق جراحو القلب في تركيا تقنية "القلب النابض" (Off-Pump CABG) التي تجرى دون إيقاف القلب أو استخدام ماكينة القلب والرئة الصناعية، مما يقلل بشكل ملحوظ من مخاطر الجلطات الدماغية ويسرع فترة الاستشفاء.',
-        'تتجاوز نسبة نجاح عمليات الشرايين التاجية في المراكز التخصصية بتركيا 98.5%، بفضل غرف العناية المركزة المزودة بأحدث أجهزة مراقبة المؤشرات الحيوية.',
+        'تتم عمليات الشرايين التاجية في المراكز التخصصية بتركيا وفق أعلى بروتوكولات السلامة الجراحية وغرف العناية المركزة المزودة بأحدث أجهزة مراقبة المؤشرات الحيوية.',
         'تتضمن خطة AVICINNA إشرافاً طبياً دقيقاً، وبرنامج تغذية علاجية، وتمارين تنفسية متخصصة تضمن للمريض عودة آمنة إلى وطنه.'
       ],
       en: [
         'Coronary Artery Bypass Grafting (CABG) remains the gold standard in restoring myocardial perfusion for multi-vessel coronary artery disease.',
         'Turkish surgeons frequently employ off-pump (beating heart) techniques, mitigating complications associated with cardiopulmonary bypass machines.',
-        'Clinical success rates across accredited Istanbul hospitals surpass 98.5%, supported by dedicated cardiac intensive care units.',
+        'Cardiac interventions across JCI-accredited Istanbul hospitals are supported by specialized cardiac intensive care units.',
         'AVICINNA coordinates structured respiratory and cardiovascular rehabilitation prior to international travel clearance.'
       ],
       fr: [
         'Le pontage coronarien reste l’intervention de référence pour rétablir une vascularisation optimale du muscle cardiaque.',
         'Les équipes chirurgicales privilégient le pontage à cœur battant (off-pump), réduisant considérablement la durée de réanimation.',
-        'Le taux de réussite dépasse 98,5% au sein des centres spécialisés à Istanbul.'
+        'Les soins cardiaques sont assurés dans des centres spécialisés dotés d’unités de soins intensifs dédiées.'
       ],
     },
     readingTimeMinutes: 7,
@@ -458,7 +458,7 @@ export const articlesData: Article[] = [
         'Istanbul has become the premier global destination for cosmetic dentistry, supported by in-house CAD/CAM robotics that mill porcelain and zirconia crowns with micron accuracy.',
         'The journey begins with Digital Smile Design (DSD), empowering patients to preview their custom smile aesthetics and approve shade and contour prior to fitting.',
         'We exclusively utilize authentic Swiss Ivoclar Vivadent E-Max veneers and ultra-translucent zirconia crowns with official manufacturer warranties.',
-        'AVICINNA packages bundle full treatment, 5-star hotel lodging, and private VIP chauffeurs for a seamless dental vacation.'
+        'AVICINNA coordinates full clinical dental treatment, partner hotel lodging, and private transfers for a smooth patient stay.'
       ],
       fr: [
         'Istanbul est devenue la destination de prédilection pour le Hollywood Smile grâce aux technologies CAD/CAM haute précision.',

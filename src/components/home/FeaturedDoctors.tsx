@@ -3,13 +3,14 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
-import { useData } from '@/context/DataContext';
 import { getLocalizedEntityPath, getLocalizedPath } from '@/lib/i18nRoutes';
+import type { Doctor } from '@/data/doctors';
 import { Award, Building2, ArrowRight, ArrowLeft } from 'lucide-react';
 
-export const FeaturedDoctors: React.FC = () => {
+export const FeaturedDoctors: React.FC<{ initialDoctors?: Doctor[] }> = ({
+  initialDoctors = [],
+}) => {
   const { t, language, direction } = useLanguage();
-  const { doctors } = useData();
   const [selectedSpecialty, setSelectedSpecialty] = useState<string>('all');
   const isRtl = direction === 'rtl';
 
@@ -37,10 +38,12 @@ export const FeaturedDoctors: React.FC = () => {
     },
   ];
 
-  const filteredDoctors =
+  const visibleDoctors = initialDoctors.filter((doc) => !doc.isHidden);
+  const filteredDoctors = (
     selectedSpecialty === 'all'
-      ? doctors.slice(0, 4)
-      : doctors.filter((doc) => doc.specialtySlug === selectedSpecialty);
+      ? visibleDoctors
+      : visibleDoctors.filter((doc) => doc.specialtySlug === selectedSpecialty)
+  ).slice(0, 4);
 
   return (
     <section id="doctors" className="py-12 sm:py-20 bg-white dark:bg-[#080E1A]">
@@ -95,17 +98,19 @@ export const FeaturedDoctors: React.FC = () => {
                   >
                     <img
                       src={doctor.image}
-                      alt={doctor.name[language]}
+                      alt={`${doctor.name[language] || doctor.name.en} - ${doctor.specialtyName[language] || doctor.specialtyName.en} - ${doctor.hospital[language] || doctor.hospital.en}`}
                       loading={idx < 2 ? 'eager' : 'lazy'}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute top-2 right-2 sm:top-3 sm:right-3 bg-[#0097FB] text-white text-[9.5px] sm:text-[11px] font-bold px-2 sm:px-3 py-0.5 sm:py-1 rounded-full shadow-md pointer-events-none max-w-[85%] truncate">
                       {doctor.specialtyName[language]}
                     </div>
-                    <div className="hidden sm:flex absolute bottom-3 left-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-2.5 py-1 rounded-lg text-xs font-bold text-slate-800 dark:text-white items-center gap-1 shadow-sm border border-slate-100 dark:border-slate-800 pointer-events-none">
-                      <Award className="w-3.5 h-3.5 text-[#0097FB]" />
-                      <span>+{doctor.experienceYears} {language === 'ar' ? 'سنة خبرة' : language === 'fr' ? 'ans exp.' : 'Yrs Exp.'}</span>
-                    </div>
+                    {typeof doctor.experienceYears === 'number' && doctor.experienceYears > 0 && (
+                      <div className="hidden sm:flex absolute bottom-3 left-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-2.5 py-1 rounded-lg text-xs font-bold text-slate-800 dark:text-white items-center gap-1 shadow-sm border border-slate-100 dark:border-slate-800 pointer-events-none">
+                        <Award className="w-3.5 h-3.5 text-[#0097FB]" />
+                        <span>+{doctor.experienceYears} {language === 'ar' ? 'سنة خبرة' : language === 'fr' ? 'ans exp.' : 'Yrs Exp.'}</span>
+                      </div>
+                    )}
                   </Link>
 
                   <div className="p-3 sm:p-5 flex-1 flex flex-col justify-between space-y-2.5 sm:space-y-4">

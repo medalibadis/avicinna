@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireApiAuth } from '@/lib/serverAuth';
+import { getCachedTranslation, setCachedTranslation } from '@/lib/cmsStore';
 
 export interface TranslationRequest {
   sourceLang: 'ar' | 'fr' | 'en';
@@ -8,7 +9,11 @@ export interface TranslationRequest {
   domainContext?: 'medical_article' | 'doctor_profile' | 'patient_story';
 }
 
-// Medical translation dictionary for deterministic fallback
+declare global {
+  var __avicinnaGoogleCooldownUntil: number | undefined;
+  var __avicinnaMyMemoryCooldownUntil: number | undefined;
+}
+
 const medicalGlossary: Record<string, { ar: string; fr: string; en: string }> = {
   oncology: { ar: 'طب الأورام والعلاج المناعي', fr: 'Oncologie Médicale & Immunothérapie', en: 'Medical Oncology & Immunotherapy' },
   cardiac: { ar: 'جراحة القلب والأوعية الدموية', fr: 'Chirurgie Cardiovasculaire', en: 'Cardiovascular Surgery' },
@@ -27,8 +32,6 @@ function fallbackMedicalTranslate(text: string, source: 'ar' | 'fr' | 'en', targ
   if (source === target) return text;
 
   let translated = text;
-
-  // Pattern replacements for known medical anchors
   Object.values(medicalGlossary).forEach((item) => {
     const srcTerm = item[source];
     const tgtTerm = item[target];
@@ -37,7 +40,6 @@ function fallbackMedicalTranslate(text: string, source: 'ar' | 'fr' | 'en', targ
     }
   });
 
-  // Common titles & prefixes
   if (target === 'fr') {
     translated = translated
       .replace(/Prof\. Dr\./g, 'Prof. Dr.')
@@ -80,30 +82,50 @@ function fallbackMedicalTranslate(text: string, source: 'ar' | 'fr' | 'en', targ
   return translated;
 }
 
-/**
- * Free Neural Google Translate with sentence concatenation and line break preservation
- */
-async function translateViaGoogle(text: string, from: 'ar' | 'fr' | 'en', to: 'ar' | 'fr' | 'en'): Promise<string> {
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function translateViaGoogle(
+  text: string,
+  from: 'ar' | 'fr' | 'en',
+  to: 'ar' | 'fr' | 'en'
+): Promise<string> {
+  const cooldownUntil = globalThis.__avicinnaGoogleCooldownUntil || 0;
+  if (Date.now() < cooldownUntil) {
+    throw new Error('Google translate cooldown active');
+  }
+
   const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${from}&tl=${to}&dt=t&q=${encodeURIComponent(text)}`;
-  const res = await fetch(url, {
-    signal: AbortSignal.timeout(6000),
-  });
+  const res = await fetch(url, { signal: AbortSignal.timeout(6000) });
+  if (res.status === 429) {
+    globalThis.__avicinnaGoogleCooldownUntil = Date.now() + 90_000;
+    throw new Error('Google translate rate-limited (429)');
+  }
   if (!res.ok) throw new Error(`Google translate returned ${res.status}`);
   const data = await res.json();
   if (Array.isArray(data) && Array.isArray(data[0])) {
-    const combined = data[0].map((item: any) => item[0]).filter(Boolean).join('');
+    const combined = data[0].map((item: [string]) => item[0]).filter(Boolean).join('');
     if (combined && combined.trim()) return combined;
   }
   throw new Error('Invalid translation structure');
 }
 
-/**
- * Secondary Neural Backup via MyMemory API
- */
-async function translateViaMyMemory(text: string, from: 'ar' | 'fr' | 'en', to: 'ar' | 'fr' | 'en'): Promise<string> {
+async function translateViaMyMemory(
+  text: string,
+  from: 'ar' | 'fr' | 'en',
+  to: 'ar' | 'fr' | 'en'
+): Promise<string> {
+  const cooldownUntil = globalThis.__avicinnaMyMemoryCooldownUntil || 0;
+  if (Date.now() < cooldownUntil) {
+    throw new Error('MyMemory cooldown active');
+  }
+
   const shortText = text.slice(0, 500);
   const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(shortText)}&langpair=${from}|${to}`;
-  const res = await fetch(url, { signal: AbortSignal.timeout(4000) });
+  const res = await fetch(url, { signal: AbortSignal.timeout(4500) });
+  if (res.status === 429) {
+    globalThis.__avicinnaMyMemoryCooldownUntil = Date.now() + 120_000;
+    throw new Error('MyMemory rate-limited (429)');
+  }
   if (!res.ok) throw new Error(`MyMemory returned ${res.status}`);
   const data = await res.json();
   if (data?.responseData?.translatedText) {
@@ -112,42 +134,52 @@ async function translateViaMyMemory(text: string, from: 'ar' | 'fr' | 'en', to: 
   throw new Error('No MyMemory translation');
 }
 
-/**
- * Cascading translation orchestrator
- */
-async function cascadeTranslateString(text: string, from: 'ar' | 'fr' | 'en', to: 'ar' | 'fr' | 'en'): Promise<string> {
+async function cascadeTranslateString(
+  text: string,
+  from: 'ar' | 'fr' | 'en',
+  to: 'ar' | 'fr' | 'en'
+): Promise<string> {
   if (!text || !text.trim() || from === to) return text;
 
-  // 1. Google Translate (Handles paragraphs directly)
+  const cached = getCachedTranslation(`${from}:${text}`, to);
+  if (cached) return cached;
+
   try {
+    let result = '';
     if (text.length < 2500) {
-      return await translateViaGoogle(text, from, to);
+      result = await translateViaGoogle(text, from, to);
     } else {
       const paragraphs = text.split(/\n+/);
-      const translatedList = await Promise.all(
-        paragraphs.map(async (p) => {
-          if (!p.trim()) return '';
-          try {
-            return await translateViaGoogle(p, from, to);
-          } catch {
-            return fallbackMedicalTranslate(p, from, to);
-          }
-        })
-      );
-      return translatedList.join('\n\n');
+      const parts: string[] = [];
+      for (const p of paragraphs) {
+        if (!p.trim()) continue;
+        try {
+          parts.push(await translateViaGoogle(p, from, to));
+          await sleep(80);
+        } catch {
+          parts.push(fallbackMedicalTranslate(p, from, to));
+        }
+      }
+      result = parts.join('\n\n');
     }
-  } catch (gErr) {
-    console.warn('[TRANSLATE_GOOGLE_FALLBACK]', gErr);
+    if (result) {
+      setCachedTranslation(`${from}:${text}`, to, result);
+      return result;
+    }
+  } catch {
+    // Fall through to MyMemory
   }
 
-  // 2. MyMemory Backup
   try {
-    return await translateViaMyMemory(text, from, to);
-  } catch (mErr) {
-    console.warn('[TRANSLATE_MYMEMORY_FALLBACK]', mErr);
+    const mmResult = await translateViaMyMemory(text, from, to);
+    if (mmResult) {
+      setCachedTranslation(`${from}:${text}`, to, mmResult);
+      return mmResult;
+    }
+  } catch {
+    // Fall through to deterministic glossary fallback
   }
 
-  // 3. Fallback Glossary
   return fallbackMedicalTranslate(text, from, to);
 }
 
@@ -163,7 +195,6 @@ export async function POST(req: Request) {
     const auth = await requireApiAuth(req, ['admin', 'editor']);
     const apiKey = auth.ok ? process.env.OPENAI_API_KEY : undefined;
 
-    // 1. If OpenAI API key is present and caller is authenticated admin/editor, execute via LLM
     if (apiKey) {
       try {
         const systemPrompt = `You are a certified medical translator for the AVICINNA International Healthcare Platform in Turkey.
@@ -193,7 +224,6 @@ Rules:
         if (response.ok) {
           const data = await response.json();
           const translations = JSON.parse(data.choices[0].message.content);
-
           return NextResponse.json({
             success: true,
             translations: {
@@ -203,11 +233,10 @@ Rules:
           });
         }
       } catch (llmError) {
-        console.warn('[TRANSLATION_API_FALLBACK] Falling back to neural cascade:', llmError);
+        console.warn('[TRANSLATION_API_FALLBACK] Falling back to cached neural cascade:', llmError);
       }
     }
 
-    // 2. High-fidelity Neural Cascade Engine (Google Translate -> MyMemory -> Glossary)
     const translations: Record<string, Record<string, string>> = {
       [sourceLang]: payload,
     };
@@ -215,15 +244,10 @@ Rules:
     for (const tLang of targetLangs) {
       const langResult: Record<string, string> = {};
       const keys = Object.keys(payload);
-
-      // Translate all keys concurrently for this target language
-      await Promise.all(
-        keys.map(async (key) => {
-          const rawValue = payload[key];
-          langResult[key] = await cascadeTranslateString(rawValue, sourceLang, tLang);
-        })
-      );
-
+      // Translate sequentially with mild jitter and persistent SQLite cache to avoid external 429 bursts
+      for (const key of keys) {
+        langResult[key] = await cascadeTranslateString(payload[key], sourceLang, tLang);
+      }
       translations[tLang] = langResult;
     }
 
@@ -236,4 +260,3 @@ Rules:
     return NextResponse.json({ error: 'Translation pipeline failed' }, { status: 500 });
   }
 }
-
