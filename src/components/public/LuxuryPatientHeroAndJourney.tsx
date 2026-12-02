@@ -33,8 +33,10 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { useRef } from 'react';
+import type { Locale } from '@/types/cms';
+import { locText } from '@/lib/i18nRoutes';
 
-export function LuxuryCinemaHero({ locale = 'ar' }: { locale?: 'ar' | 'fr' | 'en' }) {
+export function LuxuryCinemaHero({ locale = 'ar' }: { locale?: Locale }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
   const isRTL = locale === 'ar';
@@ -44,6 +46,8 @@ export function LuxuryCinemaHero({ locale = 'ar' }: { locale?: 'ar' | 'fr' | 'en
       ? ['جراحة الأورام والسرطان', 'جراحة القلب والأوعية', 'جراحة المخ والأعصاب', 'زراعة الأعضاء', 'الروبوت الجراحي Da Vinci']
       : locale === 'fr'
       ? ['Oncologie & Cancer', 'Chirurgie Cardiaque', 'Neurochirurgie', 'Greffe d’Organes', 'Chirurgie Robotique']
+      : locale === 'ru'
+      ? ['Онкология', 'Кардиохирургия', 'Нейрохирургия', 'Трансплантация органов', 'Роботическая хирургия Da Vinci']
       : ['Medical Oncology', 'Cardiovascular Surgery', 'Neurosurgery', 'Organ Transplant', 'Robotic Surgery'];
 
   return (
@@ -93,6 +97,11 @@ export function LuxuryCinemaHero({ locale = 'ar' }: { locale?: 'ar' | 'fr' | 'en
                 <span className="hidden md:inline">Votre Destination d’Excellence Médicale à Istanbul</span>
                 <span className="md:hidden">Soins d’Élite à Istanbul</span>
               </>
+            ) : locale === 'ru' ? (
+              <>
+                <span className="hidden md:inline">Ваш центр передовой медицины с аккредитацией JCI в Стамбуле</span>
+                <span className="md:hidden">Надёжная медицина в Стамбуле</span>
+              </>
             ) : (
               <>
                 <span className="hidden md:inline">Your Premier Destination for JCI Healthcare in Istanbul</span>
@@ -140,6 +149,21 @@ export function LuxuryCinemaHero({ locale = 'ar' }: { locale?: 'ar' | 'fr' | 'en
                 </span>
               </span>
             </>
+          ) : locale === 'ru' ? (
+            <>
+              <span className="hidden md:inline">
+                Ведущие клиники JCI и известные хирурги Турции{' '}
+                <span className="bg-gradient-to-r from-sky-400 via-cyan-300 to-teal-300 bg-clip-text text-transparent">
+                  для вашего выздоровления
+                </span>
+              </span>
+              <span className="md:hidden">
+                Лучшие клиники Турции для{' '}
+                <span className="bg-gradient-to-r from-sky-400 via-cyan-300 to-teal-300 bg-clip-text text-transparent">
+                  вашего здоровья
+                </span>
+              </span>
+            </>
           ) : (
             <>
               <span className="hidden md:inline">
@@ -183,6 +207,15 @@ export function LuxuryCinemaHero({ locale = 'ar' }: { locale?: 'ar' | 'fr' | 'en
                 Hôpitaux agréés JCI & consultation gratuite immédiate.
               </span>
             </>
+          ) : locale === 'ru' ? (
+            <>
+              <span className="hidden md:inline">
+                Прямой доступ к клиникам с аккредитацией JCI и сертифицированным профессорам в Стамбуле с полным сопровождением и бесплатной оценкой случая за 24 часа.
+              </span>
+              <span className="md:hidden">
+                Клиники с аккредитацией JCI и бесплатная консультация врача.
+              </span>
+            </>
           ) : (
             <>
               <span className="hidden md:inline">
@@ -221,6 +254,8 @@ export function LuxuryCinemaHero({ locale = 'ar' }: { locale?: 'ar' | 'fr' | 'en
                   ? 'ابحث عن طبيب، مستشفى، أو تخصص طبي (مثال: أجيبادم، أورام)...'
                   : locale === 'fr'
                   ? 'Rechercher un chirurgien, un hôpital ou une spécialité...'
+                  : locale === 'ru'
+                  ? 'Поиск врача, клиники или специализации (напр. Acıbadem, онкология)...'
                   : 'Search by surgeon, hospital, or procedure (e.g. CyberKnife, Acıbadem)...'
               }
               className="w-full bg-transparent px-2 py-2 text-sm font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"
@@ -229,7 +264,7 @@ export function LuxuryCinemaHero({ locale = 'ar' }: { locale?: 'ar' | 'fr' | 'en
               href={searchQuery ? `/treatments?search=${encodeURIComponent(searchQuery)}` : '/treatments'}
               className="shrink-0 rounded-full bg-gradient-to-r from-sky-600 to-teal-600 px-6 py-2.5 text-xs font-bold text-white shadow-md shadow-sky-600/25 active:scale-95 transition-all"
             >
-              {locale === 'ar' ? 'بحث سريع' : locale === 'fr' ? 'Rechercher' : 'Quick Search'}
+              {locale === 'ar' ? 'بحث سريع' : locale === 'fr' ? 'Rechercher' : locale === 'ru' ? 'Поиск' : 'Quick Search'}
             </Link>
           </div>
 
@@ -269,6 +304,8 @@ export function LuxuryCinemaHero({ locale = 'ar' }: { locale?: 'ar' | 'fr' | 'en
                 ? 'احصل على استشارة مجانية'
                 : locale === 'fr'
                 ? 'Consultation Gratuite'
+                : locale === 'ru'
+                ? 'Бесплатная консультация'
                 : 'Get Free Medical Evaluation'}
             </span>
           </motion.a>
@@ -284,6 +321,8 @@ export function LuxuryCinemaHero({ locale = 'ar' }: { locale?: 'ar' | 'fr' | 'en
                 ? 'اكتشف تخصصاتنا'
                 : locale === 'fr'
                 ? 'Découvrir nos Spécialités'
+                : locale === 'ru'
+                ? 'Направления лечения'
                 : 'Explore Specialties'}
             </span>
             {isRTL ? <ArrowLeft className="h-4 w-4" /> : <ArrowRight className="h-4 w-4" />}
@@ -299,19 +338,51 @@ export function LuxuryCinemaHero({ locale = 'ar' }: { locale?: 'ar' | 'fr' | 'en
         >
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-emerald-400" />
-            <span>{locale === 'ar' ? 'مستشفيات معتمدة دولياً JCI' : 'JCI Accredited Hospitals'}</span>
+            <span>
+              {locale === 'ar'
+                ? 'مستشفيات معتمدة دولياً JCI'
+                : locale === 'fr'
+                ? 'Hôpitaux accrédités JCI'
+                : locale === 'ru'
+                ? 'Клиники с аккредитацией JCI'
+                : 'JCI Accredited Hospitals'}
+            </span>
           </div>
           <div className="flex items-center gap-2">
             <UserCheck className="h-4 w-4 text-sky-400" />
-            <span>{locale === 'ar' ? 'كبار الجراحين الاستشاريين' : 'Board-Certified Surgeons'}</span>
+            <span>
+              {locale === 'ar'
+                ? 'كبار الجراحين الاستشاريين'
+                : locale === 'fr'
+                ? 'Chirurgiens spécialistes'
+                : locale === 'ru'
+                ? 'Сертифицированные хирурги'
+                : 'Board-Certified Surgeons'}
+            </span>
           </div>
           <div className="flex items-center gap-2">
             <Building2 className="h-4 w-4 text-teal-400" />
-            <span>{locale === 'ar' ? 'مرافقة طبية وإقامة منظمة' : 'Coordinated Stay & Care'}</span>
+            <span>
+              {locale === 'ar'
+                ? 'مرافقة طبية وإقامة منظمة'
+                : locale === 'fr'
+                ? 'Séjour et coordination complète'
+                : locale === 'ru'
+                ? 'Сопровождение и проживание'
+                : 'Coordinated Stay & Care'}
+            </span>
           </div>
           <div className="flex items-center gap-2">
             <Clock className="h-4 w-4 text-cyan-400" />
-            <span>{locale === 'ar' ? 'رد طبي خلال 24 ساعة' : '24h Medical Response'}</span>
+            <span>
+              {locale === 'ar'
+                ? 'رد طبي خلال 24 ساعة'
+                : locale === 'fr'
+                ? 'Réponse médicale sous 24h'
+                : locale === 'ru'
+                ? 'Ответ врача за 24 часа'
+                : '24h Medical Response'}
+            </span>
           </div>
         </motion.div>
       </div>
@@ -326,94 +397,102 @@ const JOURNEY_STEPS = [
   {
     num: '01',
     icon: MessageCircle,
-    title: { ar: 'تواصل معنا', fr: 'Contact Initial', en: 'Initial Contact' },
+    title: { ar: 'تواصل معنا', fr: 'Contact Initial', en: 'Initial Contact', ru: 'Первый контакт' },
     desc: {
       ar: 'تواصل فوري مع منسق طبي يتحدث لغتك عبر واتساب أو الموقع على مدار الساعة.',
       fr: 'Échange immédiat avec un coordinateur médical dédié dans votre langue 24/7.',
       en: 'Instant connection with a dedicated native-speaking medical coordinator 24/7.',
+      ru: 'Круглосуточная связь с персональным русскоговорящим медицинским координатором через WhatsApp или сайт.',
     },
-    badge: { ar: 'استجابة خلال 10 دقائق', fr: 'Réponse en 10 min', en: '10-Min Response' },
+    badge: { ar: 'استجابة خلال 10 دقائق', fr: 'Réponse en 10 min', en: '10-Min Response', ru: 'Ответ за 10 минут' },
   },
   {
     num: '02',
     icon: FileText,
-    title: { ar: 'إرسال الملف الطبي', fr: 'Dossier Médical', en: 'Medical Records' },
+    title: { ar: 'إرسال الملف الطبي', fr: 'Dossier Médical', en: 'Medical Records', ru: 'Медицинские документы' },
     desc: {
       ar: 'إرسال التقارير وصور الأشعة بشكل مشفر وسري بالكامل لمراجعتها.',
       fr: 'Transmission sécurisée de vos examens et imageries médicales.',
       en: 'Encrypted, confidential upload of your scans and diagnostic reports.',
+      ru: 'Конфиденциальная и защищённая передача выписок, анализов и снимков для изучения.',
     },
-    badge: { ar: 'تشفير آمن 100%', fr: 'Chiffrement Sécurisé', en: '100% Encrypted' },
+    badge: { ar: 'تشفير آمن 100%', fr: 'Chiffrement Sécurisé', en: '100% Encrypted', ru: '100% шифрование' },
   },
   {
     num: '03',
     icon: Stethoscope,
-    title: { ar: 'تقييم الحالة مجاناً', fr: 'Avis Médical Gratuit', en: 'Free Board Evaluation' },
+    title: { ar: 'تقييم الحالة مجاناً', fr: 'Avis Médical Gratuit', en: 'Free Board Evaluation', ru: 'Бесплатный консилиум' },
     desc: {
       ar: 'دراسة ملفك من قبل كبار البروفيسورات وتقديم خطة علاجية أولية مجانية خلال 24 ساعة.',
       fr: 'Analyse par nos professeurs et plan de traitement sous 24h sans engagement.',
       en: 'Comprehensive review by chief surgeons with a tailored treatment plan within 24h.',
+      ru: 'Разбор случая ведущими профессорами и подготовка предварительного плана лечения за 24 часа бесплатно.',
     },
-    badge: { ar: 'بدون أي التزام مالي', fr: 'Sans Engagement', en: 'No Obligation' },
+    badge: { ar: 'بدون أي التزام مالي', fr: 'Sans Engagement', en: 'No Obligation', ru: 'Без обязательств' },
   },
   {
     num: '04',
     icon: ShieldCheck,
-    title: { ar: 'اختيار الطبيب والمستشفى', fr: 'Choix Hôpital & Chirurgien', en: 'Surgeon & Hospital Match' },
+    title: { ar: 'اختيار الطبيب والمستشفى', fr: 'Choix Hôpital & Chirurgien', en: 'Surgeon & Hospital Match', ru: 'Подбор врача и клиники' },
     desc: {
       ar: 'ترشيح أفضل مستشفى معتمد من JCI والجراح الأكثر خبرة في حالتك الدقيقة.',
       fr: 'Sélection de l’établissement JCI et du spécialiste le plus qualifié.',
       en: 'Matching you with the highest-rated JCI hospital and specialist for your case.',
+      ru: 'Подбор профильной клиники с аккредитацией JCI и наиболее опытного хирурга для вашего диагноза.',
     },
-    badge: { ar: 'أعلى نسب نجاح', fr: 'Taux de Réussite Élevé', en: 'Top Success Rates' },
+    badge: { ar: 'أعلى نسب نجاح', fr: 'Taux de Réussite Élevé', en: 'Top Success Rates', ru: 'Клиники JCI' },
   },
   {
     num: '05',
     icon: CreditCard,
-    title: { ar: 'خطة وتكلفة السفر', fr: 'Devis Transparent', en: 'Transparent Quote' },
+    title: { ar: 'خطة وتكلفة السفر', fr: 'Devis Transparent', en: 'Transparent Quote', ru: 'Прозрачная смета' },
     desc: {
       ar: 'عرض سعر رسمي شامل وواضح بنسبة 100% بدون أي رسوم مخفية.',
       fr: 'Estimation officielle tout compris, transparente et sans frais cachés.',
       en: '100% transparent, itemized package pricing with zero hidden fees.',
+      ru: 'Официальный расчёт стоимости лечения с прозрачными условиями без скрытых доплат.',
     },
-    badge: { ar: 'توفير حتى 60%', fr: 'Économie jusqu’à 60%', en: 'Save up to 60%' },
+    badge: { ar: 'توفير حتى 60%', fr: 'Économie jusqu’à 60%', en: 'Save up to 60%', ru: 'Без скрытых комиссий' },
   },
   {
     num: '06',
     icon: Plane,
-    title: { ar: 'ترتيب السفر والإقامة', fr: 'Vols, Visa & Hébergement', en: 'Travel & Hotel Stay' },
+    title: { ar: 'ترتيب السفر والإقامة', fr: 'Vols, Visa & Hébergement', en: 'Travel & Hotel Stay', ru: 'Перелёт и размещение' },
     desc: {
       ar: 'إصدار الدعوة الطبية للفيزا وحجز الفنادق المناسبة القريبة من المستشفى.',
       fr: 'Assistance visa médical et réservation d’hôtels partenaires adaptés.',
       en: 'Medical visa support and partner recovery hotel arrangements near your clinic.',
+      ru: 'Помощь с оформлением документов и бронированием подходящих отелей рядом с клиникой.',
     },
-    badge: { ar: 'ترتيب إقامة فندقية', fr: 'Hébergement Partenaire', en: 'Hotel Arrangements' },
+    badge: { ar: 'ترتيب إقامة فندقية', fr: 'Hébergement Partenaire', en: 'Hotel Arrangements', ru: 'Отели-партнёры' },
   },
   {
     num: '07',
     icon: HeartHandshake,
-    title: { ar: 'الاستقبال والمرافقة الطبية', fr: 'Accueil & Interprète', en: 'Airport Pickup & Interpreter' },
+    title: { ar: 'الاستقبال والمرافقة الطبية', fr: 'Accueil & Interprète', en: 'Airport Pickup & Interpreter', ru: 'Встреча и переводчик' },
     desc: {
       ar: 'استقبال خاص في المطار بسيارة مجهزة ومرافق ومترجم طبي شخصي طوال رحلتك.',
       fr: 'Transfert privé depuis l’aéroport et interprète médical personnel à chaque étape.',
       en: 'Chauffeured private airport pickup and a personal medical interpreter at your side.',
+      ru: 'Индивидуальный трансфер из аэропорта и личный медицинский переводчик на всех этапах.',
     },
-    badge: { ar: 'مترجم مرافق 24/7', fr: 'Interprète Dédié 24/7', en: 'Dedicated Interpreter' },
+    badge: { ar: 'مترجم مرافق 24/7', fr: 'Interprète Dédié 24/7', en: 'Dedicated Interpreter', ru: 'Переводчик 24/7' },
   },
   {
     num: '08',
     icon: Activity,
-    title: { ar: 'المتابعة المستمرة بعد العودة', fr: 'Suivi Post-Opératoire', en: 'Lifetime Aftercare' },
+    title: { ar: 'المتابعة المستمرة بعد العودة', fr: 'Suivi Post-Opératoire', en: 'Lifetime Aftercare', ru: 'Наблюдение после возвращения' },
     desc: {
       ar: 'متابعة طبية دورية عن بُعد مع طبيبك الجراح بعد عودتك سالماً إلى وطنك.',
       fr: 'Consultations de suivi à distance après votre retour à domicile.',
       en: 'Continuous remote follow-ups with your surgeon after you return home safely.',
+      ru: 'Регулярные дистанционные консультации с лечащим врачом после вашего возвращения домой.',
     },
-    badge: { ar: 'رعاية ممتدة مدى الحياة', fr: 'Suivi Continu', en: 'Lifetime Support' },
+    badge: { ar: 'رعاية ممتدة مدى الحياة', fr: 'Suivi Continu', en: 'Lifetime Support', ru: 'Постоянная поддержка' },
   },
 ];
 
-export function InteractivePatientJourney({ locale = 'ar' }: { locale?: 'ar' | 'fr' | 'en' }) {
+export function InteractivePatientJourney({ locale = 'ar' }: { locale?: Locale }) {
   const [activeStep, setActiveStep] = useState(0);
   const isRTL = locale === 'ar';
   const mobileScrollRef = useRef<HTMLDivElement>(null);
@@ -452,6 +531,8 @@ export function InteractivePatientJourney({ locale = 'ar' }: { locale?: 'ar' | '
               ? 'بروتوكول الرعاية الشامل والمدروس'
               : locale === 'fr'
               ? 'Parcours Patient Accompagné'
+              : locale === 'ru'
+              ? 'Продуманный протокол сопровождения'
               : 'Seamless Recovery Protocol'}
           </span>
           <h2 className="mt-3 text-2xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white text-balance">
@@ -459,6 +540,8 @@ export function InteractivePatientJourney({ locale = 'ar' }: { locale?: 'ar' | '
               ? 'رحلتك العلاجية معنا من الاستفسار إلى تمام الشفاء'
               : locale === 'fr'
               ? 'Votre Parcours de Soins en 8 Étapes Claires'
+              : locale === 'ru'
+              ? 'Ваш путь к здоровью за 8 прозрачных этапов'
               : 'Your 8-Step Medical Journey from Inquiry to Recovery'}
           </h2>
           <p className="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
@@ -466,6 +549,8 @@ export function InteractivePatientJourney({ locale = 'ar' }: { locale?: 'ar' | '
               ? 'نضمن لك تجربة علاجية سلسة وآمنة وفق أرقى المعايير العالمية مع مرافقة شخصية على مدار الساعة.'
               : locale === 'fr'
               ? 'Une expérience médicale fluide, sécurisée et d’excellence internationale.'
+              : locale === 'ru'
+              ? 'Комфортная и безопасная организация лечения по международным стандартам с круглосуточным сопровождением.'
               : 'A seamless, internationally accredited medical journey with dedicated 24/7 personal care.'}
           </p>
         </div>
@@ -505,7 +590,7 @@ export function InteractivePatientJourney({ locale = 'ar' }: { locale?: 'ar' | '
                   <Icon className="h-4 w-4" />
                 </div>
                 <span className="text-[11px] font-bold leading-snug line-clamp-1">
-                  {step.title[locale]}
+                  {locText(step.title, locale)}
                 </span>
               </button>
             );
@@ -550,7 +635,7 @@ export function InteractivePatientJourney({ locale = 'ar' }: { locale?: 'ar' | '
                   <Icon className="h-5 w-5" />
                 </div>
                 <span className="text-xs font-bold leading-snug">
-                  {step.title[locale]}
+                  {locText(step.title, locale)}
                 </span>
               </motion.button>
             );
@@ -575,6 +660,8 @@ export function InteractivePatientJourney({ locale = 'ar' }: { locale?: 'ar' | '
                     ? `الخطوة ${activeStep + 1} من ${JOURNEY_STEPS.length}`
                     : locale === 'fr'
                     ? `Étape ${activeStep + 1} sur ${JOURNEY_STEPS.length}`
+                    : locale === 'ru'
+                    ? `Шаг ${activeStep + 1} из ${JOURNEY_STEPS.length}`
                     : `Step ${activeStep + 1} of ${JOURNEY_STEPS.length}`}
                 </span>
                 <div className="flex items-center gap-1">
@@ -623,14 +710,14 @@ export function InteractivePatientJourney({ locale = 'ar' }: { locale?: 'ar' | '
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
-                      {JOURNEY_STEPS[activeStep].title[locale]}
+                      {locText(JOURNEY_STEPS[activeStep].title, locale)}
                     </h3>
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-500/20">
-                      {JOURNEY_STEPS[activeStep].badge[locale]}
+                      {locText(JOURNEY_STEPS[activeStep].badge, locale)}
                     </span>
                   </div>
                   <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                    {JOURNEY_STEPS[activeStep].desc[locale]}
+                    {locText(JOURNEY_STEPS[activeStep].desc, locale)}
                   </p>
                 </div>
               </div>
@@ -640,7 +727,15 @@ export function InteractivePatientJourney({ locale = 'ar' }: { locale?: 'ar' | '
                   href="#consultation"
                   className="w-full sm:w-auto text-center inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-teal-600 hover:from-sky-700 hover:to-teal-700 text-white text-xs font-bold shadow-md shadow-sky-600/20 active:scale-95 transition-all"
                 >
-                  <span>{locale === 'ar' ? 'ابدأ خطوتك الآن' : 'Start Step Now'}</span>
+                  <span>
+                    {locale === 'ar'
+                      ? 'ابدأ خطوتك الآن'
+                      : locale === 'fr'
+                      ? 'Commencer Maintenant'
+                      : locale === 'ru'
+                      ? 'Начать сейчас'
+                      : 'Start Step Now'}
+                  </span>
                   {isRTL ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
                 </a>
               </div>

@@ -152,6 +152,44 @@ const searchDict = {
       settings: { title: 'Paramètres Plateforme', subtitle: 'Numéro WhatsApp officiel et synchronisation' },
     },
   },
+  ru: {
+    btnPlaceholder: 'Быстрый поиск (Ctrl + K)...',
+    btnShort: 'Поиск...',
+    inputPlaceholder: 'Поиск врача, клиники, специализации, телефона или страницы...',
+    allTab: 'Все',
+    pagesTab: 'Страницы',
+    doctorsTab: 'Врачи',
+    hospitalsTab: 'Клиники',
+    treatmentsTab: 'Лечение',
+    inquiriesTab: 'Заявки',
+    suggestedHeading: 'Быстрые переходы и действия',
+    noResults: 'Ничего не найдено по запросу',
+    noResultsSub: 'Попробуйте поискать по имени врача, телефону или специализации.',
+    badgePage: 'СТРАНИЦА',
+    badgeDoctor: 'ВРАЧ',
+    badgeHospital: 'КЛИНИКА',
+    badgeTreatment: 'ПРОЦЕДУРА',
+    badgeNewLead: 'НОВАЯ',
+    badgeLead: 'ЗАЯВКА',
+    resultsCount: (n: number) => `${n} результатов`,
+    hintNavigate: 'Навигация',
+    hintOpen: 'Открыть',
+    hintClose: 'Закрыть',
+    yearsExp: 'лет опыта',
+    generalSpecialty: 'Общая',
+    systemName: 'AVICINNA GLOBAL SEARCH',
+    pages: {
+      overview: { title: 'Панель управления', subtitle: 'Потоки пациентов и аналитика в реальном времени' },
+      sections: { title: 'Редактор разделов сайта', subtitle: 'Тексты первого экрана, счётчики и преимущества' },
+      hospitals: { title: 'Клиники-партнёры', subtitle: 'Сеть клиник с аккредитацией JCI' },
+      doctors: { title: 'Каталог врачей', subtitle: 'Профили, квалификация и операции' },
+      treatments: { title: 'Направления и операции', subtitle: 'Отделения и медицинские протоколы' },
+      stories: { title: 'Истории пациентов', subtitle: 'Отзывы и задокументированные случаи' },
+      blog: { title: 'Медицинский блог', subtitle: 'Статьи о здоровье и SEO-продвижение' },
+      inquiries: { title: 'Заявки на консультацию', subtitle: 'Лиды пациентов и переход в WhatsApp' },
+      settings: { title: 'Настройки платформы', subtitle: 'Контакты WhatsApp и синхронизация данных' },
+    },
+  },
 };
 
 export function AdminGlobalSearch() {
@@ -165,7 +203,7 @@ export function AdminGlobalSearch() {
   const inputRef = useRef<HTMLInputElement>(null);
   const { hospitals, treatments, inquiries } = useData();
   const { language, direction } = useLanguage();
-  const langKey = language === 'ar' || language === 'en' || language === 'fr' ? language : 'ar';
+  const langKey = language === 'ar' || language === 'en' || language === 'fr' || language === 'ru' ? language : 'ar';
   const d = searchDict[langKey];
   const ChevronIcon = direction === 'rtl' ? ChevronLeft : ChevronRight;
 
@@ -294,11 +332,13 @@ export function AdminGlobalSearch() {
       const matchName =
         h.name?.ar?.toLowerCase().includes(q) ||
         h.name?.en?.toLowerCase().includes(q) ||
-        h.name?.fr?.toLowerCase().includes(q);
+        h.name?.fr?.toLowerCase().includes(q) ||
+        h.name?.ru?.toLowerCase().includes(q);
       const matchCity =
         h.city?.ar?.toLowerCase().includes(q) ||
         h.city?.en?.toLowerCase().includes(q) ||
-        h.city?.fr?.toLowerCase().includes(q);
+        h.city?.fr?.toLowerCase().includes(q) ||
+        h.city?.ru?.toLowerCase().includes(q);
       if (!q || matchName || matchCity) {
         const name = h.name?.[langKey] || h.name?.ar || h.name?.en || 'Hospital';
         const city = h.city?.[langKey] || h.city?.ar || h.city?.en || '';
@@ -320,7 +360,8 @@ export function AdminGlobalSearch() {
       const matchTitle =
         t.title?.ar?.toLowerCase().includes(q) ||
         t.title?.en?.toLowerCase().includes(q) ||
-        t.title?.fr?.toLowerCase().includes(q);
+        t.title?.fr?.toLowerCase().includes(q) ||
+        t.title?.ru?.toLowerCase().includes(q);
       if (!q || matchTitle) {
         const title = t.title?.[langKey] || t.title?.ar || t.title?.en || 'Treatment';
         const desc = t.shortDescription?.[langKey] || t.shortDescription?.ar || t.shortDescription?.en || '';

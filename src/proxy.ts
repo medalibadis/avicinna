@@ -116,14 +116,20 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(redirectUrl, 301);
   }
 
-  // Explicit /fr or /en localized URLs -> proceed to src/app/[lang]/...
+  // Explicit /fr, /en, or /ru localized URLs -> proceed to src/app/[lang]/...
   if (
     pathname === '/fr' ||
     pathname.startsWith('/fr/') ||
     pathname === '/en' ||
-    pathname.startsWith('/en/')
+    pathname.startsWith('/en/') ||
+    pathname === '/ru' ||
+    pathname.startsWith('/ru/')
   ) {
-    const locale = pathname.startsWith('/fr') ? 'fr' : 'en';
+    const locale = pathname.startsWith('/fr')
+      ? 'fr'
+      : pathname.startsWith('/ru')
+      ? 'ru'
+      : 'en';
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set('x-avicinna-locale', locale);
     return NextResponse.next({ request: { headers: requestHeaders } });

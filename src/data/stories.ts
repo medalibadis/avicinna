@@ -7,51 +7,60 @@ export interface PatientStory {
     ar: string;
     en: string;
     fr: string;
+    ru?: string;
   } | string;
   country: {
     ar: string;
     en: string;
     fr: string;
+    ru?: string;
   };
   treatment: {
     ar: string;
     en: string;
     fr: string;
+    ru?: string;
   };
   treatmentSlug: string;
   duration: {
     ar: string;
     en: string;
     fr: string;
+    ru?: string;
   };
   doctorName: {
     ar: string;
     en: string;
     fr: string;
+    ru?: string;
   };
   hospital: {
     ar: string;
     en: string;
     fr: string;
+    ru?: string;
   };
   title: {
     ar: string;
     en: string;
     fr: string;
+    ru?: string;
   };
   shortStory: {
     ar: string;
     en: string;
     fr: string;
+    ru?: string;
   };
   fullExperience: {
     ar: string[];
     en: string[];
     fr: string[];
+    ru?: string[];
   };
   timeline: {
-    step: { ar: string; en: string; fr: string };
-    detail: { ar: string; en: string; fr: string };
+    step: { ar: string; en: string; fr: string; ru?: string };
+    detail: { ar: string; en: string; fr: string; ru?: string };
   }[];
   sourceHospitalId?: string;
   sourceLink?: string;
@@ -65,21 +74,27 @@ export interface PatientStory {
   updatedAt?: string;
 }
 
-const KNOWN_PATIENT_NAMES: Record<string, { en: string; fr: string }> = {
-  'عمر التميمي': { en: 'Omar Al-Tamimi', fr: 'Omar Al-Tamimi' },
-  'سارة لوموان': { en: 'Sarah Lemoine', fr: 'Sarah Lemoine' },
-  'خالد الكندري': { en: 'Khalid Al-Kandari', fr: 'Khalid Al-Kandari' },
+const KNOWN_PATIENT_NAMES: Record<string, { en: string; fr: string; ru?: string }> = {
+  'عمر التميمي': { en: 'Omar Al-Tamimi', fr: 'Omar Al-Tamimi', ru: 'Омар Аль-Тамими' },
+  'سارة لوموان': { en: 'Sarah Lemoine', fr: 'Sarah Lemoine', ru: 'Сара Лемуан' },
+  'خالد الكندري': { en: 'Khalid Al-Kandari', fr: 'Khalid Al-Kandari', ru: 'Халид Аль-Кандари' },
 };
 
 export function getPatientName(name: PatientStory['patientName'], lang: string = 'en'): string {
   if (!name) return '';
   if (typeof name === 'string') {
     if (lang !== 'ar' && KNOWN_PATIENT_NAMES[name]) {
-      return (lang === 'fr' ? KNOWN_PATIENT_NAMES[name].fr : KNOWN_PATIENT_NAMES[name].en) || name;
+      return (
+        (lang === 'fr'
+          ? KNOWN_PATIENT_NAMES[name].fr
+          : lang === 'ru'
+          ? KNOWN_PATIENT_NAMES[name].ru
+          : KNOWN_PATIENT_NAMES[name].en) || name
+      );
     }
     return name;
   }
-  return name[lang as 'ar' | 'en' | 'fr'] || name.en || name.ar || '';
+  return name[lang as 'ar' | 'en' | 'fr' | 'ru'] || name.en || name.ar || '';
 }
 
 export const patientStoriesData: PatientStory[] = [

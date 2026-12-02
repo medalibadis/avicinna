@@ -101,18 +101,42 @@ const inquiriesDict = {
     backToTriageBtn: 'Retour au Centre de Triage',
     viewAllLeadsBtn: 'Voir toutes les demandes',
   },
+  ru: {
+    badge: 'Заявки и обращения пациентов',
+    pageTitle: 'Управление заявками на консультацию',
+    pageSubtitle: 'Отслеживайте входящие обращения с форм сайта, обновляйте статусы и связывайтесь в WhatsApp.',
+    totalLeads: 'Всего заявок:',
+    searchPlaceholder: 'Поиск по имени, телефону или ID...',
+    tabs: {
+      all: 'Все',
+      new: 'Новые',
+      in_review: 'На проверке',
+      contacted: 'Связались',
+      scheduled: 'Записан',
+    },
+    noResults: 'Нет заявок, соответствующих фильтру.',
+    orderDate: 'Дата заявки:',
+    caseDetails: 'Детали случая и описание пациента:',
+    whatsappChat: 'Открыть чат WhatsApp',
+    confirmDelete: (name: string) => `Удалить заявку пациента: ${name}?`,
+    deleteTitle: 'Удалить заявку',
+    generalSpecialty: 'Лечение в Турции',
+    viewingSpecificPatient: 'Выбранная карточка пациента',
+    backToTriageBtn: 'Назад в центр приёма',
+    viewAllLeadsBtn: 'Показать все заявки',
+  },
 };
 
 function AdminInquiriesContent() {
   const { inquiries, updateInquiry, updateInquiryStatus, deleteInquiry } = useData();
   const { language } = useLanguage();
   const searchParams = useSearchParams();
-  const langKey = language === 'ar' || language === 'en' || language === 'fr' ? language : 'ar';
+  const langKey = language === 'ar' || language === 'en' || language === 'fr' || language === 'ru' ? language : 'ar';
   const d = inquiriesDict[langKey];
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
-  const [selectedLang, setSelectedLang] = useState<'all' | 'ar' | 'fr' | 'en'>('all');
+  const [selectedLang, setSelectedLang] = useState<'all' | 'ar' | 'fr' | 'en' | 'ru'>('all');
   const [coordinators, setCoordinators] = useState<Array<{ id: string; username: string; fullName: string; role: string }>>([]);
   const [noteDrafts, setNoteDrafts] = useState<Record<string, string>>({});
   const [savingNoteId, setSavingNoteId] = useState<string | null>(null);
@@ -180,6 +204,10 @@ function AdminInquiriesContent() {
         ? user
           ? `Assigned to ${user.fullName}`
           : 'Unassigned lead'
+        : langKey === 'ru'
+        ? user
+          ? `Назначено координатору: ${user.fullName}`
+          : 'Назначение снято'
         : user
         ? `تم تعيين المنسق: ${user.fullName}`
         : 'تم إلغاء تعيين المنسق'
@@ -194,7 +222,13 @@ function AdminInquiriesContent() {
       await updateInquiry(inqId, { internalNote: text });
       setNoteDrafts((prev) => ({ ...prev, [inqId]: '' }));
       toast.success(
-        langKey === 'fr' ? 'Note interne ajoutée' : langKey === 'en' ? 'Internal note saved' : 'تم حفظ الملاحظة الداخلية'
+        langKey === 'fr'
+          ? 'Note interne ajoutée'
+          : langKey === 'en'
+          ? 'Internal note saved'
+          : langKey === 'ru'
+          ? 'Заметка координатора сохранена'
+          : 'تم حفظ الملاحظة الداخلية'
       );
     } finally {
       setSavingNoteId(null);
@@ -205,17 +239,23 @@ function AdminInquiriesContent() {
 
   const handleDelete = async (inq: ConsultationInquiry) => {
     const ok = await confirm({
-      title: langKey === 'ar' ? 'تأكيد حذف طلب الاستشارة' : 'Delete Consultation Lead',
+      title: langKey === 'ar' ? 'تأكيد حذف طلب الاستشارة' : langKey === 'ru' ? 'Удалить заявку' : 'Delete Consultation Lead',
       message: d.confirmDelete(inq.fullName),
       itemName: inq.fullName,
       variant: 'danger',
       icon: 'trash',
-      confirmText: langKey === 'ar' ? 'نعم، احذف الطلب' : 'Delete Lead',
+      confirmText: langKey === 'ar' ? 'نعم، احذف الطلب' : langKey === 'ru' ? 'Удалить' : 'Delete Lead',
     });
 
     if (ok) {
       deleteInquiry(inq.id);
-      toast.success(langKey === 'ar' ? `تم حذف طلب ${inq.fullName} بنجاح` : `Inquiry for "${inq.fullName}" deleted successfully.`);
+      toast.success(
+        langKey === 'ar'
+          ? `تم حذف طلب ${inq.fullName} بنجاح`
+          : langKey === 'ru'
+          ? `Заявка от ${inq.fullName} удалена.`
+          : `Inquiry for "${inq.fullName}" deleted successfully.`
+      );
     }
   };
 
@@ -251,7 +291,7 @@ function AdminInquiriesContent() {
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-sky-600 dark:hover:bg-sky-700 text-white text-xs font-bold shadow-xs transition-colors"
           >
             <Download className="w-3.5 h-3.5" />
-            <span>{langKey === 'fr' ? 'Exporter CSV' : langKey === 'en' ? 'Export CSV' : 'تصدير CSV'}</span>
+            <span>{langKey === 'fr' ? 'Exporter CSV' : langKey === 'en' ? 'Export CSV' : langKey === 'ru' ? 'Экспорт CSV' : 'تصدير CSV'}</span>
           </a>
         </div>
       </div>
@@ -311,7 +351,7 @@ function AdminInquiriesContent() {
 
           <div className="inline-flex items-center gap-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-1">
             <Globe className="w-3.5 h-3.5 text-slate-400 mx-1" />
-            {(['all', 'ar', 'fr', 'en'] as const).map((l) => (
+            {(['all', 'ar', 'fr', 'en', 'ru'] as const).map((l) => (
               <button
                 key={l}
                 type="button"
@@ -413,7 +453,7 @@ function AdminInquiriesContent() {
                         className="bg-transparent text-xs font-bold text-slate-800 dark:text-slate-100 outline-none cursor-pointer"
                       >
                         <option value="">
-                          {langKey === 'fr' ? 'Non assigné' : langKey === 'en' ? 'Unassigned' : 'غير معين'}
+                          {langKey === 'fr' ? 'Non assigné' : langKey === 'en' ? 'Unassigned' : langKey === 'ru' ? 'Не назначен' : 'غير معين'}
                         </option>
                         {coordinators.map((coord) => (
                           <option key={coord.id} value={coord.id}>
@@ -479,6 +519,8 @@ function AdminInquiriesContent() {
                           ? `Documents médicaux joints (${inq.attachments.length})`
                           : langKey === 'en'
                           ? `Uploaded Medical Files (${inq.attachments.length})`
+                          : langKey === 'ru'
+                          ? `Прикреплённые медицинские документы (${inq.attachments.length})`
                           : `الملفات والتقارير الطبية المرفقة (${inq.attachments.length})`}
                       </span>
                     </div>
@@ -508,7 +550,7 @@ function AdminInquiriesContent() {
                   <div className="flex flex-wrap items-center gap-2 text-[11px]">
                     <span className="inline-flex items-center gap-1 font-bold text-slate-500 dark:text-slate-400">
                       <Bell className="w-3 h-3" />
-                      <span>{langKey === 'fr' ? 'Alertes :' : langKey === 'en' ? 'Alerts:' : 'حالة الإشعارات:'}</span>
+                      <span>{langKey === 'fr' ? 'Alertes :' : langKey === 'en' ? 'Alerts:' : langKey === 'ru' ? 'Уведомления:' : 'حالة الإشعارات:'}</span>
                     </span>
                     {inq.notificationLog.map((log, idx) => (
                       <span
@@ -535,6 +577,8 @@ function AdminInquiriesContent() {
                       ? 'Notes internes des coordinateurs'
                       : langKey === 'en'
                       ? 'Internal Coordinator Notes'
+                      : langKey === 'ru'
+                      ? 'Внутренние заметки координаторов'
                       : 'ملاحظات الفريق والمنسقين الداخلية'}
                   </div>
 
@@ -573,6 +617,8 @@ function AdminInquiriesContent() {
                           ? 'Ajouter une note interne confidentielle...'
                           : langKey === 'en'
                           ? 'Add internal coordinator note...'
+                          : langKey === 'ru'
+                          ? 'Добавить внутреннюю заметку...'
                           : 'أضف ملاحظة داخلية للمتابعة...'
                       }
                       className="flex-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white outline-none focus:border-sky-500"
@@ -584,7 +630,7 @@ function AdminInquiriesContent() {
                       className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-sky-600 hover:bg-slate-800 dark:hover:bg-sky-700 text-white text-xs font-bold disabled:opacity-40 cursor-pointer transition-colors"
                     >
                       <Send className="w-3.5 h-3.5" />
-                      <span>{langKey === 'fr' ? 'Ajouter' : langKey === 'en' ? 'Add' : 'حفظ'}</span>
+                      <span>{langKey === 'fr' ? 'Ajouter' : langKey === 'en' ? 'Add' : langKey === 'ru' ? 'Добавить' : 'حفظ'}</span>
                     </button>
                   </div>
                 </div>

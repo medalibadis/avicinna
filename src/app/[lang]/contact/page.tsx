@@ -21,6 +21,11 @@ const metaByLang: Record<Locale, { title: string; description: string }> = {
     description:
       'Connect with the AVICINNA medical coordination desk 24/7, upload medical scans, and receive an all-inclusive quote within 24 hours.',
   },
+  ru: {
+    title: 'Контакты | Бесплатная медицинская оценка в Стамбуле - AVICINNA',
+    description:
+      'Свяжитесь со службой координации AVICINNA 24/7, отправьте выписки и снимки и получите бесплатное заключение и смету за 24 часа.',
+  },
 };
 
 export async function generateMetadata({

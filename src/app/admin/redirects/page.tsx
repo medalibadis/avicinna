@@ -79,11 +79,35 @@ const redirDict = {
     deletedToast: 'Redirect deleted',
     toggledToast: (on: boolean) => (on ? 'Redirect activated' : 'Redirect paused'),
   },
+  ru: {
+    title: 'Менеджер редиректов (301 / 302)',
+    sub: 'Сохраняйте SEO-позиции и избегайте ошибок 404 при изменении URL статей, клиник, врачей или направлений.',
+    fromPh: 'Старый путь (напр.: /old-treatment-slug)',
+    toPh: 'Новый путь (напр.: /ru/treatments/cardiac-surgery)',
+    perm301: '301 Постоянный',
+    temp302: '302 Временный',
+    addBtn: 'Добавить правило',
+    notePh: 'Примечание (причина редиректа)...',
+    loading: 'Загрузка правил перенаправления...',
+    empty: 'Правила перенаправления ещё не настроены. Добавьте правило выше или измените URL-слаг в редакторе.',
+    colSource: 'Исходный путь',
+    colTarget: 'Целевой URL',
+    colCode: 'Код',
+    colHits: 'Переходы',
+    colStatus: 'Статус',
+    colActions: 'Действия',
+    active: 'Активен',
+    paused: 'На паузе',
+    addedToast: 'Правило перенаправления сохранено и активно',
+    addErr: 'Не удалось добавить правило',
+    deletedToast: 'Редирект удалён',
+    toggledToast: (on: boolean) => (on ? 'Редирект активирован' : 'Редирект приостановлен'),
+  },
 };
 
 export default function AdminRedirectsPage() {
   const { language, direction } = useLanguage();
-  const langKey = language === 'fr' || language === 'en' ? language : 'ar';
+  const langKey = language === 'fr' || language === 'en' || language === 'ru' ? language : 'ar';
   const t = redirDict[langKey];
 
   const [redirects, setRedirects] = useState<RedirectRule[]>([]);

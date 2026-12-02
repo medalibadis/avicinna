@@ -43,16 +43,46 @@ export function ConfirmDialogProvider({ children }: { children: React.ReactNode 
           detectedItem = match[1].trim();
         }
 
-        const isDelete = opts.toLowerCase().includes('delete') || opts.includes('حذف') || opts.toLowerCase().includes('supprimer');
-        const isLogout = opts.toLowerCase().includes('sign out') || opts.toLowerCase().includes('logout') || opts.includes('تسجيل الخروج');
-        const isReset = opts.toLowerCase().includes('reset') || opts.includes('إعادة تعيين') || opts.includes('réinitialiser');
+        const isDelete =
+          opts.toLowerCase().includes('delete') ||
+          opts.includes('حذف') ||
+          opts.toLowerCase().includes('supprimer') ||
+          opts.toLowerCase().includes('удал');
+        const isLogout =
+          opts.toLowerCase().includes('sign out') ||
+          opts.toLowerCase().includes('logout') ||
+          opts.includes('تسجيل الخروج') ||
+          opts.toLowerCase().includes('выйти');
+        const isReset =
+          opts.toLowerCase().includes('reset') ||
+          opts.includes('إعادة تعيين') ||
+          opts.includes('réinitialiser') ||
+          opts.toLowerCase().includes('сброс');
 
         setOptions({
           title: isDelete
-            ? (language === 'ar' ? 'تأكيد الحذف النهائي' : language === 'fr' ? 'Confirmer la suppression' : 'Confirm Permanent Deletion')
+            ? language === 'ar'
+              ? 'تأكيد الحذف النهائي'
+              : language === 'fr'
+              ? 'Confirmer la suppression'
+              : language === 'ru'
+              ? 'Подтвердите удаление'
+              : 'Confirm Permanent Deletion'
             : isLogout
-            ? (language === 'ar' ? 'تسجيل الخروج' : language === 'fr' ? 'Déconnexion' : 'Sign Out')
-            : (language === 'ar' ? 'تأكيد الإجراء' : language === 'fr' ? 'Confirmer l’action' : 'Confirm Action'),
+            ? language === 'ar'
+              ? 'تسجيل الخروج'
+              : language === 'fr'
+              ? 'Déconnexion'
+              : language === 'ru'
+              ? 'Выход'
+              : 'Sign Out'
+            : language === 'ar'
+            ? 'تأكيد الإجراء'
+            : language === 'fr'
+            ? 'Confirmer l’action'
+            : language === 'ru'
+            ? 'Подтвердите действие'
+            : 'Confirm Action',
           message: opts,
           itemName: detectedItem || undefined,
           variant: isDelete ? 'danger' : isReset ? 'warning' : 'info',
@@ -103,10 +133,23 @@ export function ConfirmDialogProvider({ children }: { children: React.ReactNode 
   const iconType = options.icon || (variant === 'danger' ? 'trash' : 'alert');
 
   const defaultConfirmText = variant === 'danger'
-    ? (language === 'ar' ? 'نعم، حذف نهائي' : language === 'fr' ? 'Supprimer définitivement' : 'Yes, Delete')
-    : (language === 'ar' ? 'تأكيد' : language === 'fr' ? 'Confirmer' : 'Confirm');
+    ? language === 'ar'
+      ? 'نعم، حذف نهائي'
+      : language === 'fr'
+      ? 'Supprimer définitivement'
+      : language === 'ru'
+      ? 'Да, удалить'
+      : 'Yes, Delete'
+    : language === 'ar'
+    ? 'تأكيد'
+    : language === 'fr'
+    ? 'Confirmer'
+    : language === 'ru'
+    ? 'Подтвердить'
+    : 'Confirm';
 
-  const defaultCancelText = language === 'ar' ? 'إلغاء' : language === 'fr' ? 'Annuler' : 'Cancel';
+  const defaultCancelText =
+    language === 'ar' ? 'إلغاء' : language === 'fr' ? 'Annuler' : language === 'ru' ? 'Отмена' : 'Cancel';
 
   return (
     <ConfirmDialogContext.Provider value={{ confirm }}>
@@ -168,7 +211,12 @@ export function ConfirmDialogProvider({ children }: { children: React.ReactNode 
 
                 {/* Title */}
                 <h3 className="text-xl font-extrabold text-slate-900 dark:text-slate-50 text-center tracking-tight">
-                  {options.title || (language === 'ar' ? 'تأكيد الإجراء' : 'Confirm Action')}
+                  {options.title ||
+                    (language === 'ar'
+                      ? 'تأكيد الإجراء'
+                      : language === 'ru'
+                      ? 'Подтвердите действие'
+                      : 'Confirm Action')}
                 </h3>
 
                 {/* Item Badge if provided */}
@@ -192,6 +240,8 @@ export function ConfirmDialogProvider({ children }: { children: React.ReactNode 
                       ? '⚠️ تنبيه: لا يمكن التراجع عن هذا الإجراء وسيتم الحذف من النظام فوراً.'
                       : language === 'fr'
                       ? '⚠️ Attention : cette action est irréversible.'
+                      : language === 'ru'
+                      ? '⚠️ Внимание: это действие необратимо и навсегда удалит запись.'
                       : '⚠️ Warning: This action cannot be undone and will permanently remove this record.'}
                   </p>
                 )}

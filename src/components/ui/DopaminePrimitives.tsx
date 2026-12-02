@@ -117,15 +117,16 @@ export function DopamineLanguageSwitcher({
   isScrolled = false,
   id = 'default',
 }: {
-  activeLang: 'fr' | 'ar' | 'en';
-  onChange: (lang: 'fr' | 'ar' | 'en') => void;
+  activeLang: 'fr' | 'ar' | 'en' | 'ru';
+  onChange: (lang: 'fr' | 'ar' | 'en' | 'ru') => void;
   isScrolled?: boolean;
   id?: string;
 }) {
-  const langs: { code: 'fr' | 'ar' | 'en'; label: string }[] = [
+  const langs: { code: 'fr' | 'ar' | 'en' | 'ru'; label: string }[] = [
     { code: 'fr', label: 'FR' },
     { code: 'ar', label: 'AR' },
     { code: 'en', label: 'EN' },
+    { code: 'ru', label: 'RU' },
   ];
 
   return (

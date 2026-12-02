@@ -21,6 +21,11 @@ const metaByLang: Record<Locale, { title: string; description: string }> = {
     description:
       'Discover Turkey’s premier JCI-accredited hospitals including Acibadem and Memorial, featuring robotic surgical suites and ICU capacities.',
   },
+  ru: {
+    title: 'Аккредитованные клиники-партнёры (JCI) в Турции | AVICINNA',
+    description:
+      'Познакомьтесь с ведущими клиниками Стамбула, включая Acıbadem, Memorial, Koç и Liv: оснащение, отделения и профильные врачи.',
+  },
 };
 
 export async function generateMetadata({

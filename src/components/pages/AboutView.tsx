@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
 import { useData } from '@/context/DataContext';
-import { getLocalizedPath } from '@/lib/i18nRoutes';
+import { getLocalizedPath, locText } from '@/lib/i18nRoutes';
 import {
   ShieldCheck,
   Award,
@@ -35,6 +35,8 @@ export function AboutView() {
       ? 'مرحباً، أود الحصول على استشارة طبية مجانية عبر منصة أفيسينا'
       : language === 'fr'
       ? 'Bonjour, je souhaite obtenir une consultation médicale via AVICINNA'
+      : language === 'ru'
+      ? 'Здравствуйте! Я хотел(а) бы получить бесплатную медицинскую консультацию через платформу AVICINNA'
       : 'Hello, I would like to request a free medical consultation via AVICINNA'
   )}`;
 
@@ -177,6 +179,53 @@ export function AboutView() {
       consultationBtn: 'Demander une Évaluation Gratuite',
       whatsappBtn: 'Échanger sur WhatsApp Directement',
     },
+    ru: {
+      heroEyebrow: 'Международная медицинская платформа AVICINNA',
+      heroTitle: 'Десятилетие лидерства в медицинском туризме в Турции',
+      heroSubtitle:
+        'Вдохновлённые наследием великого врача Ибн Сины (Авиценны), мы соединяем пациентов со всего мира с ведущими аккредитованными клиниками и лучшими хирургами Стамбула, обеспечивая комплексное сопровождение на каждом этапе.',
+      pillarsTitle: 'Принципы работы клиник AVICINNA',
+      pillarsSubtitle: 'Строгие стандарты, которые мы соблюдаем ради вашей безопасности и максимального комфорта',
+      pillars: [
+        {
+          icon: ShieldCheck,
+          title: 'Сеть клиник с аккредитацией JCI',
+          desc: 'Мы сотрудничаем только с ведущими медицинскими сетями Турции, сертифицированными Joint Commission International и оснащёнными гибридными операционными и хирургическими роботами.',
+        },
+        {
+          icon: Award,
+          title: 'Ведущие профессора и заведующие отделениями',
+          desc: 'Наши врачи проходят строгий отбор по клиническому опыту, академическому авторитету и членству в международных медицинских ассоциациях.',
+        },
+        {
+          icon: HeartHandshake,
+          title: 'Персональное медицинское сопровождение 360°',
+          desc: 'Индивидуальный трансфер из аэропорта, размещение в отелях-партнёрах рядом с клиникой и личный медицинский переводчик на русском языке на каждой консультации.',
+        },
+        {
+          icon: Globe2,
+          title: 'Абсолютная финансовая прозрачность',
+          desc: 'Чёткая смета лечения предоставляется до поездки и включает диагностику, операцию, препараты и трансферы без скрытых комиссий.',
+        },
+      ],
+      storyHeading: 'Наша миссия: путь к передовой медицине Турции для каждого пациента',
+      storyP1:
+        'Платформа AVICINNA создана в Стамбуле с ясной целью — устранить любые языковые и организационные барьеры для иностранных пациентов, выбирающих лечение в Турции.',
+      storyP2:
+        'Мы не ограничиваемся простой записью на приём: ваши обследования предварительно рассматриваются профильными врачебными консилиумами для составления точного индивидуального плана лечения.',
+      accreditationTitle: 'Аккредитации и стандарты качества',
+      accreditations: [
+        'Прямое сотрудничество с ведущими медицинскими центрами Турции',
+        'Клиники-партнёры с международной аккредитацией JCI',
+        'Менеджмент качества медицинских услуг по стандарту ISO 9001',
+        'Выстроенное многоязычное сопровождение иностранных пациентов',
+      ],
+      ctaTitle: 'Нужна надёжная медицинская консультация в Турции?',
+      ctaSubtitle:
+        'Отправьте ваши медицинские документы и получите бесплатное второе мнение от ведущих врачей Стамбула в течение 24 часов.',
+      consultationBtn: 'Запросить бесплатную оценку',
+      whatsappBtn: 'Написать в WhatsApp напрямую',
+    },
   }[language];
 
   return (
@@ -219,19 +268,19 @@ export function AboutView() {
         <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-800 p-6 sm:p-8 grid grid-cols-2 lg:grid-cols-4 gap-6 text-center">
           <div>
             <div className="text-3xl sm:text-4xl font-black text-sky-600 dark:text-sky-400">{sections.stats.experienceCount}</div>
-            <div className="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 mt-1">{sections.stats.experienceLabel[language]}</div>
+            <div className="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 mt-1">{locText(sections.stats.experienceLabel, language)}</div>
           </div>
           <div>
             <div className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white">{sections.stats.patientsCount}</div>
-            <div className="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 mt-1">{sections.stats.patientsLabel[language]}</div>
+            <div className="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 mt-1">{locText(sections.stats.patientsLabel, language)}</div>
           </div>
           <div>
             <div className="text-3xl sm:text-4xl font-black text-sky-600 dark:text-sky-400">{sections.stats.hospitalsCount}</div>
-            <div className="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 mt-1">{sections.stats.hospitalsLabel[language]}</div>
+            <div className="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 mt-1">{locText(sections.stats.hospitalsLabel, language)}</div>
           </div>
           <div>
             <div className="text-3xl sm:text-4xl font-black text-emerald-600 dark:text-emerald-400">{sections.stats.satisfactionRate}</div>
-            <div className="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 mt-1">{sections.stats.satisfactionLabel[language]}</div>
+            <div className="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 mt-1">{locText(sections.stats.satisfactionLabel, language)}</div>
           </div>
         </div>
       </div>
@@ -247,6 +296,8 @@ export function AboutView() {
                   ? 'إرث ابن سينا الطبي الحديث'
                   : language === 'fr'
                   ? 'L’Héritage Moderne d’Avicenne'
+                  : language === 'ru'
+                  ? 'Современное наследие Авиценны'
                   : 'The Modern Legacy of Avicenna'}
               </span>
             </div>
@@ -279,13 +330,21 @@ export function AboutView() {
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent" />
               <div className="absolute bottom-6 left-6 right-6 text-white">
                 <div className="text-xs font-semibold text-sky-400">
-                  {language === 'ar' ? 'إسطنبول، تركيا' : language === 'fr' ? 'Istanbul, Turquie' : 'Istanbul, Turkey'}
+                  {language === 'ar'
+                    ? 'إسطنبول، تركيا'
+                    : language === 'fr'
+                    ? 'Istanbul, Turquie'
+                    : language === 'ru'
+                    ? 'Стамбул, Турция'
+                    : 'Istanbul, Turkey'}
                 </div>
                 <div className="text-lg font-bold">
                   {language === 'ar'
                     ? 'بنية تحتية طبية تضاهي كبرى مستشفيات أوروبا وأمريكا'
                     : language === 'fr'
                     ? 'Infrastructures médicales de pointe en Turquie'
+                    : language === 'ru'
+                    ? 'Медицинская инфраструктура мирового уровня в Турции'
                     : 'World-Class Healthcare Infrastructure'}
                 </div>
               </div>

@@ -6,7 +6,8 @@ import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
 import { useData } from '@/context/DataContext';
 import { HospitalPartner } from '@/data/hospitals';
-import { getLocalizedEntityPath, getLocalizedPath } from '@/lib/i18nRoutes';
+import type { Locale } from '@/types/cms';
+import { getLocalizedEntityPath, getLocalizedPath, locText } from '@/lib/i18nRoutes';
 import {
   Hotel,
   Car,
@@ -26,7 +27,7 @@ interface DraggableHospitalRowProps {
   items: HospitalPartner[];
   direction?: 'left' | 'right';
   speed?: number;
-  language: 'ar' | 'en' | 'fr';
+  language: Locale;
   rowId: string;
   hasMounted: boolean;
   onDragStateChange?: (isDragging: boolean) => void;
@@ -167,7 +168,7 @@ const DraggableHospitalRow: React.FC<DraggableHospitalRowProps> = ({
       <div className="relative h-28 sm:h-32 w-full overflow-hidden rounded-xl bg-slate-900 cursor-pointer">
         <img
           src={hosp.image}
-          alt={hosp.name[language]}
+          alt={locText(hosp.name, language)}
           draggable={false}
           loading="lazy"
           className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110 pointer-events-none"
@@ -180,7 +181,7 @@ const DraggableHospitalRow: React.FC<DraggableHospitalRowProps> = ({
         <span className="absolute bottom-1.5 sm:bottom-2 left-2 right-2 sm:left-2.5 sm:right-2.5 flex items-center justify-between text-[10px] sm:text-[11px] text-slate-200">
           <span className="flex items-center gap-1 font-semibold truncate max-w-[180px]">
             <MapPin className="h-3 w-3 text-[#00BFFF] shrink-0" />
-            <span className="truncate">{hosp.city[language]}</span>
+            <span className="truncate">{locText(hosp.city, language)}</span>
           </span>
         </span>
       </div>
@@ -191,20 +192,32 @@ const DraggableHospitalRow: React.FC<DraggableHospitalRowProps> = ({
           }`}
           style={{ unicodeBidi: 'plaintext' }}
         >
-          {hosp.name[language]}
+          {locText(hosp.name, language)}
         </h4>
         <div className="mt-1.5 sm:mt-2 flex items-center justify-between text-[10px] sm:text-[11px] text-slate-300">
           <span className="flex items-center gap-1 text-slate-300/90 font-medium">
             <Bed className={`h-3 w-3 ${accentColor === 'teal' ? 'text-teal-400' : 'text-sky-400'}`} />
             {hosp.bedsCount}{' '}
-            {language === 'ar' ? 'سريراً' : language === 'fr' ? 'lits' : 'beds'}
+            {language === 'ar'
+              ? 'سريراً'
+              : language === 'fr'
+              ? 'lits'
+              : language === 'ru'
+              ? 'коек'
+              : 'beds'}
           </span>
           <span
             className={`font-semibold group-hover:underline ${
               accentColor === 'teal' ? 'text-teal-400' : 'text-sky-400'
             }`}
           >
-            {language === 'ar' ? 'التفاصيل ←' : 'Details →'}
+            {language === 'ar'
+              ? 'التفاصيل ←'
+              : language === 'fr'
+              ? 'Détails →'
+              : language === 'ru'
+              ? 'Подробнее →'
+              : 'Details →'}
           </span>
         </div>
       </div>
@@ -342,7 +355,13 @@ export const HospitalsPartners: React.FC = () => {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#032654] via-[#032654]/40 to-transparent" />
                 <div className="absolute top-4 right-4 bg-[#0097FB] text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-md">
-                  {language === 'ar' ? 'تجربة رعاية متكاملة' : language === 'fr' ? 'Séjour Médical Coordonné' : 'Patient Hospitality Care'}
+                  {language === 'ar'
+                    ? 'تجربة رعاية متكاملة'
+                    : language === 'fr'
+                    ? 'Séjour Médical Coordonné'
+                    : language === 'ru'
+                    ? 'Комплексная медицинская забота'
+                    : 'Patient Hospitality Care'}
                 </div>
               </div>
               <div className="p-7">
@@ -354,13 +373,31 @@ export const HospitalsPartners: React.FC = () => {
                 <p className="text-sm text-slate-300 leading-relaxed mb-4">{t.hospitals.card1Desc}</p>
                 <div className="flex flex-wrap gap-2 text-xs text-slate-300">
                   <span className="bg-white/10 px-3 py-1 rounded-lg">
-                    {language === 'ar' ? 'إقامة فندقية شريكة' : language === 'fr' ? 'Hébergement Hôtelier Partenaire' : 'Partner Hotel Stay'}
+                    {language === 'ar'
+                      ? 'إقامة فندقية شريكة'
+                      : language === 'fr'
+                      ? 'Hébergement Hôtelier Partenaire'
+                      : language === 'ru'
+                      ? 'Размещение в отелях-партнёрах'
+                      : 'Partner Hotel Stay'}
                   </span>
                   <span className="bg-white/10 px-3 py-1 rounded-lg">
-                    {language === 'ar' ? 'رعاية ومتابعة منظمة' : language === 'fr' ? 'Suivi Infirmier Coordonné' : 'Coordinated Nursing Support'}
+                    {language === 'ar'
+                      ? 'رعاية ومتابعة منظمة'
+                      : language === 'fr'
+                      ? 'Suivi Infirmier Coordonné'
+                      : language === 'ru'
+                      ? 'Организованное сопровождение'
+                      : 'Coordinated Nursing Support'}
                   </span>
                   <span className="bg-white/10 px-3 py-1 rounded-lg">
-                    {language === 'ar' ? 'وجبات صحية مخصصة' : language === 'fr' ? 'Restauration adaptée' : 'Personalized Nutrition'}
+                    {language === 'ar'
+                      ? 'وجبات صحية مخصصة'
+                      : language === 'fr'
+                      ? 'Restauration adaptée'
+                      : language === 'ru'
+                      ? 'Персональное питание'
+                      : 'Personalized Nutrition'}
                   </span>
                 </div>
               </div>
@@ -388,10 +425,22 @@ export const HospitalsPartners: React.FC = () => {
                 <p className="text-sm text-slate-300 leading-relaxed mb-4">{t.hospitals.card2Desc}</p>
                 <div className="flex flex-wrap gap-2 text-xs text-slate-300">
                   <span className="bg-white/10 px-3 py-1 rounded-lg">
-                    {language === 'ar' ? 'مستشفيات معتمدة' : language === 'fr' ? 'Hôpitaux certifiés JCI' : 'JCI Accredited'}
+                    {language === 'ar'
+                      ? 'مستشفيات معتمدة'
+                      : language === 'fr'
+                      ? 'Hôpitaux certifiés JCI'
+                      : language === 'ru'
+                      ? 'Аккредитация JCI'
+                      : 'JCI Accredited'}
                   </span>
                   <span className="bg-white/10 px-3 py-1 rounded-lg">
-                    {language === 'ar' ? 'جراحة روبوتية' : language === 'fr' ? 'Chirurgie robotique' : 'Robotic Surgery'}
+                    {language === 'ar'
+                      ? 'جراحة روبوتية'
+                      : language === 'fr'
+                      ? 'Chirurgie robotique'
+                      : language === 'ru'
+                      ? 'Роботическая хирургия'
+                      : 'Robotic Surgery'}
                   </span>
                 </div>
               </div>
@@ -426,6 +475,8 @@ export const HospitalsPartners: React.FC = () => {
                   ? 'شبكتنا الاستراتيجية من المستشفيات والمراكز المعتمدة دولياً JCI'
                   : language === 'fr'
                   ? 'Notre Réseau Stratégique d’Hôpitaux et Centres Certifiés JCI'
+                  : language === 'ru'
+                  ? 'Наша стратегическая сеть клиник с аккредитацией JCI'
                   : 'Our Strategic Network of JCI-Accredited Hospitals & Centers'}
               </span>
             </div>
@@ -445,6 +496,8 @@ export const HospitalsPartners: React.FC = () => {
                   ? 'اسحب بالماوس لتصفح المستشفيات'
                   : language === 'fr'
                   ? 'Glissez pour explorer les hôpitaux'
+                  : language === 'ru'
+                  ? 'Потяните или пролистните для просмотра клиник'
                   : 'Drag with cursor or swipe to explore'}
               </span>
             </div>
@@ -489,6 +542,8 @@ export const HospitalsPartners: React.FC = () => {
                   ? 'استكشف كافة المستشفيات والاعتمادات'
                   : language === 'fr'
                   ? 'Explorer tous les hôpitaux partenaires'
+                  : language === 'ru'
+                  ? 'Все клиники-партнёры и аккредитации'
                   : 'Explore All Partner Hospitals'}
               </span>
               {language === 'ar' ? <ArrowLeft className="w-4 h-4 shrink-0" /> : <ArrowRight className="w-4 h-4 shrink-0" />}

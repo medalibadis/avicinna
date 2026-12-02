@@ -6,7 +6,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { useData } from '@/context/DataContext';
 import type { HospitalPartner } from '@/data/hospitals';
 import type { HospitalSpecialtyGroup } from '@/lib/db';
-import { getLocalizedEntityPath, getLocalizedPath } from '@/lib/i18nRoutes';
+import { getLocalizedEntityPath, getLocalizedPath, locText, locList } from '@/lib/i18nRoutes';
 import {
   Building2,
   MapPin,
@@ -35,7 +35,10 @@ export function HospitalDetailView({
 
   const hospital = hospitals.find((h) => h.id === initialHospital.id) || initialHospital;
   const hospPath = getLocalizedEntityPath('hospitals', hospital, language);
-  const hospName = hospital.name[language] || hospital.name.en || hospital.name.ar;
+  const hospName = locText(hospital.name, language);
+  const hospCity = locText(hospital.city, language);
+  const hospDesc = locText(hospital.description, language) || locText(hospital.type, language);
+  const hospAddress = locText(hospital.address, language);
   const totalHospitalDoctors = specialtyGroups.reduce((sum, g) => sum + g.doctors.length, 0);
 
   const phoneClean =
@@ -124,11 +127,38 @@ export function HospitalDetailView({
       p1: '100% Free clinical case review',
       p2: 'Medical interpreter & private transfers included',
       p3: 'Direct official hospital pricing',
-      waMsg: `Hello AVICINNA, I would like information about treatment at ${hospital.name.en}.`,
+      waMsg: `Hello AVICINNA, I would like information about treatment at ${hospital.name.en || hospName}.`,
+    },
+    ru: {
+      home: 'Главная',
+      hospitals: 'Клиники-партнёры',
+      accreditationTag: 'Международная аккредитация',
+      bedsLabel: 'Коечный фонд',
+      bedsSub: 'Оснащённых коек',
+      icuLabel: 'Отделение реанимации ОРИТ',
+      icuSub: 'Реанимационных мест',
+      orLabel: 'Операционные залы',
+      orSub: 'Гибридные операционные',
+      estLabel: 'Год основания',
+      estSub: 'Многолетний клинический опыт',
+      aboutHeading: 'О клинике и международных аккредитациях',
+      techHeading: 'Медицинские технологии и оборудование',
+      doctorsHeading: 'Ведущие врачи и хирурги клиники',
+      viewAllDoctors: 'Все врачи клиники',
+      viewProfile: 'Профиль врача',
+      ctaBadge: 'Международная медицинская координация',
+      ctaTitle: `Планируете лечение в ${hospName}?`,
+      ctaDesc: 'Наш медицинский совет подготовит подробный план лечения и официальную смету в течение 24 часов.',
+      whatsappBtn: 'Связаться в WhatsApp',
+      formBtn: 'Отправить выписки на оценку',
+      p1: '100% бесплатный разбор клинического случая',
+      p2: 'Русскоязычный переводчик и трансфер включены',
+      p3: 'Официальные цены клиники без посредников',
+      waMsg: `Здравствуйте, AVICINNA! Я хотел(а) бы узнать о лечении в клинике ${hospName}.`,
     },
   }[language];
 
-  const technologies = hospital.technologies?.[language] || hospital.technologies?.en || [];
+  const technologies = locList(hospital.technologies, language);
 
   return (
     <div className="pt-24 pb-20 bg-slate-50 dark:bg-[#080E1A] min-h-screen text-slate-900 dark:text-slate-100">
@@ -143,7 +173,7 @@ export function HospitalDetailView({
           </Link>
           <ArrowIcon className="w-3.5 h-3.5" />
           <span className="text-slate-800 dark:text-white font-medium truncate max-w-xs sm:max-w-md">
-            {hospital.name[language] || hospital.name.en}
+            {hospName}
           </span>
         </nav>
       </div>
@@ -153,7 +183,7 @@ export function HospitalDetailView({
         <div className="relative rounded-3xl overflow-hidden shadow-2xl bg-slate-900 border border-slate-800 min-h-[400px] flex flex-col justify-end p-6 sm:p-10 lg:p-12">
           <img
             src={hospital.image}
-            alt={hospital.name[language] || hospital.name.en}
+            alt={hospName}
             className="absolute inset-0 w-full h-full object-cover opacity-35"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/70 to-transparent" />
@@ -166,16 +196,16 @@ export function HospitalDetailView({
               </span>
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-slate-200 border border-white/15">
                 <MapPin className="w-3.5 h-3.5 text-rose-400" />
-                {hospital.city[language] || hospital.city.en}
+                {hospCity}
               </span>
             </div>
 
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white leading-tight">
-              {hospital.name[language] || hospital.name.en}
+              {hospName}
             </h1>
 
             <p className="text-sm sm:text-base text-slate-300 max-w-3xl leading-relaxed">
-              {hospital.description[language] || hospital.description.en || hospital.type?.[language]}
+              {hospDesc}
             </p>
           </div>
         </div>
@@ -226,11 +256,11 @@ export function HospitalDetailView({
               <span>{content.aboutHeading}</span>
             </h2>
             <p className="text-slate-600 dark:text-slate-300 leading-relaxed text-base">
-              {hospital.description[language] || hospital.description.en}
+              {hospDesc}
             </p>
             <div className="pt-2 flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
               <MapPin className="w-4 h-4 text-sky-500 flex-shrink-0" />
-              <span>{hospital.address[language] || hospital.address.en}</span>
+              <span>{hospAddress}</span>
             </div>
           </div>
 
@@ -275,8 +305,7 @@ export function HospitalDetailView({
               {/* Specialty Quick Links (/hospitals/[hospital]/[specialty]) */}
               <div className="flex flex-wrap gap-2">
                 {specialtyGroups.map((group) => {
-                  const specLabel =
-                    group.specialtyName[language] || group.specialtyName.en || group.specialtySlug;
+                  const specLabel = locText(group.specialtyName, language, group.specialtySlug);
                   return (
                     <Link
                       key={group.specialtySlug}
@@ -295,8 +324,7 @@ export function HospitalDetailView({
               {/* Doctors Grouped by Specialty */}
               <div className="space-y-8">
                 {specialtyGroups.map((group) => {
-                  const specLabel =
-                    group.specialtyName[language] || group.specialtyName.en || group.specialtySlug;
+                  const specLabel = locText(group.specialtyName, language, group.specialtySlug);
                   const specPageHref = `${hospPath}/${encodeURIComponent(group.specialtySlug)}`;
 
                   return (
@@ -322,9 +350,9 @@ export function HospitalDetailView({
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         {group.doctors.map((doc) => {
-                          const docName = doc.name[language] || doc.name.en || doc.name.ar;
-                          const docTitle = doc.title[language] || doc.title.en || doc.title.ar;
-                          const docSpec = doc.specialtyName[language] || doc.specialtyName.en || specLabel;
+                          const docName = locText(doc.name, language);
+                          const docTitle = locText(doc.title, language);
+                          const docSpec = locText(doc.specialtyName, language, specLabel);
                           const altText = `${docName} - ${docSpec} - ${hospName}`;
                           return (
                             <div

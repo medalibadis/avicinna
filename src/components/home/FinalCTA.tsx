@@ -16,21 +16,30 @@ export const FinalCTA: React.FC = () => {
     ar: 'مرحباً، أود الحصول على استشارة طبية مجانية عبر منصة AVICINNA بخصوص حالتي.',
     en: 'Hello, I would like to request a free medical consultation with the AVICINNA team regarding treatment in Turkey.',
     fr: 'Bonjour, je souhaite obtenir une consultation médicale gratuite avec l\'équipe AVICINNA concernant des soins en Turquie.',
+    ru: 'Здравствуйте! Я хотел(а) бы получить бесплатную медицинскую консультацию от команды AVICINNA по поводу лечения в Турции.',
   };
   const message = encodeURIComponent(defaultMsg[language] || defaultMsg.en);
   const whatsappUrl = `https://wa.me/${phone.replace(/[^0-9]/g, '')}?text=${message}`;
 
-  const headingText = ctaData.title[language] || (language === 'ar'
-    ? 'مستعد لاتخاذ الخطوة الأولى نحو الشفاء في إسطنبول؟'
-    : language === 'fr'
-    ? 'Prêt à franchir la première étape vers votre rétablissement à Istanbul ?'
-    : 'Ready to Take the First Step Toward Healing in Istanbul?');
+  const headingText =
+    ctaData.title[language] ||
+    (language === 'ar'
+      ? 'مستعد لاتخاذ الخطوة الأولى نحو الشفاء في إسطنبول؟'
+      : language === 'fr'
+      ? 'Prêt à franchir la première étape vers votre rétablissement à Istanbul ?'
+      : language === 'ru'
+      ? 'Готовы сделать первый шаг к выздоровлению в Стамбуле?'
+      : 'Ready to Take the First Step Toward Healing in Istanbul?');
 
-  const subtitleText = ctaData.subtitle[language] || (language === 'ar'
-    ? 'تواصل معنا الآن عبر واتساب أو احجز استشارتك المجانية. فريقنا الطبي في خدمتك طوال أيام الأسبوع لدراسة تقاريرك وتنسيق كافة تفاصيل رحلتك.'
-    : language === 'fr'
-    ? 'Contactez-nous sur WhatsApp ou réservez votre consultation gratuite. Notre équipe médicale étudie votre dossier sans aucun engagement.'
-    : 'Get in touch with our team via WhatsApp or book a free consultation. Our board is available 24/7 to review your medical reports.');
+  const subtitleText =
+    ctaData.subtitle[language] ||
+    (language === 'ar'
+      ? 'تواصل معنا الآن عبر واتساب أو احجز استشارتك المجانية. فريقنا الطبي في خدمتك طوال أيام الأسبوع لدراسة تقاريرك وتنسيق كافة تفاصيل رحلتك.'
+      : language === 'fr'
+      ? 'Contactez-nous sur WhatsApp ou réservez votre consultation gratuite. Notre équipe médicale étudie votre dossier sans aucun engagement.'
+      : language === 'ru'
+      ? 'Свяжитесь с нами в WhatsApp или запишитесь на бесплатную консультацию. Наш медицинский совет изучит ваши документы без каких-либо обязательств.'
+      : 'Get in touch with our team via WhatsApp or book a free consultation. Our board is available 24/7 to review your medical reports.');
 
   return (
     <section className="py-12 sm:py-20 pb-28 sm:pb-20 bg-gradient-to-br from-[#021838] via-[#032654] to-[#0d3b73] text-white relative overflow-hidden">
@@ -48,6 +57,8 @@ export const FinalCTA: React.FC = () => {
               ? 'صحتك في أيدٍ أمينة مع AVICINNA'
               : language === 'fr'
               ? 'Votre santé entre de bonnes mains avec AVICINNA'
+              : language === 'ru'
+              ? 'Ваше здоровье в надёжных руках с AVICINNA'
               : 'Your Health in Safe Hands with AVICINNA'}
           </span>
         </div>

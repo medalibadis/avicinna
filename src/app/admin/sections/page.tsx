@@ -198,10 +198,70 @@ const SECTIONS_UI: Record<Locale, any> = {
       whyCardDesc: 'وصف البطاقة',
       whyVisualImage: 'صورة بطاقة الفريق الطبي (تفتح واتساب مباشرة عند الضغط)',
       whyVisualTitle: 'عنوان البطاقة فوق الصورة',
-      whyVisualDesc: 'وصف البطاقة فوق الصورة',
+    whyVisualDesc: 'وصف البطاقة فوق الصورة',
       ctaTitle: 'عنوان شريط التواصل الختامي',
       ctaSubtitle: 'تفاصيل شريط الاستشارة',
       ctaPhone: 'رقم هاتف الاستشارات الفورية',
+    },
+  },
+  ru: {
+    badge: 'Редактор главной страницы',
+    title: 'Редактор разделов сайта',
+    subtitle: 'Управляйте заголовками, статистикой и текстами с ИИ-переводом на AR, FR, EN и RU в 1 клик. Изменения сразу видны на сайте.',
+    save: 'Сохранить изменения',
+    saving: 'Сохранение...',
+    saveSuccess: 'Изменения сохранены, сайт обновлён!',
+    saveError: 'Не удалось сохранить изменения. Проверьте сессию и повторите попытку.',
+    autoSyncAll: 'Перевести вкладку на AR, FR, EN и RU',
+    syncingAll: 'Идёт перевод вкладки...',
+    tabs: {
+      hero: 'Первый экран (Hero)',
+      stats: 'Статистика и цифры',
+      about: 'Об AVICINNA',
+      why: 'Почему мы',
+      cta: 'Форма консультации CTA',
+    },
+    fields: {
+      heroBackgroundImage: 'Фоновое фото первого экрана (клиника / пациенты — ПК и моб.)',
+      heroBackgroundHelper: 'Отображается на главной странице на ПК и мобильных. Рекомендуется широкое фото (от 1400px).',
+      pickFromMedia: 'Или выберите из медиатеки:',
+      resetDefaultBg: 'Сбросить фото клиники по умолчанию',
+      eyebrow: 'Бейдж над заголовком Hero',
+      headlinePart1: 'Главный заголовок — часть 1',
+      headlineHighlight: 'Выделенная часть заголовка',
+      headlinePart2: 'Главный заголовок — часть 2',
+      subtitle: 'Подзаголовок / описание Hero',
+      patientsCount: 'Число пролеченных пациентов',
+      patientsLabel: 'Подпись счётчика пациентов',
+      hospitalsCount: 'Количество клиник-партнёров',
+      hospitalsLabel: 'Подпись счётчика клиник',
+      experienceCount: 'Лет опыта',
+      experienceLabel: 'Подпись счётчика опыта',
+      satisfactionRate: 'Показатель качества',
+      satisfactionLabel: 'Подпись показателя',
+      aboutBadge: 'Бейдж раздела «О нас»',
+      aboutHeading: 'Заголовок раздела «О нас»',
+      aboutLead: 'Основной текст раздела «О нас»',
+      whyBadge: 'Бейдж «Почему мы»',
+      whyTitle: 'Главный заголовок «Почему мы»',
+      whySubtitle: 'Описание «Почему мы»',
+      whyWhatsapp: 'Выделенный номер WhatsApp',
+      whyCardsHeading: 'Карточки преимуществ (4 карточки)',
+      whyCardLabel: (n: number) => `Карточка ${n}`,
+      whyCardTitle: 'Заголовок карточки',
+      whyCardDesc: 'Описание карточки',
+      whyVisualImage: 'Фото координатора / врача (ссылка на WhatsApp)',
+      whyVisualTitle: 'Заголовок поверх фото',
+      whyVisualDesc: 'Подзаголовок поверх фото',
+      ctaTitle: 'Заголовок финального баннера',
+      ctaSubtitle: 'Подзаголовок финального баннера',
+      ctaPhone: 'Горячая линия / WhatsApp',
+      mobileSectionHeading: 'Тексты Hero для мобильных экранов (сокращённо)',
+      mobileSectionHelper: 'Компактные заголовки для смартфонов (< 768px), чтобы поиск и кнопки консультации сразу помещались на экране.',
+      mobileEyebrow: 'Мобильный бейдж',
+      mobileHeadlinePart1: 'Мобильный заголовок — часть 1',
+      mobileHeadlineHighlight: 'Выделенный фрагмент (моб.)',
+      mobileSubtitle: 'Мобильный подзаголовок',
     },
   },
 };
@@ -241,10 +301,10 @@ export default function AdminSectionsPage() {
     }
   };
 
-  // 1-Click Auto-Translate all fields of the active tab into the other 2 languages
+  // 1-Click Auto-Translate all fields of the active tab into the other 3 languages
   const handleAutoSyncActiveTab = async () => {
     setIsTranslatingTab(true);
-    const targetLangs = (['en', 'fr', 'ar'] as Locale[]).filter((l) => l !== locale);
+    const targetLangs = (['en', 'fr', 'ar', 'ru'] as Locale[]).filter((l) => l !== locale);
 
     try {
       if (activeTab === 'hero') {
@@ -285,6 +345,7 @@ export default function AdminSectionsPage() {
               en: data.translations.en?.text ?? fieldObj?.en ?? '',
               fr: data.translations.fr?.text ?? fieldObj?.fr ?? '',
               ar: data.translations.ar?.text ?? fieldObj?.ar ?? '',
+              ru: data.translations.ru?.text ?? fieldObj?.ru ?? '',
               [locale]: sourceText,
             };
           }
@@ -317,6 +378,7 @@ export default function AdminSectionsPage() {
               en: data.translations.en?.text ?? updatedStats[field].en,
               fr: data.translations.fr?.text ?? updatedStats[field].fr,
               ar: data.translations.ar?.text ?? updatedStats[field].ar,
+              ru: data.translations.ru?.text ?? updatedStats[field].ru,
               [locale]: sourceText,
             };
           }
@@ -349,6 +411,7 @@ export default function AdminSectionsPage() {
               en: data.translations.en?.text ?? updatedAbout[field].en,
               fr: data.translations.fr?.text ?? updatedAbout[field].fr,
               ar: data.translations.ar?.text ?? updatedAbout[field].ar,
+              ru: data.translations.ru?.text ?? updatedAbout[field].ru,
               [locale]: sourceText,
             };
           }
@@ -387,6 +450,7 @@ export default function AdminSectionsPage() {
               en: data.translations.en?.text ?? updatedWhy[field].en,
               fr: data.translations.fr?.text ?? updatedWhy[field].fr,
               ar: data.translations.ar?.text ?? updatedWhy[field].ar,
+              ru: data.translations.ru?.text ?? updatedWhy[field].ru,
               [locale]: sourceText,
             };
           }
@@ -417,12 +481,14 @@ export default function AdminSectionsPage() {
                   en: data.translations.en?.title ?? card.title.en,
                   fr: data.translations.fr?.title ?? card.title.fr,
                   ar: data.translations.ar?.title ?? card.title.ar,
+                  ru: data.translations.ru?.title ?? card.title.ru,
                   [locale]: srcTitle,
                 },
                 desc: {
                   en: data.translations.en?.desc ?? card.desc.en,
                   fr: data.translations.fr?.desc ?? card.desc.fr,
                   ar: data.translations.ar?.desc ?? card.desc.ar,
+                  ru: data.translations.ru?.desc ?? card.desc.ru,
                   [locale]: srcDesc,
                 },
               };
@@ -458,16 +524,21 @@ export default function AdminSectionsPage() {
               en: data.translations.en?.text ?? updatedCta[field].en,
               fr: data.translations.fr?.text ?? updatedCta[field].fr,
               ar: data.translations.ar?.text ?? updatedCta[field].ar,
+              ru: data.translations.ru?.text ?? updatedCta[field].ru,
               [locale]: sourceText,
             };
           }
         }
         setFormData({ ...formData, finalCta: updatedCta });
       }
-      toast.success('Section auto-translated to AR, FR, and EN successfully!');
+      toast.success(
+        locale === 'ru'
+          ? 'Раздел переведён на AR, FR, EN и RU!'
+          : 'Section auto-translated to AR, FR, EN, and RU successfully!'
+      );
     } catch (err) {
       console.error('Error auto translating section:', err);
-      toast.error('Failed to auto-translate section');
+      toast.error(locale === 'ru' ? 'Ошибка автоперевода раздела' : 'Failed to auto-translate section');
     } finally {
       setIsTranslatingTab(false);
     }
@@ -539,6 +610,8 @@ export default function AdminSectionsPage() {
             ? 'Guide d’Édition : Mise à Jour et Traduction des Sections du Site'
             : locale === 'ar'
             ? 'دليل التعديل السريع: تحديث ومزامنة نصوص أقسام الموقع'
+            : locale === 'ru'
+            ? 'Гид по редактированию: обновление и автоперевод разделов сайта'
             : 'Interactive Workflow: Homepage Content & Instant Translation'
         }
         steps={
@@ -560,7 +633,7 @@ export default function AdminSectionsPage() {
                 },
                 {
                   title: 'Synchronisation IA & Publication',
-                  desc: 'Cliquez sur "Synchroniser l’Onglet Actif" pour traduire vers les 2 autres langues, puis cliquez sur Enregistrer.',
+                  desc: 'Cliquez sur "Synchroniser l’Onglet Actif" pour traduire vers les autres langues, puis cliquez sur Enregistrer.',
                   targetButtonLabel: 'Synchroniser l’Onglet Actif',
                   actionOutcome: 'Traductions appliquées et publiées',
                   targetSelector: '#tour-auto-sync-btn',
@@ -577,7 +650,7 @@ export default function AdminSectionsPage() {
                 },
                 {
                   title: 'الكتابة بلغة واحدة',
-                  desc: 'اكتب أو عدّل النصوص والأرقام بلغتك الحالية دون الحاجة للكتابة 3 مرات متتالية.',
+                  desc: 'اكتب أو عدّل النصوص والأرقام بلغتك الحالية دون الحاجة للكتابة أكثر من مرة.',
                   targetButtonLabel: 'حقل المحتوى الذكي',
                   actionOutcome: 'تم تحديث النص مباشرة',
                   targetSelector: '#tour-sections-tabs',
@@ -587,6 +660,30 @@ export default function AdminSectionsPage() {
                   desc: 'اضغط على "مزامنة التبويب الحالي" لتوليد باقي اللغات تلقائياً ثم اضغط حفظ التعديلات.',
                   targetButtonLabel: 'مزامنة التبويب الحالي',
                   actionOutcome: 'تم نشر التعديلات المترجمة فوراً',
+                  targetSelector: '#tour-auto-sync-btn',
+                },
+              ]
+            : locale === 'ru'
+            ? [
+                {
+                  title: 'Выбор раздела',
+                  desc: 'Выберите вкладку для редактирования (Hero, Статистика, О нас, Почему мы или CTA).',
+                  targetButtonLabel: 'Вкладка раздела',
+                  actionOutcome: 'Поля раздела открыты',
+                  targetSelector: '#tour-sections-tabs',
+                },
+                {
+                  title: 'Редактирование на 1 языке',
+                  desc: 'Обновите заголовки и цифры на активном языке без ручного дублирования.',
+                  targetButtonLabel: 'Умный ввод текста',
+                  actionOutcome: 'Текст обновлён',
+                  targetSelector: '#tour-sections-tabs',
+                },
+                {
+                  title: 'ИИ-синхронизация и сохранение',
+                  desc: 'Нажмите кнопку автоперевода вкладки на AR/FR/EN/RU, затем сохраните изменения.',
+                  targetButtonLabel: 'Перевести вкладку',
+                  actionOutcome: 'Переводы применены и опубликованы',
                   targetSelector: '#tour-auto-sync-btn',
                 },
               ]
@@ -607,7 +704,7 @@ export default function AdminSectionsPage() {
                 },
                 {
                   title: 'Auto-Sync & Publish',
-                  desc: 'Click "Auto-Sync Active Tab" to generate AR, FR, and EN translations, then hit Save Changes to publish.',
+                  desc: 'Click "Auto-Sync Active Tab" to generate AR, FR, EN, and RU translations, then hit Save Changes to publish.',
                   targetButtonLabel: 'Auto-Sync Active Tab',
                   actionOutcome: 'All translations live across the site',
                   targetSelector: '#tour-auto-sync-btn',

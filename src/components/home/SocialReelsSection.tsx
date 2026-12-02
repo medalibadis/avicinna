@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '@/context/LanguageContext';
 import { useData } from '@/context/DataContext';
 import { SocialVideo } from '@/data/socialVideos';
+import { locText } from '@/lib/i18nRoutes';
 import {
   Play,
   Star,
@@ -77,6 +78,25 @@ const dict = {
     reelBadge: 'Reel Exclusif',
     swipeHint: 'Glissez pour découvrir plus de vidéos',
   },
+  ru: {
+    trustBadge: '★ ★ ★ ★ ★ Более 2 000 довольных пациентов',
+    headlinePart1: 'Как они обрели',
+    headlineHighlight: 'спокойствие и здоровье,',
+    headlinePart2: 'так обретёте и вы',
+    subtitle:
+      'Реальные истории пациентов, советы хирургов и видео из наших официальных аккаунтов в социальных сетях.',
+    followInstagram: 'Подписаться в Instagram',
+    handle: '@avicinna_medical',
+    watchOnInstagram: 'Смотреть в Instagram',
+    openPlatform: 'Открыть оригинал видео',
+    nextReel: 'Следующее видео',
+    prevReel: 'Предыдущее видео',
+    closeModal: 'Закрыть плеер',
+    bookConsultation: 'Запросить бесплатную консультацию по этой процедуре',
+    viewsLabel: 'просм.',
+    reelBadge: 'Эксклюзивное видео',
+    swipeHint: 'Листайте, чтобы увидеть больше видео',
+  },
 };
 
 function extractInstagramReelId(url: string): string | null {
@@ -93,7 +113,8 @@ function extractYouTubeId(url: string): string | null {
 
 export function SocialReelsSection() {
   const { language, direction } = useLanguage();
-  const langKey = language === 'fr' || language === 'en' || language === 'ar' ? language : 'ar';
+  const langKey =
+    language === 'fr' || language === 'en' || language === 'ar' || language === 'ru' ? language : 'ar';
   const t = dict[langKey];
   const isRtl = direction === 'rtl';
 
@@ -225,7 +246,7 @@ export function SocialReelsSection() {
                 {/* Poster Image */}
                 <img
                   src={poster}
-                  alt={video.title[langKey] || video.title.ar}
+                  alt={locText(video.title, langKey)}
                   className="absolute inset-0 w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 brightness-[0.92] group-hover:brightness-100"
                 />
 
@@ -236,7 +257,7 @@ export function SocialReelsSection() {
                 <div className="relative z-10 p-3.5 flex items-center justify-between w-full">
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-950/60 backdrop-blur-md text-white text-[10px] font-bold border border-white/10">
                     <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
-                    {video.category?.[langKey] || video.category?.ar || t.reelBadge}
+                    {locText(video.category, langKey, t.reelBadge)}
                   </span>
 
                   {/* Platform Icon Badge */}
@@ -266,7 +287,7 @@ export function SocialReelsSection() {
                 {/* Bottom Title & Details */}
                 <div className="relative z-10 p-4 text-white text-right rtl:text-right ltr:text-left">
                   <h3 className="text-xs sm:text-sm font-extrabold leading-snug line-clamp-2 text-white drop-shadow-md">
-                    {video.title[langKey] || video.title.ar}
+                    {locText(video.title, langKey)}
                   </h3>
 
                   <div className="mt-2 flex items-center justify-between text-[11px] text-slate-300">
@@ -309,7 +330,7 @@ export function SocialReelsSection() {
                 <div className="flex items-center gap-2">
                   <span className="font-bold text-xs text-amber-400">{selectedVideo.authorHandle}</span>
                   <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/15 backdrop-blur-sm">
-                    {selectedVideo.category?.[langKey] || selectedVideo.category?.ar}
+                    {locText(selectedVideo.category, langKey, t.reelBadge)}
                   </span>
                 </div>
 
@@ -356,7 +377,7 @@ export function SocialReelsSection() {
                     return (
                       <iframe
                         src={`https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0&modestbranding=1`}
-                        title={selectedVideo.title[langKey] || selectedVideo.title.ar}
+                        title={locText(selectedVideo.title, langKey)}
                         className="w-full h-full border-0"
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                         allowFullScreen
@@ -377,10 +398,10 @@ export function SocialReelsSection() {
                             <Play className="w-8 h-8 fill-current translate-x-0.5" />
                           </div>
                           <h4 className="font-extrabold text-base leading-snug">
-                            {selectedVideo.title[langKey] || selectedVideo.title.ar}
+                            {locText(selectedVideo.title, langKey)}
                           </h4>
                           <p className="text-xs text-slate-300">
-                            {selectedVideo.subtitle?.[langKey] || selectedVideo.subtitle?.ar || t.subtitle}
+                            {locText(selectedVideo.subtitle, langKey, t.subtitle)}
                           </p>
                           <a
                             href={selectedVideo.videoUrl}
@@ -400,7 +421,7 @@ export function SocialReelsSection() {
                   return (
                     <div className="flex flex-col items-center justify-center p-6 text-center text-white">
                       <Play className="w-12 h-12 text-rose-500 mb-3" />
-                      <p className="text-sm font-bold">{selectedVideo.title[langKey] || selectedVideo.title.ar}</p>
+                      <p className="text-sm font-bold">{locText(selectedVideo.title, langKey)}</p>
                       <a
                         href={selectedVideo.videoUrl}
                         target="_blank"

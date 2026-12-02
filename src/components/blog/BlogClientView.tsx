@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
 import { useData } from '@/context/DataContext';
 import { articleCategories } from '@/data/articles';
-import { getLocalizedEntityPath } from '@/lib/i18nRoutes';
+import { getLocalizedEntityPath, locText, locList } from '@/lib/i18nRoutes';
 import {
   Search,
   Clock,
@@ -54,9 +54,9 @@ export function BlogClientView({ initialArticles, isLiveWp }: BlogClientViewProp
           categoryName: loc.categoryName,
           title: loc.title,
           excerpt: loc.excerpt,
-          htmlContent: loc.htmlContent?.[language] || loc.htmlContent?.ar || '',
+          htmlContent: locText(loc.htmlContent, language),
           htmlContentMap: loc.htmlContent,
-          paragraphs: loc.content[language] || loc.content.ar,
+          paragraphs: locList(loc.content, language),
           readingTimeMinutes: loc.readingTimeMinutes,
           publishedDate: loc.publishedDate,
           updatedDate: loc.updatedDate,
@@ -67,9 +67,9 @@ export function BlogClientView({ initialArticles, isLiveWp }: BlogClientViewProp
           author: loc.author,
           medicalReviewer: loc.medicalReviewer,
           seo: {
-            title: loc.seo?.[language]?.title || `${loc.title[language] || loc.title.ar} - AVICINNA`,
-            description: loc.seo?.[language]?.description || loc.excerpt[language] || loc.excerpt.ar,
-            focusKeyword: loc.seo?.[language]?.focusKeyword || loc.title[language] || loc.title.ar,
+            title: loc.seo?.[language]?.title || `${locText(loc.title, language)} - AVICINNA`,
+            description: loc.seo?.[language]?.description || locText(loc.excerpt, language),
+            focusKeyword: loc.seo?.[language]?.focusKeyword || locText(loc.title, language),
             canonical: getLocalizedEntityPath('blog', loc, language),
           },
           isFromWordPress: false,
@@ -136,6 +136,24 @@ export function BlogClientView({ initialArticles, isLiveWp }: BlogClientViewProp
       nextPage: 'Suivant',
       wpLiveBadge: 'Connecté à WordPress Headless CMS',
     },
+    ru: {
+      badge: 'Медицинский блог',
+      title: 'Гид по лечению и медицинскому туризму в Турции',
+      subtitle:
+        'Экспертные медицинские статьи, написанные и проверенные ведущими врачами и хирургами Турции, чтобы помочь вам принять взвешенное решение о лечении.',
+      searchPlaceholder: 'Поиск статей, операций или медицинских тем...',
+      readMore: 'Читать статью полностью',
+      minRead: 'мин чтения',
+      byAuthor: 'Автор:',
+      publishedOn: 'Опубликовано:',
+      noResults: 'По вашему запросу статьи не найдены. Попробуйте другие ключевые слова.',
+      allCategories: 'Все статьи',
+      showingResults: (start: number, end: number, total: number) =>
+        `Показано ${start}–${end} из ${total} медицинских статей`,
+      prevPage: 'Назад',
+      nextPage: 'Вперёд',
+      wpLiveBadge: 'Подключено к WordPress Headless CMS',
+    },
   }[language];
 
   // Filter articles based on category and search
@@ -145,9 +163,9 @@ export function BlogClientView({ initialArticles, isLiveWp }: BlogClientViewProp
         selectedCategory === 'all' || article.categorySlug === selectedCategory;
 
       const q = searchQuery.toLowerCase().trim();
-      const titleStr = (article.title[language] || article.title.ar || '').toLowerCase();
-      const excerptStr = (article.excerpt[language] || article.excerpt.ar || '').toLowerCase();
-      const authorStr = (article.author?.name[language] || article.author?.name.ar || '').toLowerCase();
+      const titleStr = locText(article.title, language).toLowerCase();
+      const excerptStr = locText(article.excerpt, language).toLowerCase();
+      const authorStr = locText(article.author?.name, language).toLowerCase();
 
       const matchesSearch = !q || titleStr.includes(q) || excerptStr.includes(q) || authorStr.includes(q);
 
@@ -181,9 +199,9 @@ export function BlogClientView({ initialArticles, isLiveWp }: BlogClientViewProp
     itemListElement: paginatedArticles.map((art, index) => ({
       '@type': 'ListItem',
       position: index + 1,
-      url: `https://avicinna.com/blog/${art.slug}`,
-      name: art.title[language] || art.title.ar,
-      description: art.excerpt[language] || art.excerpt.ar,
+      url: `https://avicinna.com${getLocalizedEntityPath('blog', art, language)}`,
+      name: locText(art.title, language),
+      description: locText(art.excerpt, language),
       image: art.image,
     })),
   };
@@ -247,7 +265,7 @@ export function BlogClientView({ initialArticles, isLiveWp }: BlogClientViewProp
                       : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                   }`}
                 >
-                  {cat.name[language] || cat.name.ar}
+                  {locText(cat.name, language)}
                 </button>
               ))}
             </div>
@@ -265,6 +283,8 @@ export function BlogClientView({ initialArticles, isLiveWp }: BlogClientViewProp
                   ? `صفحة ${currentPage} من ${totalPages}`
                   : language === 'fr'
                   ? `Page ${currentPage} sur ${totalPages}`
+                  : language === 'ru'
+                  ? `Страница ${currentPage} из ${totalPages}`
                   : `Page ${currentPage} of ${totalPages}`}
               </span>
             </div>
@@ -279,6 +299,12 @@ export function BlogClientView({ initialArticles, isLiveWp }: BlogClientViewProp
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {paginatedArticles.map((article) => {
                 const articleHref = getLocalizedEntityPath('blog', article, language);
+                const artTitle = locText(article.title, language);
+                const artCategory = locText(article.categoryName, language);
+                const artExcerpt = locText(article.excerpt, language);
+                const artAuthorName = locText(article.author?.name, language);
+                const artAuthorRole = locText(article.author?.role, language);
+                const artHospital = locText(article.sourceHospital, language);
                 return (
                 <div
                   key={article.id}
@@ -288,18 +314,18 @@ export function BlogClientView({ initialArticles, isLiveWp }: BlogClientViewProp
                   <Link
                     href={articleHref}
                     className="relative h-56 overflow-hidden bg-slate-100 dark:bg-slate-800 block cursor-pointer"
-                    aria-label={article.title[language] || article.title.ar}
+                    aria-label={artTitle}
                   >
                     <img
                       src={article.image}
-                      alt={article.title[language] || article.title.ar}
+                      alt={artTitle}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent" />
 
                     {/* Category Badge */}
                     <div className="absolute top-4 left-4 rtl:left-auto rtl:right-4 bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm text-sky-700 dark:text-sky-300 px-3 py-1 rounded-full text-xs font-bold shadow-sm">
-                      {article.categoryName[language] || article.categoryName.ar}
+                      {artCategory}
                     </div>
 
                     {/* Reading Time */}
@@ -316,11 +342,11 @@ export function BlogClientView({ initialArticles, isLiveWp }: BlogClientViewProp
                     <div>
                       <Link href={articleHref} className="block cursor-pointer">
                         <h2 className="text-lg font-bold text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors leading-snug line-clamp-2">
-                          {article.title[language] || article.title.ar}
+                          {artTitle}
                         </h2>
 
                         <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2 line-clamp-3 leading-relaxed">
-                          {article.excerpt[language] || article.excerpt.ar}
+                          {artExcerpt}
                         </p>
                       </Link>
 
@@ -328,18 +354,18 @@ export function BlogClientView({ initialArticles, isLiveWp }: BlogClientViewProp
                         <div className="flex items-center gap-1.5">
                           <User className="w-3.5 h-3.5 text-sky-500" />
                           <span className="font-semibold text-slate-700 dark:text-slate-200">
-                            {article.author.name[language] || article.author.name.ar}
+                            {artAuthorName}
                           </span>
-                          {article.author.role && (
+                          {artAuthorRole && (
                             <span className="text-slate-400">
-                              ({article.author.role[language] || article.author.role.ar})
+                              ({artAuthorRole})
                             </span>
                           )}
                         </div>
                         <div className="flex items-center gap-1.5">
                           <Building2 className="w-3.5 h-3.5 text-sky-500" />
                           <span className="truncate">
-                            {article.sourceHospital[language] || article.sourceHospital.ar}
+                            {artHospital}
                           </span>
                         </div>
                       </div>

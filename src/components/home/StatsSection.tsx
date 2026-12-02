@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useData } from '@/context/DataContext';
+import { locText } from '@/lib/i18nRoutes';
 import { Users, Building2, Stethoscope } from 'lucide-react';
 
 function parseMetricTarget(rawValue: string): {
@@ -108,13 +109,15 @@ export const StatsSection: React.FC = () => {
         animValues !== null && !animFinished
           ? formatMetricProgress(animValues[0], parsedPatients)
           : rawPatients,
-      label: sections.stats.patientsLabel?.[language] || '',
+      label: locText(sections.stats.patientsLabel, language),
       icon: Users,
       desc:
         language === 'ar'
           ? 'من أكثر من 35 دولة'
           : language === 'fr'
           ? 'Originaires de plus de 35 pays'
+          : language === 'ru'
+          ? 'Из более чем 35 стран'
           : 'From over 35 countries',
     },
     {
@@ -122,13 +125,15 @@ export const StatsSection: React.FC = () => {
         animValues !== null && !animFinished
           ? formatMetricProgress(animValues[1], parsedHospitals)
           : rawHospitals,
-      label: sections.stats.hospitalsLabel?.[language] || '',
+      label: locText(sections.stats.hospitalsLabel, language),
       icon: Building2,
       desc:
         language === 'ar'
           ? 'معتمدة دولياً من JCI'
           : language === 'fr'
           ? 'Accrédités JCI et normes ISO'
+          : language === 'ru'
+          ? 'Аккредитация JCI и ISO'
           : 'JCI & ISO accredited',
     },
     {
@@ -136,13 +141,15 @@ export const StatsSection: React.FC = () => {
         animValues !== null && !animFinished
           ? formatMetricProgress(animValues[2], parsedExperience)
           : rawExperience,
-      label: sections.stats.experienceLabel?.[language] || '',
+      label: locText(sections.stats.experienceLabel, language),
       icon: Stethoscope,
       desc:
         language === 'ar'
           ? 'بأحدث التقنيات الجراحية'
           : language === 'fr'
           ? 'Technologies chirurgicales avancées'
+          : language === 'ru'
+          ? 'Передовая хирургическая помощь'
           : 'Advanced surgical care',
     },
   ];

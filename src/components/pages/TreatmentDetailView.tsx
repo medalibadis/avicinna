@@ -6,7 +6,7 @@ import { useParams } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
 import { useData } from '@/context/DataContext';
 import type { Treatment } from '@/data/treatments';
-import { getLocalizedEntityPath, getLocalizedPath } from '@/lib/i18nRoutes';
+import { getLocalizedEntityPath, getLocalizedPath, locText, locList } from '@/lib/i18nRoutes';
 import {
   HeartPulse,
   Brain,
@@ -73,13 +73,23 @@ export function TreatmentDetailView({
             ? 'لم يتم العثور على التخصص الطبي المطلوب'
             : language === 'fr'
             ? 'Spécialité introuvable'
+            : language === 'ru'
+            ? 'Специализация не найдена'
             : 'Specialty Not Found'}
         </h1>
         <Link
-          href="/treatments"
+          href={getLocalizedPath('/treatments', language)}
           className="inline-flex items-center gap-2 bg-sky-500 text-white font-semibold px-6 py-2.5 rounded-full"
         >
-          <span>{language === 'ar' ? 'العودة لقائمة التخصصات' : 'Back to Treatments'}</span>
+          <span>
+            {language === 'ar'
+              ? 'العودة لقائمة التخصصات'
+              : language === 'fr'
+              ? 'Retour aux spécialités'
+              : language === 'ru'
+              ? 'К списку специализаций'
+              : 'Back to Treatments'}
+          </span>
         </Link>
       </div>
     );
@@ -131,7 +141,28 @@ export function TreatmentDetailView({
       viewDoctorProfile: 'Voir le Profil Médical',
       experienceYears: 'ans d’expérience',
     },
+    ru: {
+      breadcrumbHome: 'Главная',
+      breadcrumbTreatments: 'Медицинские специализации',
+      overviewHeading: 'Клинический обзор',
+      conditionsHeading: 'Лечимые заболевания',
+      proceduresHeading: 'Основные процедуры и хирургические методы',
+      whyTurkeyHeading: 'Почему выбирают Турцию и AVICINNA',
+      doctorsHeading: 'Ведущие профильные специалисты',
+      faqHeading: 'Часто задаваемые вопросы',
+      requestConsultation: 'Запросить смету и консультацию',
+      whatsappBtn: 'Чат в WhatsApp',
+      viewDoctorProfile: 'Профиль врача',
+      experienceYears: 'лет опыта',
+    },
   }[language];
+
+  const treatmentTitle = locText(treatment.title, language);
+  const treatmentShortDesc = locText(treatment.shortDescription, language);
+  const treatmentOverview = locText(treatment.fullOverview, language);
+  const conditionsList = locList(treatment.conditionsTreated, language);
+  const proceduresList = locList(treatment.procedures, language);
+  const whyTurkeyList = locList(treatment.whyTurkey, language);
 
   return (
     <>
@@ -147,7 +178,7 @@ export function TreatmentDetailView({
               {content.breadcrumbTreatments}
             </Link>
             <ArrowIcon className="w-3.5 h-3.5 text-slate-400 dark:text-slate-600" />
-            <span className="text-slate-900 dark:text-white font-semibold">{treatment.title[language]}</span>
+            <span className="text-slate-900 dark:text-white font-semibold">{treatmentTitle}</span>
           </div>
         </div>
 
@@ -156,7 +187,7 @@ export function TreatmentDetailView({
           <div className="relative rounded-3xl overflow-hidden bg-slate-900 text-white min-h-[380px] flex items-center p-8 sm:p-12 shadow-xl border border-slate-800">
             <img
               src={treatment.image}
-              alt={treatment.title[language]}
+              alt={treatmentTitle}
               className="absolute inset-0 w-full h-full object-cover opacity-25"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-900/90 to-transparent rtl:from-slate-950 rtl:via-slate-900/90 rtl:to-transparent" />
@@ -167,11 +198,11 @@ export function TreatmentDetailView({
               </div>
 
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight">
-                {treatment.title[language]}
+                {treatmentTitle}
               </h1>
 
               <p className="text-slate-300 text-base sm:text-lg leading-relaxed">
-                {treatment.shortDescription[language]}
+                {treatmentShortDesc}
               </p>
 
               <div className="pt-4 flex flex-wrap gap-3">
@@ -183,7 +214,11 @@ export function TreatmentDetailView({
                   <span>{content.requestConsultation}</span>
                 </Link>
                 <a
-                  href={`https://wa.me/${phoneClean}?text=${encodeURIComponent(`Information about ${treatment.title.en}`)}`}
+                  href={`https://wa.me/${phoneClean}?text=${encodeURIComponent(
+                    language === 'ru'
+                      ? `Информация о лечении: ${treatmentTitle}`
+                      : `Information about ${treatment.title.en || treatmentTitle}`
+                  )}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   data-wa-source={`treatment-hero-${treatment.slug}`}
@@ -209,7 +244,7 @@ export function TreatmentDetailView({
                   <span>{content.overviewHeading}</span>
                 </h2>
                 <p className="text-slate-600 dark:text-slate-300 leading-relaxed text-sm sm:text-base">
-                  {treatment.fullOverview[language]}
+                  {treatmentOverview}
                 </p>
               </div>
 
@@ -220,7 +255,7 @@ export function TreatmentDetailView({
                   <span>{content.conditionsHeading}</span>
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {treatment.conditionsTreated[language].map((cond, idx) => (
+                  {conditionsList.map((cond, idx) => (
                     <div
                       key={idx}
                       className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-200 font-medium"
@@ -239,7 +274,7 @@ export function TreatmentDetailView({
                   <span>{content.proceduresHeading}</span>
                 </h2>
                 <div className="space-y-4">
-                  {treatment.procedures[language].map((proc, idx) => (
+                  {proceduresList.map((proc, idx) => (
                     <div
                       key={idx}
                       className="p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-white dark:hover:bg-slate-800/80 hover:shadow-md transition-all space-y-1.5"
@@ -251,6 +286,8 @@ export function TreatmentDetailView({
                             ? 'إجراء متاح'
                             : language === 'fr'
                             ? 'Procédure Disponible'
+                            : language === 'ru'
+                            ? 'Доступная процедура'
                             : 'Available Procedure'}
                         </span>
                       </div>
@@ -269,7 +306,7 @@ export function TreatmentDetailView({
                   <span>{content.whyTurkeyHeading}</span>
                 </h2>
                 <div className="space-y-3">
-                  {treatment.whyTurkey[language].map((point, idx) => (
+                  {whyTurkeyList.map((point, idx) => (
                     <div key={idx} className="flex items-start gap-3 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
                       <CheckCircle2 className="w-4 h-4 text-sky-500 dark:text-sky-400 flex-shrink-0 mt-0.5" />
                       <span className="font-medium">{point}</span>
@@ -296,9 +333,9 @@ export function TreatmentDetailView({
                           <button
                             type="button"
                             onClick={() => setActiveFaq(isOpen ? null : idx)}
-                            className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-slate-800 dark:text-slate-200 hover:text-sky-600 dark:hover:text-sky-400 text-sm cursor-pointer"
+                            className="w-full px-5 py-4 text-start flex items-center justify-between gap-4 font-bold text-slate-800 dark:text-slate-200 hover:text-sky-600 dark:hover:text-sky-400 text-sm cursor-pointer"
                           >
-                            <span>{faq.question[language]}</span>
+                            <span>{locText(faq.question, language)}</span>
                             <ChevronDown
                               className={`w-4 h-4 text-slate-400 dark:text-slate-500 transition-transform duration-200 ${
                                 isOpen ? 'rotate-180 text-sky-500 dark:text-sky-400' : ''
@@ -307,7 +344,7 @@ export function TreatmentDetailView({
                           </button>
                           {isOpen && (
                             <div className="px-5 pb-4 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-100 dark:border-slate-800 pt-3">
-                              {faq.answer[language]}
+                              {locText(faq.answer, language)}
                             </div>
                           )}
                         </div>
@@ -328,6 +365,8 @@ export function TreatmentDetailView({
                     ? 'احصل على دراسة مجانية لتقاريرك الطبية وعرض سعر تفصيلي شامل الفندق والمواصلات في إسطنبول.'
                     : language === 'fr'
                     ? 'Bénéficiez d’une étude gratuite de votre dossier et d’un devis clair tout compris avec hébergement et transferts à Istanbul.'
+                    : language === 'ru'
+                    ? 'Получите бесплатную оценку ваших медицинских документов и подробный расчёт с трансфером и размещением в Стамбуле.'
                     : 'Receive a complimentary clinical evaluation and an all-inclusive quote covering accommodation and private transfers in Istanbul.'}
                 </p>
 
@@ -346,6 +385,8 @@ export function TreatmentDetailView({
                         ? `مرحباً، أود الاستفسار عن علاج ${treatment.title.ar} في تركيا.`
                         : language === 'fr'
                         ? `Bonjour, je souhaite des informations sur le traitement ${treatment.title.fr || treatment.title.en} en Turquie.`
+                        : language === 'ru'
+                        ? `Здравствуйте! Я хотел(а) бы узнать о лечении по направлению «${treatmentTitle}» в Турции.`
                         : `Hello, I would like to inquire about ${treatment.title.en} treatment in Turkey.`
                     )}`}
                     target="_blank"
@@ -371,15 +412,15 @@ export function TreatmentDetailView({
                       <div key={doc.id} className="flex items-center gap-3">
                         <img
                           src={doc.image}
-                          alt={doc.name[language]}
+                          alt={locText(doc.name, language)}
                           className="w-14 h-14 rounded-2xl object-cover flex-shrink-0 border border-slate-100 dark:border-slate-800"
                         />
                         <div className="flex-1 min-w-0">
                           <h4 className="font-bold text-slate-900 dark:text-white text-sm truncate">
-                            {doc.name[language]}
+                            {locText(doc.name, language)}
                           </h4>
                           <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                            {doc.hospital[language]}
+                            {locText(doc.hospital, language)}
                           </p>
                           <Link
                             href={getLocalizedEntityPath('doctors', doc, language)}

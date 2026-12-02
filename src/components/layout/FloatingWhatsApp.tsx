@@ -21,6 +21,7 @@ export const FloatingWhatsApp: React.FC = () => {
     ar: 'مرحباً، أود الحصول على استشارة طبية مجانية عبر منصة AVICINNA بخصوص حالتي.',
     en: 'Hello, I would like to request a free medical consultation with the AVICINNA team regarding treatment in Turkey.',
     fr: "Bonjour, je souhaite obtenir une consultation médicale gratuite avec l'équipe AVICINNA concernant des soins en Turquie.",
+    ru: 'Здравствуйте! Я хочу запросить бесплатную медицинскую консультацию команды AVICINNA по лечению в Турции.',
   };
   const message = encodeURIComponent(defaultMsg[language] || defaultMsg.en);
   const whatsappUrl = `https://wa.me/${phoneRaw}?text=${message}`;
@@ -59,6 +60,8 @@ export const FloatingWhatsApp: React.FC = () => {
                     ? 'متصل الآن للمساعدة الطبية الفورية'
                     : language === 'fr'
                     ? 'En ligne pour assistance médicale'
+                    : language === 'ru'
+                    ? 'Онлайн для срочной медицинской помощи'
                     : 'Online for Immediate Assistance'}
                 </p>
               </div>
@@ -82,17 +85,29 @@ export const FloatingWhatsApp: React.FC = () => {
                   ? 'مرحباً بك في أفيسينا الدولية'
                   : language === 'fr'
                   ? 'Bienvenue chez AVICINNA'
+                  : language === 'ru'
+                  ? 'Добро пожаловать в AVICINNA'
                   : 'Welcome to AVICINNA Health'}
               </p>
               {language === 'ar'
                 ? 'فريقنا الطبي جاهز للرد على استفسارك ومراجعة تقاريرك الطبية مجاناً واقتراح أفضل المستشفيات والبروفيسورات المناسبة لحالتك.'
                 : language === 'fr'
                 ? 'Notre équipe médicale est disponible 24/7 sur WhatsApp pour étudier vos rapports médicaux et vous orienter vers les meilleurs spécialistes en Turquie.'
+                : language === 'ru'
+                ? 'Наша медицинская команда на связи 24/7 в WhatsApp: бесплатно изучим ваши выписки и подберём лучшие клиники и профессоров Турции.'
                 : 'Our medical coordinators are available 24/7 on WhatsApp for your free case review and direct guidance to top-tier Turkish hospital faculties.'}
             </div>
 
             <div className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between px-1">
-              <span>{language === 'ar' ? 'الرقم الرسمي:' : language === 'fr' ? 'Ligne officielle :' : 'Official Line:'}</span>
+              <span>
+                {language === 'ar'
+                  ? 'الرقم الرسمي:'
+                  : language === 'fr'
+                  ? 'Ligne officielle :'
+                  : language === 'ru'
+                  ? 'Официальная линия:'
+                  : 'Official Line:'}
+              </span>
               <span className="font-mono font-bold text-slate-800 dark:text-slate-200" dir="ltr">
                 +{phoneRaw}
               </span>

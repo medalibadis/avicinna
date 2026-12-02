@@ -7,19 +7,20 @@ export interface ArticleCategory {
     ar: string;
     en: string;
     fr: string;
+    ru?: string;
   };
 }
 
 export const articleCategories: ArticleCategory[] = [
-  { id: 'cat-all', slug: 'all', name: { ar: 'جميع المقالات', en: 'All Articles', fr: 'Tous les articles' } },
-  { id: 'cat-oncology', slug: 'oncology', name: { ar: 'الأورام والسرطان', en: 'Oncology & Cancer', fr: 'Oncologie & Cancer' } },
-  { id: 'cat-cardiology', slug: 'cardiology', name: { ar: 'الأمراض القلبية', en: 'Cardiology', fr: 'Cardiologie' } },
-  { id: 'cat-diagnostics', slug: 'diagnostics', name: { ar: 'التشخيص الطبي', en: 'Medical Diagnostics', fr: 'Diagnostic Médical' } },
-  { id: 'cat-transplant', slug: 'transplant', name: { ar: 'زراعة الأعضاء', en: 'Organ Transplant', fr: 'Greffe d’Organes' } },
-  { id: 'cat-neurosurgery', slug: 'neurosurgery', name: { ar: 'جراحة الأعصاب والعمود الفقري', en: 'Neurosurgery & Spine', fr: 'Neurochirurgie' } },
-  { id: 'cat-orthopedics', slug: 'orthopedics', name: { ar: 'العظام والمفاصل', en: 'Orthopedics', fr: 'Orthopédie' } },
-  { id: 'cat-dentistry', slug: 'dentistry', name: { ar: 'طب الأسنان', en: 'Dentistry', fr: 'Dentisterie' } },
-  { id: 'cat-medical-tourism', slug: 'medical-tourism', name: { ar: 'السياحة العلاجية', en: 'Medical Tourism', fr: 'Tourisme Médical' } },
+  { id: 'cat-all', slug: 'all', name: { ar: 'جميع المقالات', en: 'All Articles', fr: 'Tous les articles', ru: 'Все статьи' } },
+  { id: 'cat-oncology', slug: 'oncology', name: { ar: 'الأورام والسرطان', en: 'Oncology & Cancer', fr: 'Oncologie & Cancer', ru: 'Онкология и рак' } },
+  { id: 'cat-cardiology', slug: 'cardiology', name: { ar: 'الأمراض القلبية', en: 'Cardiology', fr: 'Cardiologie', ru: 'Кардиология' } },
+  { id: 'cat-diagnostics', slug: 'diagnostics', name: { ar: 'التشخيص الطبي', en: 'Medical Diagnostics', fr: 'Diagnostic Médical', ru: 'Медицинская диагностика' } },
+  { id: 'cat-transplant', slug: 'transplant', name: { ar: 'زراعة الأعضاء', en: 'Organ Transplant', fr: 'Greffe d’Organes', ru: 'Трансплантация органов' } },
+  { id: 'cat-neurosurgery', slug: 'neurosurgery', name: { ar: 'جراحة الأعصاب والعمود الفقري', en: 'Neurosurgery & Spine', fr: 'Neurochirurgie', ru: 'Нейрохирургия и позвоночник' } },
+  { id: 'cat-orthopedics', slug: 'orthopedics', name: { ar: 'العظام والمفاصل', en: 'Orthopedics', fr: 'Orthopédie', ru: 'Ортопедия и суставы' } },
+  { id: 'cat-dentistry', slug: 'dentistry', name: { ar: 'طب الأسنان', en: 'Dentistry', fr: 'Dentisterie', ru: 'Стоматология' } },
+  { id: 'cat-medical-tourism', slug: 'medical-tourism', name: { ar: 'السياحة العلاجية', en: 'Medical Tourism', fr: 'Tourisme Médical', ru: 'Медицинский туризм' } },
 ];
 
 export interface Article {
@@ -30,26 +31,31 @@ export interface Article {
     ar: string;
     en: string;
     fr: string;
+    ru?: string;
   };
   title: {
     ar: string;
     en: string;
     fr: string;
+    ru?: string;
   };
   excerpt: {
     ar: string;
     en: string;
     fr: string;
+    ru?: string;
   };
   content: {
     ar: string[];
     en: string[];
     fr: string[];
+    ru?: string[];
   };
   htmlContent?: {
     ar: string;
     en: string;
     fr: string;
+    ru?: string;
   };
   slugs?: LocalizedSlugs;
   seo?: LocalizedSeo;
@@ -62,12 +68,13 @@ export interface Article {
     ar: string;
     en: string;
     fr: string;
+    ru?: string;
   };
   image: string;
   authorDoctorId?: string;
   author: {
-    name: { ar: string; en: string; fr: string };
-    role: { ar: string; en: string; fr: string };
+    name: { ar: string; en: string; fr: string; ru?: string };
+    role: { ar: string; en: string; fr: string; ru?: string };
   };
   medicalReviewer?: MedicalReviewerInfo;
 }

@@ -32,6 +32,12 @@ const metaByLang: Record<Locale, { title: string; description: string; crumb: st
       'Evidence-based articles authored and medically reviewed by accredited Istanbul specialists across oncology, cardiology, and surgery.',
     crumb: 'Medical Blog',
   },
+  ru: {
+    title: 'Медицинский блог | Руководства по лечению в Турции - AVICINNA',
+    description:
+      'Клинические статьи, проверенные ведущими врачами Стамбула: онкология, кардиология, нейрохирургия и передовые методики.',
+    crumb: 'Медицинский блог',
+  },
 };
 
 export async function generateMetadata({
@@ -89,7 +95,7 @@ export default async function BlogPage({
           {
             '@type': 'ListItem',
             position: 1,
-            name: lang === 'ar' ? 'الرئيسية' : lang === 'fr' ? 'Accueil' : 'Home',
+            name: lang === 'ar' ? 'الرئيسية' : lang === 'fr' ? 'Accueil' : lang === 'ru' ? 'Главная' : 'Home',
             item: `${baseUrl}${getLocalizedPath('/', lang)}`,
           },
           {

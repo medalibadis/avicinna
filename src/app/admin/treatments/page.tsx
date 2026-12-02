@@ -43,14 +43,17 @@ const treatmentsDict = {
     fieldTitleAr: 'اسم التخصص (عربي) *',
     fieldTitleEn: 'اسم التخصص (إنجليزي) *',
     fieldTitleFr: 'اسم التخصص (فرنسي) *',
+    fieldTitleRu: 'اسم التخصص (روسي)',
     fieldCoverImage: 'صورة التخصص أو الغلاف *',
     fieldCoverHelper: 'يمكنك رفع صورة من جهازك، أو اختيارها من المعرض، أو إدخال رابط مباشر.',
     fieldShortDescAr: 'الوصف الموجز (عربي)',
     fieldShortDescEn: 'الوصف الموجز (إنجليزي)',
     fieldShortDescFr: 'الوصف الموجز (فرنسي)',
+    fieldShortDescRu: 'الوصف الموجز (روسي)',
     fieldOverviewAr: 'النظرة الطبية الشاملة (عربي)',
     fieldOverviewEn: 'النظرة الطبية الشاملة (إنجليزي)',
     fieldOverviewFr: 'النظرة الطبية الشاملة (فرنسي)',
+    fieldOverviewRu: 'النظرة الطبية الشاملة (روسي)',
     fieldConditions: 'الحالات المرضية المعالجة (مفصولة بفاصلة)',
     fieldWhyTurkey: 'لماذا تركيا لهذا التخصص؟ (مفصولة بفاصلة)',
     cancelBtn: 'إلغاء',
@@ -76,14 +79,17 @@ const treatmentsDict = {
     fieldTitleAr: 'Specialty Name (Arabic) *',
     fieldTitleEn: 'Specialty Name (English) *',
     fieldTitleFr: 'Specialty Name (French) *',
+    fieldTitleRu: 'Specialty Name (Russian)',
     fieldCoverImage: 'Cover Image *',
     fieldCoverHelper: 'Upload an image from your device, choose from media gallery, or paste a URL.',
     fieldShortDescAr: 'Short Description (Arabic)',
     fieldShortDescEn: 'Short Description (English)',
     fieldShortDescFr: 'Short Description (French)',
+    fieldShortDescRu: 'Short Description (Russian)',
     fieldOverviewAr: 'Full Clinical Overview (Arabic)',
     fieldOverviewEn: 'Full Clinical Overview (English)',
     fieldOverviewFr: 'Full Clinical Overview (French)',
+    fieldOverviewRu: 'Full Clinical Overview (Russian)',
     fieldConditions: 'Treated Conditions (comma-separated)',
     fieldWhyTurkey: 'Why Turkey for this Treatment? (comma-separated)',
     cancelBtn: 'Cancel',
@@ -109,14 +115,17 @@ const treatmentsDict = {
     fieldTitleAr: 'Nom du soin (Arabe) *',
     fieldTitleEn: 'Nom du soin (Anglais) *',
     fieldTitleFr: 'Nom du soin (Français) *',
+    fieldTitleRu: 'Nom du soin (Russe)',
     fieldCoverImage: 'Image de Couverture *',
     fieldCoverHelper: 'Téléchargez une image locale, choisissez depuis la galerie ou collez un lien direct.',
     fieldShortDescAr: 'Description courte (Arabe)',
     fieldShortDescEn: 'Description courte (Anglais)',
     fieldShortDescFr: 'Description courte (Français)',
+    fieldShortDescRu: 'Description courte (Russe)',
     fieldOverviewAr: 'Aperçu clinique complet (Arabe)',
     fieldOverviewEn: 'Aperçu clinique complet (Anglais)',
     fieldOverviewFr: 'Aperçu clinique complet (Français)',
+    fieldOverviewRu: 'Aperçu clinique complet (Russe)',
     fieldConditions: 'Pathologies prises en charge (séparées par une virgule)',
     fieldWhyTurkey: 'Pourquoi la Turquie pour ce soin ? (séparées par une virgule)',
     cancelBtn: 'Annuler',
@@ -125,6 +134,42 @@ const treatmentsDict = {
     deleteConfirm: (name: string) => `Êtes-vous sûr de vouloir supprimer le soin : ${name} ?`,
     noResults: 'Aucun soin médical ne correspond à votre recherche.',
   },
+  ru: {
+    badge: 'Медицинские направления',
+    pageTitle: 'Управление направлениями и операциями',
+    pageSubtitle: 'Добавляйте и обновляйте клинические отделения, хирургические операции, показания и переводы.',
+    addBtn: 'Добавить направление',
+    searchPlaceholder: 'Поиск по направлению, операции или описанию...',
+    proceduresCount: 'хирургических процедур',
+    conditionsCount: 'заболеваний',
+    editBtn: 'Изменить',
+    deleteBtn: 'Удалить',
+    modalTitleAdd: 'Добавить новое направление',
+    modalTitleEdit: 'Редактировать направление',
+    modalSubtitleAdd: 'Заполните данные на 4 языках для пациентов и SEO.',
+    modalSubtitleEdit: 'Обновите процедуры, технологии и многоязычный контент.',
+    fieldTitleAr: 'Название (араб.) *',
+    fieldTitleEn: 'Название (англ.) *',
+    fieldTitleFr: 'Название (франц.) *',
+    fieldTitleRu: 'Название (рус.)',
+    fieldCoverImage: 'Обложка *',
+    fieldCoverHelper: 'Загрузите файл с устройства или вставьте прямую ссылку.',
+    fieldShortDescAr: 'Краткое описание (араб.)',
+    fieldShortDescEn: 'Краткое описание (англ.)',
+    fieldShortDescFr: 'Краткое описание (франц.)',
+    fieldShortDescRu: 'Краткое описание (рус.)',
+    fieldOverviewAr: 'Полный обзор (араб.)',
+    fieldOverviewEn: 'Полный обзор (англ.)',
+    fieldOverviewFr: 'Полный обзор (франц.)',
+    fieldOverviewRu: 'Полный обзор (рус.)',
+    fieldConditions: 'Показания к лечению (через запятую)',
+    fieldWhyTurkey: 'Почему Турция? (через запятую)',
+    cancelBtn: 'Отмена',
+    saveBtn: 'Сохранить изменения',
+    createBtn: 'Создать направление',
+    deleteConfirm: (name: string) => `Удалить направление: ${name}?`,
+    noResults: 'Ничего не найдено по вашему запросу.',
+  },
 };
 
 function AdminTreatmentsContent() {
@@ -132,7 +177,7 @@ function AdminTreatmentsContent() {
   const { language, direction } = useLanguage();
   const searchParams = useSearchParams();
 
-  const langKey = language === 'ar' || language === 'en' || language === 'fr' ? language : 'ar';
+  const langKey = language === 'ar' || language === 'en' || language === 'fr' || language === 'ru' ? language : 'ar';
   const d = treatmentsDict[langKey];
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -144,19 +189,22 @@ function AdminTreatmentsContent() {
   const [titleAr, setTitleAr] = useState('');
   const [titleEn, setTitleEn] = useState('');
   const [titleFr, setTitleFr] = useState('');
+  const [titleRu, setTitleRu] = useState('');
   const [shortDescAr, setShortDescAr] = useState('');
   const [shortDescEn, setShortDescEn] = useState('');
   const [shortDescFr, setShortDescFr] = useState('');
+  const [shortDescRu, setShortDescRu] = useState('');
   const [fullOverviewAr, setFullOverviewAr] = useState('');
   const [fullOverviewEn, setFullOverviewEn] = useState('');
   const [fullOverviewFr, setFullOverviewFr] = useState('');
+  const [fullOverviewRu, setFullOverviewRu] = useState('');
   const [imageUrl, setImageUrl] = useState(
     'https://images.unsplash.com/photo-1579684385127-1ef15d508118?q=80&w=1200&auto=format&fit=crop'
   );
   const [conditionsRaw, setConditionsRaw] = useState('');
   const [whyTurkeyRaw, setWhyTurkeyRaw] = useState('');
-  const [slugs, setSlugs] = useState<LocalizedSlugs>({ ar: '', fr: '', en: '' });
-  const [seo, setSeo] = useState<LocalizedSeo>({ ar: {}, fr: {}, en: {} });
+  const [slugs, setSlugs] = useState<LocalizedSlugs>({ ar: '', fr: '', en: '', ru: '' });
+  const [seo, setSeo] = useState<LocalizedSeo>({ ar: {}, fr: {}, en: {}, ru: {} });
 
   // Deep-linking from search bar
   const targetEditId = searchParams.get('edit') || searchParams.get('id');
@@ -185,17 +233,20 @@ function AdminTreatmentsContent() {
     setTitleAr('');
     setTitleEn('');
     setTitleFr('');
+    setTitleRu('');
     setShortDescAr('أحدث الحلول الطبية والجراحية في إسطنبول تحت إشراف نخبة الأطباء.');
     setShortDescEn('Advanced surgical procedures and therapies in Istanbul led by top faculty.');
     setShortDescFr('Procédures chirurgicales et thérapeutiques de pointe à Istanbul.');
+    setShortDescRu('Передовые хирургические методы и протоколы лечения в Стамбуле под руководством ведущих врачей.');
     setFullOverviewAr('قسم متكامل مجهز بأحدث التقنيات الجراحية والمجالس الطبية الاستشارية.');
     setFullOverviewEn('Comprehensive department equipped with state-of-the-art surgical technology.');
     setFullOverviewFr('Département d’excellence équipé des technologies chirurgicales de dernière génération.');
+    setFullOverviewRu('Профильное отделение, оснащённое современными хирургическими технологиями и консилиумом специалистов.');
     setImageUrl('https://images.unsplash.com/photo-1579684385127-1ef15d508118?q=80&w=1200&auto=format&fit=crop');
     setConditionsRaw('الحالات المتقدمة, التشخيص الدقيق, الرعاية المتكاملة');
     setWhyTurkeyRaw('مستشفيات معتمدة دولياً JCI, فرق جراحية متعددة التخصصات, تقنيات تشخيص وعلاج حديثة');
-    setSlugs({ ar: '', fr: '', en: '' });
-    setSeo({ ar: {}, fr: {}, en: {} });
+    setSlugs({ ar: '', fr: '', en: '', ru: '' });
+    setSeo({ ar: {}, fr: {}, en: {}, ru: {} });
     setModalOpen(true);
   };
 
@@ -204,12 +255,15 @@ function AdminTreatmentsContent() {
     setTitleAr(t.title?.ar || '');
     setTitleEn(t.title?.en || '');
     setTitleFr(t.title?.fr || t.title?.en || '');
+    setTitleRu(t.title?.ru || '');
     setShortDescAr(t.shortDescription?.ar || '');
     setShortDescEn(t.shortDescription?.en || '');
     setShortDescFr(t.shortDescription?.fr || t.shortDescription?.en || '');
+    setShortDescRu(t.shortDescription?.ru || '');
     setFullOverviewAr(t.fullOverview?.ar || '');
     setFullOverviewEn(t.fullOverview?.en || '');
     setFullOverviewFr(t.fullOverview?.fr || t.fullOverview?.en || '');
+    setFullOverviewRu(t.fullOverview?.ru || '');
     setImageUrl(t.image);
     setConditionsRaw(t.conditionsTreated?.ar?.join(', ') || '');
     setWhyTurkeyRaw(t.whyTurkey?.ar?.join(', ') || '');
@@ -217,11 +271,13 @@ function AdminTreatmentsContent() {
       ar: t.slugs?.ar || t.slug,
       fr: t.slugs?.fr || t.slug,
       en: t.slugs?.en || t.slug,
+      ru: t.slugs?.ru || t.slug,
     });
     setSeo({
       ar: t.seo?.ar || {},
       fr: t.seo?.fr || {},
       en: t.seo?.en || {},
+      ru: t.seo?.ru || {},
     });
     setModalOpen(true);
   };
@@ -234,7 +290,7 @@ function AdminTreatmentsContent() {
     const parsedWhy = whyTurkeyRaw.split(',').map((s) => s.trim()).filter(Boolean);
     const baseSlug = editingTreatment
       ? editingTreatment.slug
-      : slugs.en || slugs.fr || slugs.ar || slugifyText(titleEn) || `treat-${Date.now()}`;
+      : slugs.en || slugs.fr || slugs.ru || slugs.ar || slugifyText(titleEn) || `treat-${Date.now()}`;
 
     const payload: Treatment = {
       id: editingTreatment ? editingTreatment.id : `treat-${Date.now()}`,
@@ -243,6 +299,7 @@ function AdminTreatmentsContent() {
         ar: (slugs.ar || '').trim() || baseSlug,
         fr: (slugs.fr || '').trim() || baseSlug,
         en: (slugs.en || '').trim() || baseSlug,
+        ru: (slugs.ru || '').trim() || baseSlug,
       },
       seo,
       updatedAt: new Date().toISOString(),
@@ -250,34 +307,40 @@ function AdminTreatmentsContent() {
         ar: titleAr,
         en: titleEn,
         fr: titleFr || titleEn,
+        ru: titleRu || titleEn,
       },
       shortDescription: {
         ar: shortDescAr,
         en: shortDescEn,
         fr: shortDescFr || shortDescEn,
+        ru: shortDescRu || shortDescEn,
       },
       fullOverview: {
         ar: fullOverviewAr,
         en: fullOverviewEn || fullOverviewAr,
         fr: fullOverviewFr || fullOverviewEn || fullOverviewAr,
+        ru: fullOverviewRu || fullOverviewEn || fullOverviewAr,
       },
       image: imageUrl,
       iconName: editingTreatment?.iconName || 'Activity',
       featured: true,
       conditionsTreated: {
         ar: parsedConditions,
-        en: parsedConditions,
-        fr: parsedConditions,
+        en: editingTreatment?.conditionsTreated?.en || parsedConditions,
+        fr: editingTreatment?.conditionsTreated?.fr || parsedConditions,
+        ru: editingTreatment?.conditionsTreated?.ru || parsedConditions,
       },
       procedures: editingTreatment ? editingTreatment.procedures : {
         ar: [{ name: 'الفحص والاستشارة الدقيقة', desc: 'تقييم شامل للحالة قبل الجراحة.' }],
         en: [{ name: 'Detailed Clinical Consultation', desc: 'Pre-op diagnostic assessment.' }],
         fr: [{ name: 'Consultation Préopératoire', desc: 'Évaluation clinique complète.' }],
+        ru: [{ name: 'Предоперационная консультация', desc: 'Комплексная диагностика перед вмешательством.' }],
       },
       whyTurkey: {
         ar: parsedWhy,
-        en: parsedWhy,
-        fr: parsedWhy,
+        en: editingTreatment?.whyTurkey?.en || parsedWhy,
+        fr: editingTreatment?.whyTurkey?.fr || parsedWhy,
+        ru: editingTreatment?.whyTurkey?.ru || parsedWhy,
       },
       faqs: editingTreatment ? editingTreatment.faqs : [],
       doctorIds: editingTreatment ? editingTreatment.doctorIds : [],
@@ -295,19 +358,19 @@ function AdminTreatmentsContent() {
   const { confirm } = useConfirmDialog();
 
   const handleDelete = async (t: Treatment) => {
-    const tName = t.title[langKey] || t.title.ar;
+    const tName = t.title[langKey] || t.title.en || t.title.ar;
     const ok = await confirm({
-      title: langKey === 'ar' ? 'تأكيد حذف التخصص الطبي' : 'Delete Clinical Specialty',
+      title: langKey === 'ar' ? 'تأكيد حذف التخصص الطبي' : langKey === 'ru' ? 'Удалить направление' : 'Delete Clinical Specialty',
       message: d.deleteConfirm(tName),
       itemName: tName,
       variant: 'danger',
       icon: 'trash',
-      confirmText: langKey === 'ar' ? 'نعم، احذف التخصص' : 'Delete Treatment',
+      confirmText: langKey === 'ar' ? 'نعم، احذف التخصص' : langKey === 'ru' ? 'Удалить' : 'Delete Treatment',
     });
 
     if (ok) {
       deleteTreatment(t.id);
-      toast.success(langKey === 'ar' ? `تم حذف ${tName} بنجاح` : `Deleted ${tName} successfully.`);
+      toast.success(langKey === 'ar' ? `تم حذف ${tName} بنجاح` : langKey === 'ru' ? `Направление «${tName}» удалено.` : `Deleted ${tName} successfully.`);
     }
   };
 
@@ -318,8 +381,10 @@ function AdminTreatmentsContent() {
       item.title.ar?.toLowerCase().includes(q) ||
       item.title.en?.toLowerCase().includes(q) ||
       item.title.fr?.toLowerCase().includes(q) ||
+      item.title.ru?.toLowerCase().includes(q) ||
       item.shortDescription.ar?.toLowerCase().includes(q) ||
-      item.shortDescription.en?.toLowerCase().includes(q)
+      item.shortDescription.en?.toLowerCase().includes(q) ||
+      item.shortDescription.ru?.toLowerCase().includes(q)
     );
   });
 
@@ -482,8 +547,8 @@ function AdminTreatmentsContent() {
 
             <form onSubmit={handleFormSubmit} className="flex-1 flex flex-col min-h-0 overflow-hidden">
               <div className="flex-1 overflow-y-auto overflow-x-hidden overscroll-contain p-5 sm:p-6 space-y-4">
-              {/* Trilingual Title Fields */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {/* 4-Language Title Fields */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                     {d.fieldTitleAr}
@@ -523,6 +588,18 @@ function AdminTreatmentsContent() {
                     className="w-full bg-slate-50/70 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white outline-none dir-ltr transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500"
                   />
                 </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    {d.fieldTitleRu}
+                  </label>
+                  <input
+                    type="text"
+                    value={titleRu}
+                    onChange={(e) => setTitleRu(e.target.value)}
+                    placeholder="Сердечно-сосудистая хирургия"
+                    className="w-full bg-slate-50/70 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white outline-none dir-ltr transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                  />
+                </div>
               </div>
 
               <ImageUploadField
@@ -534,7 +611,7 @@ function AdminTreatmentsContent() {
                 helperText={d.fieldCoverHelper}
               />
 
-              {/* Trilingual Short Descriptions */}
+              {/* Multilingual Short Descriptions */}
               <div className="space-y-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
@@ -547,7 +624,7 @@ function AdminTreatmentsContent() {
                     className="w-full bg-slate-50/70 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500"
                   />
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                       {d.fieldShortDescEn}
@@ -570,6 +647,17 @@ function AdminTreatmentsContent() {
                       className="w-full bg-slate-50/70 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white outline-none dir-ltr transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500"
                     />
                   </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                      {d.fieldShortDescRu}
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={shortDescRu}
+                      onChange={(e) => setShortDescRu(e.target.value)}
+                      className="w-full bg-slate-50/70 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white outline-none dir-ltr transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                    />
+                  </div>
                 </div>
               </div>
 
@@ -586,7 +674,7 @@ function AdminTreatmentsContent() {
                     className="w-full bg-slate-50/70 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500"
                   />
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                       {d.fieldOverviewEn}
@@ -606,6 +694,17 @@ function AdminTreatmentsContent() {
                       rows={2}
                       value={fullOverviewFr}
                       onChange={(e) => setFullOverviewFr(e.target.value)}
+                      className="w-full bg-slate-50/70 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white outline-none dir-ltr transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                      {d.fieldOverviewRu}
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={fullOverviewRu}
+                      onChange={(e) => setFullOverviewRu(e.target.value)}
                       className="w-full bg-slate-50/70 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white outline-none dir-ltr transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500"
                     />
                   </div>
@@ -639,11 +738,11 @@ function AdminTreatmentsContent() {
               <EntitySeoPanel
                 key={editingTreatment?.id || 'new-treatment'}
                 sectionPrefix="treatments"
-                baseSlug={editingTreatment?.slug || slugifyText(titleEn || titleFr || titleAr) || 'new-treatment'}
+                baseSlug={editingTreatment?.slug || slugifyText(titleEn || titleFr || titleRu || titleAr) || 'new-treatment'}
                 slugs={slugs}
                 seo={seo}
-                fallbackTitle={{ ar: titleAr, en: titleEn, fr: titleFr }}
-                fallbackDesc={{ ar: shortDescAr, en: shortDescEn, fr: shortDescFr }}
+                fallbackTitle={{ ar: titleAr, en: titleEn, fr: titleFr, ru: titleRu }}
+                fallbackDesc={{ ar: shortDescAr, en: shortDescEn, fr: shortDescFr, ru: shortDescRu }}
                 onChangeSlugs={setSlugs}
                 onChangeSeo={setSeo}
               />

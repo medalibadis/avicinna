@@ -11,6 +11,7 @@ interface StatusOption {
     ar: string;
     en: string;
     fr: string;
+    ru: string;
   };
   dotColor: string;
   badgeBg: string;
@@ -26,6 +27,7 @@ const statusOptions: StatusOption[] = [
       ar: 'طلب جديد',
       en: 'New Lead',
       fr: 'Nouvelle demande',
+      ru: 'Новая заявка',
     },
     dotColor: 'bg-rose-500',
     badgeBg: 'bg-rose-50 dark:bg-rose-950/40',
@@ -39,6 +41,7 @@ const statusOptions: StatusOption[] = [
       ar: 'قيد المراجعة',
       en: 'In Review',
       fr: 'En cours d’examen',
+      ru: 'На рассмотрении',
     },
     dotColor: 'bg-amber-500',
     badgeBg: 'bg-amber-50 dark:bg-amber-950/40',
@@ -52,6 +55,7 @@ const statusOptions: StatusOption[] = [
       ar: 'تم التواصل',
       en: 'Contacted',
       fr: 'Contacté',
+      ru: 'Связались',
     },
     dotColor: 'bg-sky-500',
     badgeBg: 'bg-sky-50 dark:bg-sky-950/40',
@@ -65,6 +69,7 @@ const statusOptions: StatusOption[] = [
       ar: 'تم الحجز',
       en: 'Scheduled',
       fr: 'Rendez-vous fixé',
+      ru: 'Записан',
     },
     dotColor: 'bg-emerald-500',
     badgeBg: 'bg-emerald-50 dark:bg-emerald-950/40',
@@ -86,12 +91,14 @@ export function StatusDropdown({ currentStatus, onStatusChange }: StatusDropdown
 
   const currentOption = statusOptions.find((opt) => opt.value === currentStatus) || statusOptions[0];
   const CurrentIcon = currentOption.icon;
-  const langKey = language === 'ar' || language === 'en' || language === 'fr' ? language : 'ar';
+  const langKey =
+    language === 'ar' || language === 'en' || language === 'fr' || language === 'ru' ? language : 'ar';
 
   const popoverHeader = {
     ar: 'تحديث حالة الطلب',
     en: 'Update Lead Status',
     fr: 'Modifier le statut',
+    ru: 'Изменить статус заявки',
   }[langKey];
 
   useEffect(() => {

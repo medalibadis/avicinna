@@ -7,22 +7,26 @@ export interface HospitalPartner {
     ar: string;
     en: string;
     fr: string;
+    ru?: string;
   };
   type: {
     ar: string;
     en: string;
     fr: string;
+    ru?: string;
   };
   city: {
     ar: string;
     en: string;
     fr: string;
+    ru?: string;
   };
   cityCategory: 'istanbul-asia' | 'istanbul-europe' | 'ankara' | 'kocaeli';
   address: {
     ar: string;
     en: string;
     fr: string;
+    ru?: string;
   };
   accreditation: string;
   accreditationBadge: 'JCI' | 'LEED' | 'ISO' | 'ACADEMIC';
@@ -30,6 +34,7 @@ export interface HospitalPartner {
     ar: string;
     en: string;
     fr: string;
+    ru?: string;
   };
   image: string;
   gallery?: string[];
@@ -43,6 +48,7 @@ export interface HospitalPartner {
     ar: string[];
     en: string[];
     fr: string[];
+    ru?: string[];
   };
   specialties: string[]; // Specialty slugs matching treatments/doctors
   rating: number;

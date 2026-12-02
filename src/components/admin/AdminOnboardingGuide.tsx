@@ -39,27 +39,32 @@ export const GLOBAL_ADMIN_TOUR_STEPS: GlobalTourStep[] = [
       fr: 'Étape 1 sur 5 • Recherche & Commandes Rapides',
       en: 'Step 1 of 5 • Fast Navigation & Actions',
       ar: 'الخطوة 1 من 5 • البحث السريع والأوامر الفورية',
+      ru: 'Шаг 1 из 5 • Быстрый поиск и команды',
     },
     title: {
       fr: 'Recherche Globale & Palette d’Actions (⌘K)',
       en: 'Global Search & Command Palette (⌘K)',
       ar: 'البحث الشامل ولوحة الأوامر السريعة (⌘K)',
+      ru: 'Глобальный поиск и палитра команд (⌘K)',
     },
     description: {
       fr: 'Appuyez sur Ctrl+K (ou ⌘K) n’importe où pour localiser un patient, un chirurgien ou un hôpital en un instant.',
       en: 'Press Ctrl+K (or ⌘K) anywhere to instantly locate any patient, surgeon, hospital, or trigger rapid actions.',
       ar: 'اضغط على Ctrl+K في أي وقت للوصول الفوري إلى المرضى، الأطباء، والمستشفيات الشريكة دون مغادرة الصفحة.',
+      ru: 'Нажмите Ctrl+K (или ⌘K) на любой странице, чтобы мгновенно найти пациента, врача, клинику или команду.',
     },
     actionHint: {
       fr: 'Cliquez ici ou tapez ⌘K pour ouvrir la barre de commande',
       en: 'Click here or press ⌘K to open the instant command bar',
       ar: 'انقر هنا أو اضغط ⌘K لفتح شريط الأوامر المباشر',
+      ru: 'Нажмите здесь или Ctrl+K, чтобы открыть панель команд',
     },
     shortcut: '⌘K',
     targetButtonLabel: {
       fr: 'Recherche ⌘K',
       en: 'Search ⌘K',
       ar: 'بحث سريع ⌘K',
+      ru: 'Поиск ⌘K',
     },
   },
   {
@@ -68,27 +73,32 @@ export const GLOBAL_ADMIN_TOUR_STEPS: GlobalTourStep[] = [
     badge: {
       fr: 'Étape 2 sur 5 • Moteur Multilingue Synchrone',
       en: 'Step 2 of 5 • Multilingual Sync Engine',
-      ar: 'الخطوة 2 من 5 • المزامنة الثلاثية الفورية',
+      ar: 'الخطوة 2 من 5 • المزامنة متعددة اللغات',
+      ru: 'Шаг 2 из 5 • Мультиязычная синхронизация',
     },
     title: {
-      fr: 'Synchronisation Immédiate (AR • FR • EN)',
-      en: 'Instant Multilingual Switch (AR • FR • EN)',
-      ar: 'التبديل والمزامنة بين اللغات (عربي • إنجليزي • فرنسي)',
+      fr: 'Synchronisation Immédiate (AR • FR • EN • RU)',
+      en: 'Instant Multilingual Switch (AR • FR • EN • RU)',
+      ar: 'التبديل والمزامنة بين اللغات (AR • FR • EN • RU)',
+      ru: 'Мгновенное переключение (AR • FR • EN • RU)',
     },
     description: {
-      fr: 'Basculez l’interface dans votre langue. Toutes les modifications sont synchronisées automatiquement via IA dans les 3 langues.',
-      en: 'Toggle the interface into your preferred language. All edits written once can be synchronized across all 3 languages via AI.',
-      ar: 'بدّل لغة العرض بنقرة واحدة، واستخدم محرك الذكاء الاصطناعي لمزامنة المحتوى في اللغات الثلاث تلقائياً.',
+      fr: 'Basculez l’interface dans votre langue. Toutes les modifications sont synchronisées automatiquement via IA dans les 4 langues.',
+      en: 'Toggle the interface into your preferred language. All edits written once can be synchronized across all 4 languages via AI.',
+      ar: 'بدّل لغة العرض بنقرة واحدة، واستخدم محرك الذكاء الاصطناعي لمزامنة المحتوى في اللغات الأربع تلقائياً.',
+      ru: 'Переключайте интерфейс на нужный язык. Все изменения можно синхронизировать на все 4 языка в 1 клик с помощью ИИ.',
     },
     actionHint: {
-      fr: 'Sélectionnez FR, AR ou EN pour adapter toute la plateforme',
-      en: 'Select FR, AR, or EN to switch the entire platform direction and locale',
+      fr: 'Sélectionnez FR, AR, EN ou RU pour adapter toute la plateforme',
+      en: 'Select FR, AR, EN, or RU to switch the entire platform direction and locale',
       ar: 'اختر اللغة المناسبة لضبط اتجاه الواجهة والترجمة',
+      ru: 'Выберите FR, AR, EN или RU для смены языка панели',
     },
     targetButtonLabel: {
       fr: 'Sélecteur de Langue',
       en: 'Language Switcher',
       ar: 'مبدل اللغات',
+      ru: 'Выбор языка',
     },
   },
   {
@@ -98,26 +108,31 @@ export const GLOBAL_ADMIN_TOUR_STEPS: GlobalTourStep[] = [
       fr: 'Étape 3 sur 5 • Ergonomie & Confort Visuel',
       en: 'Step 3 of 5 • Ergonomics & Ambiance Modes',
       ar: 'الخطوة 3 من 5 • الراحة البصرية والوضع النهاري والليلي',
+      ru: 'Шаг 3 из 5 • Светлая и тёмная темы',
     },
     title: {
       fr: 'Mode Nuit Obsidienne & Mode Jour Clinique',
       en: 'Obsidian Night & Clinical Daylight Modes',
       ar: 'الوضع الليلي المريح والوضع النهاري الطبي',
+      ru: 'Ночной и дневной режимы интерфейса',
     },
     description: {
       fr: 'Passez du mode Jour apaisant au mode Nuit haute-précision avec une animation circulaire fluide et zéro scintillement.',
       en: 'Transition seamlessly between calming Daylight and high-contrast Obsidian Night mode with fluid liquid reveal.',
       ar: 'بدّل بسلاسة بين الوضع النهاري المريح والوضع الليلي الطبي عالي الدقة دون أي وميض أو تأخير.',
+      ru: 'Плавно переключайтесь между спокойной дневной и контрастной ночной темой без мерцания.',
     },
     actionHint: {
       fr: 'Cliquez sur l’orbe céleste pour inverser le thème en douceur',
       en: 'Click the celestial orb to trigger the liquid theme reveal',
       ar: 'انقر على الزر الدائري للتبديل بين الوضعين',
+      ru: 'Нажмите на переключатель для смены темы оформления',
     },
     targetButtonLabel: {
       fr: 'Switch Jour / Nuit',
       en: 'Day / Night Switch',
       ar: 'مفتاح الوضع الليلي',
+      ru: 'День / Ночь',
     },
   },
   {
@@ -127,27 +142,32 @@ export const GLOBAL_ADMIN_TOUR_STEPS: GlobalTourStep[] = [
       fr: 'Étape 4 sur 5 • Actions Clés & Sauvegarde',
       en: 'Step 4 of 5 • Primary Actions & Save',
       ar: 'الخطوة 4 من 5 • الإجراءات النشطة وحفظ التغييرات',
+      ru: 'Шаг 4 из 5 • Основные действия и сохранение',
     },
     title: {
       fr: 'Enregistrement & Actions Principales',
       en: 'Instant Save & Page Primary Actions',
       ar: 'حفظ التعديلات والإجراءات النشطة على الصفحة',
+      ru: 'Мгновенное сохранение и ключевые действия',
     },
     description: {
       fr: 'Enregistrez vos modifications en direct ou ajoutez de nouvelles entités médicales validées en temps réel.',
       en: 'Persist your edits in real time or create newly accredited medical entries with instant live validation.',
       ar: 'احفظ كافة التعديلات المدخلة أو أضف عناصر جديدة بنقرة واحدة مع التحقق الفوري في قاعدة البيانات.',
+      ru: 'Сохраняйте изменения или добавляйте новые клиники, врачей и статьи с мгновенной проверкой в базе.',
     },
     actionHint: {
       fr: 'Cliquez pour enregistrer ou ajouter un élément',
       en: 'Click here to save changes or create a new entry',
       ar: 'انقر على هذا الزر لحفظ التغييرات أو إضافة عنصر جديد',
+      ru: 'Нажмите для сохранения или добавления новой записи',
     },
     shortcut: '⌘S',
     targetButtonLabel: {
       fr: 'Action Principale',
       en: 'Primary Action',
       ar: 'الإجراء الرئيسي',
+      ru: 'Главное действие',
     },
   },
   {
@@ -157,27 +177,32 @@ export const GLOBAL_ADMIN_TOUR_STEPS: GlobalTourStep[] = [
       fr: 'Étape 5 sur 5 • Pôles & Répertoires Médicaux',
       en: 'Step 5 of 5 • Medical Registries & Sections',
       ar: 'الخطوة 5 من 5 • السجلات والأقسام الطبية',
+      ru: 'Шаг 5 из 5 • Справочники и разделы',
     },
     title: {
       fr: 'Gestion Complète des Établissements & Chirurgiens',
       en: 'Complete Hospital & Surgeon Registries',
       ar: 'إدارة المستشفيات الشريكة والأطباء والاستشارات',
+      ru: 'Управление клиниками, врачами и заявками',
     },
     description: {
       fr: 'Basculez entre le centre de triage, les hôpitaux certifiés JCI, l’annuaire des spécialistes et l’éditeur CMS.',
       en: 'Switch between patient intake triage, JCI-accredited partner hospitals, surgeon rosters, and homepage CMS sections.',
       ar: 'تنقل بسهولة بين لوحة المتابعة، شبكة المستشفيات المعتمدة، كادر الأطباء، وإدارة محتوى الموقع.',
+      ru: 'Переключайтесь между заявками пациентов, клиниками JCI, каталогом врачей и редактором разделов.',
     },
     actionHint: {
       fr: 'Utilisez la barre latérale pour naviguer dans tous les répertoires',
       en: 'Use the sidebar to explore and manage all medical directories',
       ar: 'استخدم القائمة الجانبية للتنقل بين كافة الأدلة الطبية',
+      ru: 'Используйте боковое меню для перехода ко всем разделам CMS',
     },
     shortcut: '⌘B',
     targetButtonLabel: {
       fr: 'Menu Latéral',
       en: 'Sidebar Navigation',
       ar: 'القائمة الجانبية',
+      ru: 'Боковое меню',
     },
   },
 ];
@@ -606,11 +631,15 @@ export function LiveSpotlightTour({
                       ? 'Déclenché !'
                       : locale === 'ar'
                       ? 'تم التفعيل !'
+                      : locale === 'ru'
+                      ? 'Готово!'
                       : 'Triggered!'
                     : locale === 'fr'
                     ? 'Tester'
                     : locale === 'ar'
                     ? 'تجربة الزر'
+                    : locale === 'ru'
+                    ? 'Проверить'
                     : 'Try Live'}
                 </span>
               </button>
@@ -644,7 +673,7 @@ export function LiveSpotlightTour({
                   className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
                 >
                   {isRtl ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
-                  <span>{locale === 'fr' ? 'Précédent' : locale === 'ar' ? 'السابق' : 'Previous'}</span>
+                  <span>{locale === 'fr' ? 'Précédent' : locale === 'ar' ? 'السابق' : locale === 'ru' ? 'Назад' : 'Previous'}</span>
                 </button>
               )}
 
@@ -654,7 +683,7 @@ export function LiveSpotlightTour({
                   onClick={() => setCurrentIdx((i) => Math.min(steps.length - 1, i + 1))}
                   className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-gradient-to-r from-sky-600 to-teal-600 hover:from-sky-700 hover:to-teal-700 text-white text-xs font-bold shadow-sm shadow-sky-600/20 cursor-pointer"
                 >
-                  <span>{locale === 'fr' ? 'Suivant' : locale === 'ar' ? 'التالي' : 'Next'}</span>
+                  <span>{locale === 'fr' ? 'Suivant' : locale === 'ar' ? 'التالي' : locale === 'ru' ? 'Далее' : 'Next'}</span>
                   {isRtl ? <ChevronLeft className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
                 </button>
               ) : (
@@ -664,7 +693,7 @@ export function LiveSpotlightTour({
                   className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm shadow-emerald-600/20 cursor-pointer"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>{locale === 'fr' ? 'Terminer la visite' : locale === 'ar' ? 'إنهاء الجولة' : 'Finish Tour'}</span>
+                  <span>{locale === 'fr' ? 'Terminer la visite' : locale === 'ar' ? 'إنهاء الجولة' : locale === 'ru' ? 'Завершить тур' : 'Finish Tour'}</span>
                 </button>
               )}
             </div>
@@ -674,7 +703,7 @@ export function LiveSpotlightTour({
               onClick={onClose}
               className="text-[11px] text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer"
             >
-              {locale === 'fr' ? 'Quitter (Échap)' : locale === 'ar' ? 'إغلاق (Esc)' : 'Exit (Esc)'}
+              {locale === 'fr' ? 'Quitter (Échap)' : locale === 'ar' ? 'إغلاق (Esc)' : locale === 'ru' ? 'Выйти (Esc)' : 'Exit (Esc)'}
             </button>
           </div>
         </motion.div>
@@ -804,6 +833,8 @@ export function InteractiveAdminGuide({ locale = 'fr' }: { locale?: Locale }) {
           ? 'Palette de commandes globale & recherche'
           : locale === 'ar'
           ? 'البحث الشامل ولوحة الأوامر السريعة'
+          : locale === 'ru'
+          ? 'Глобальный поиск и палитра команд'
           : 'Global Search & Command Palette',
     },
     {
@@ -813,6 +844,8 @@ export function InteractiveAdminGuide({ locale = 'fr' }: { locale?: Locale }) {
           ? 'Replier / Déplier la barre latérale'
           : locale === 'ar'
           ? 'طي / توسيع القائمة الجانبية'
+          : locale === 'ru'
+          ? 'Свернуть / развернуть боковое меню'
           : 'Toggle Sidebar Collapse',
     },
     {
@@ -822,6 +855,8 @@ export function InteractiveAdminGuide({ locale = 'fr' }: { locale?: Locale }) {
           ? 'Enregistrer les modifications en cours'
           : locale === 'ar'
           ? 'حفظ التعديلات النشطة فوراً'
+          : locale === 'ru'
+          ? 'Сохранить текущие изменения'
           : 'Save active modifications',
     },
     {
@@ -831,6 +866,8 @@ export function InteractiveAdminGuide({ locale = 'fr' }: { locale?: Locale }) {
           ? 'Démarrer la visite guidée en direct sur l’écran'
           : locale === 'ar'
           ? 'بدء الجولة الإرشادية الحية على الشاشة'
+          : locale === 'ru'
+          ? 'Запустить интерактивный тур по экрану'
           : 'Start live on-screen spotlight tour',
     },
     {
@@ -840,6 +877,8 @@ export function InteractiveAdminGuide({ locale = 'fr' }: { locale?: Locale }) {
           ? 'Fermer les modales ou quitter la visite'
           : locale === 'ar'
           ? 'إغلاق النوافذ أو إنهاء الجولة'
+          : locale === 'ru'
+          ? 'Закрыть окна или завершить тур'
           : 'Close modals or exit tour',
     },
   ];
@@ -865,6 +904,8 @@ export function InteractiveAdminGuide({ locale = 'fr' }: { locale?: Locale }) {
             ? 'Guide interactif sur l’écran (Touche ?)'
             : locale === 'ar'
             ? 'الجولة الإرشادية التفاعلية على الشاشة (?)'
+            : locale === 'ru'
+            ? 'Интерактивный гид по панели (?)'
             : 'Interactive Screen Tour (?)'
         }
         className="inline-flex items-center gap-1.5 rounded-full border border-sky-500/30 bg-sky-500/10 dark:bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-sky-700 dark:text-sky-300 shadow-2xs transition-colors hover:bg-sky-500/20 cursor-pointer"
@@ -875,6 +916,8 @@ export function InteractiveAdminGuide({ locale = 'fr' }: { locale?: Locale }) {
             ? 'Guide interactif'
             : locale === 'ar'
             ? 'دليل الاستخدام'
+            : locale === 'ru'
+            ? 'Гид по панели'
             : 'Interactive Guide'}
         </span>
         <kbd className="hidden sm:inline-block rounded bg-sky-500/20 px-1 py-0.2 font-mono text-[10px] text-sky-700 dark:text-sky-300">
@@ -917,6 +960,8 @@ export function InteractiveAdminGuide({ locale = 'fr' }: { locale?: Locale }) {
                       ? 'Raccourcis Clavier'
                       : locale === 'ar'
                       ? 'اختصارات لوحة المفاتيح'
+                      : locale === 'ru'
+                      ? 'Горячие клавиши'
                       : 'Keyboard Shortcuts'}
                   </h3>
                 </div>
@@ -991,7 +1036,7 @@ export function ContextualSectionTip({
       const cleanText = s.replace(/^[0-9]+\.\s*/, '');
       return {
         number: idx + 1,
-        title: parts.length > 1 ? parts[0] : `${locale === 'fr' ? 'Étape' : locale === 'ar' ? 'الخطوة' : 'Step'} ${idx + 1}`,
+        title: parts.length > 1 ? parts[0] : `${locale === 'fr' ? 'Étape' : locale === 'ar' ? 'الخطوة' : locale === 'ru' ? 'Шаг' : 'Step'} ${idx + 1}`,
         desc: cleanText,
         targetButtonLabel: idx === 0 ? '+ Action' : idx === 1 ? 'Auto-Translate' : 'Confirm',
         actionOutcome:
@@ -999,6 +1044,8 @@ export function ContextualSectionTip({
             ? 'Action guidée sur la page'
             : locale === 'ar'
             ? 'تم التحقق من الإجراء'
+            : locale === 'ru'
+            ? 'Действие подтверждено'
             : 'Guided action verified',
       };
     }
@@ -1026,11 +1073,15 @@ export function ContextualSectionTip({
       ? 'Masquer le guide'
       : locale === 'ar'
       ? 'إخفاء الخطوات'
+      : locale === 'ru'
+      ? 'Скрыть шаги'
       : 'Hide Interactive Steps'
     : locale === 'fr'
     ? `Afficher les étapes (${normalizedSteps.length})`
     : locale === 'ar'
     ? `عرض الخطوات التفاعلية (${normalizedSteps.length})`
+    : locale === 'ru'
+    ? `Показать шаги (${normalizedSteps.length})`
     : `Show Interactive Steps (${normalizedSteps.length})`;
 
   // Strip any AI emojis from the title
@@ -1045,6 +1096,8 @@ export function ContextualSectionTip({
         ? `Cliquez ici pour déclencher : ${st.targetButtonLabel}`
         : locale === 'ar'
         ? `انقر هنا لتنفيذ: ${st.targetButtonLabel}`
+        : locale === 'ru'
+        ? `Нажмите для выполнения: ${st.targetButtonLabel}`
         : `Click here to execute: ${st.targetButtonLabel}`,
   }));
 
@@ -1137,6 +1190,8 @@ export function ContextualSectionTip({
                               ? 'Montrer sur l’écran'
                               : locale === 'ar'
                               ? 'أشر لي على الشاشة'
+                              : locale === 'ru'
+                              ? 'Показать на экране'
                               : 'Point on Screen'}
                           </span>
                         </motion.button>
@@ -1153,6 +1208,8 @@ export function ContextualSectionTip({
                     ? 'Astuce : Cliquez sur "Montrer sur l’écran" pour que le curseur pointe automatiquement vers le bon bouton sur votre page.'
                     : locale === 'ar'
                     ? 'تلميح: اضغط على "أشر لي على الشاشة" ليتحرك مؤشر افتراضي ويحدد الزر المطلوب مباشرة.'
+                    : locale === 'ru'
+                    ? 'Совет: нажмите «Показать на экране», чтобы курсор автоматически указал на нужную кнопку.'
                     : 'Tip: Click "Point on Screen" to animate a virtual cursor directly onto the target button.'}
                 </span>
 
@@ -1166,6 +1223,8 @@ export function ContextualSectionTip({
                       ? 'Lancer le parcours complet'
                       : locale === 'ar'
                       ? 'تشغيل الجولة الكاملة'
+                      : locale === 'ru'
+                      ? 'Запустить полный тур'
                       : 'Play Full Sequence'}
                   </span>
                 </button>

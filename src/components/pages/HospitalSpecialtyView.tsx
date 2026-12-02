@@ -7,7 +7,7 @@ import type { HospitalPartner } from '@/data/hospitals';
 import type { Doctor } from '@/data/doctors';
 import type { HospitalSpecialtyGroup } from '@/lib/db';
 import type { LocalizedString } from '@/types/cms';
-import { getLocalizedEntityPath, getLocalizedPath } from '@/lib/i18nRoutes';
+import { getLocalizedEntityPath, getLocalizedPath, locText } from '@/lib/i18nRoutes';
 import {
   Building2,
   Stethoscope,
@@ -40,8 +40,9 @@ export function HospitalSpecialtyView({
   const BreadcrumbArrow = isRtl ? ChevronLeft : ChevronRight;
   const ActionArrow = isRtl ? ArrowLeft : ArrowRight;
 
-  const hospName = hospital.name[language] || hospital.name.en || hospital.name.ar;
-  const specName = specialtyName[language] || specialtyName.en || specialtyName.ar || specialtySlug;
+  const hospName = locText(hospital.name, language);
+  const specName = locText(specialtyName, language, specialtySlug);
+  const hospCity = locText(hospital.city, language);
   const hospPath = getLocalizedEntityPath('hospitals', hospital, language);
 
   const labels = {
@@ -50,7 +51,7 @@ export function HospitalSpecialtyView({
       hospitals: 'المستشفيات',
       badge: `${doctors.length} طبيب استشاري`,
       title: `أطباء ${specName} في ${hospName}`,
-      subtitle: `تعرّف على الأطباء والاستشاريين المتخصصين في ${specName} داخل ${hospName} (${hospital.city.ar}).`,
+      subtitle: `تعرّف على الأطباء والاستشاريين المتخصصين في ${specName} داخل ${hospName} (${hospCity}).`,
       backToHospital: `العودة إلى صفحة ${hospName}`,
       allDoctors: 'دليل جميع الأطباء',
       otherSpecs: `تخصصات أخرى في ${hospName}`,
@@ -86,6 +87,20 @@ export function HospitalSpecialtyView({
       bookBtn: 'Book Consultation',
       expUnit: 'yrs exp.',
       noDoctors: 'No visible physicians listed for this specialty at this hospital.',
+    },
+    ru: {
+      home: 'Главная',
+      hospitals: 'Клиники',
+      badge: `Специалистов: ${doctors.length}`,
+      title: `Врачи направления «${specName}» в ${hospName}`,
+      subtitle: `Познакомьтесь с сертифицированными врачами и хирургами отделения «${specName}» в клинике ${hospName} (${hospCity}).`,
+      backToHospital: `Вернуться в ${hospName}`,
+      allDoctors: 'Все врачи клиник',
+      otherSpecs: `Другие специализации в ${hospName}`,
+      viewProfile: 'Профиль врача',
+      bookBtn: 'Записаться на консультацию',
+      expUnit: 'лет опыта',
+      noDoctors: 'В этой клинике пока нет опубликованных врачей данной специализации.',
     },
   }[language];
 
@@ -137,7 +152,7 @@ export function HospitalSpecialtyView({
             </Link>
             <div className="inline-flex items-center gap-1.5 text-xs text-slate-300">
               <MapPin className="w-4 h-4 text-sky-400" />
-              <span>{hospital.city[language] || hospital.city.en}</span>
+              <span>{hospCity}</span>
             </div>
           </div>
         </div>
@@ -160,9 +175,9 @@ export function HospitalSpecialtyView({
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {doctors.map((doc) => {
-              const docName = doc.name[language] || doc.name.en || doc.name.ar;
-              const docSpec = doc.specialtyName[language] || doc.specialtyName.en || specName;
-              const docTitle = doc.title[language] || doc.title.en || doc.title.ar;
+              const docName = locText(doc.name, language);
+              const docSpec = locText(doc.specialtyName, language, specName);
+              const docTitle = locText(doc.title, language);
               const doctorHref = getLocalizedEntityPath('doctors', doc, language);
               const altText = `${docName} - ${docSpec} - ${hospName}`;
 
@@ -242,7 +257,7 @@ export function HospitalSpecialtyView({
                   href={`${hospPath}/${encodeURIComponent(g.specialtySlug)}`}
                   className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-sky-50 dark:hover:bg-sky-950/50 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-sky-600 transition-colors"
                 >
-                  <span>{g.specialtyName[language] || g.specialtyName.en || g.specialtySlug}</span>
+                  <span>{locText(g.specialtyName, language, g.specialtySlug)}</span>
                   <span className="px-2 py-0.5 rounded-full bg-white dark:bg-slate-900 text-[11px] font-bold text-sky-600 border border-slate-200 dark:border-slate-700">
                     {g.doctors.length}
                   </span>

@@ -21,6 +21,11 @@ const metaByLang: Record<Locale, { title: string; description: string }> = {
     description:
       'Learn about AVICINNA in Istanbul, our partnerships with JCI-accredited hospitals, elite physicians, and 360° patient concierge support.',
   },
+  ru: {
+    title: 'О нас | Платформа международного лечения AVICINNA в Турции',
+    description:
+      'Узнайте о платформе AVICINNA в Стамбуле, наших партнёрствах с клиниками JCI, ведущих врачах и полном сопровождении пациентов.',
+  },
 };
 
 export async function generateMetadata({

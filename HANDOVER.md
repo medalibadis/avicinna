@@ -78,8 +78,9 @@ Built to scale smoothly to **2,500+ doctors**, articles, stories, and hospitals:
   - `/doctors` & `/[lang]/doctors` — full SSR pagination (`?page=&specialty=&hospital=&search=`). Hidden (`isHidden`) photo-less doctors are excluded from browsable listings while remaining searchable and indexed in `sitemap.xml`.
   - `/hospitals/[slug]` & `/[lang]/hospitals/[slug]` — lists hospital doctors grouped by specialty with links to both individual doctor profiles and dedicated `/hospitals/[slug]/[specialty]` landing pages.
   - `/patient-stories` & `/stories` (`/stories` and `/stories/[slug]` permanently redirect with 308 to `/patient-stories`...) — supports `sourceHospitalId`, `sourceLink`, `treatmentSlug`, and `doctorIds`.
-  - `/sitemap.xml` — dynamically generated from SQLite across `ar`, `en`, and `fr` with `lastmod` for all doctors (including hidden), hospitals, hospital-specialty pages, treatments, articles, stories, and core pages.
-- **Media Uploads (`POST /api/media` & `POST /api/upload`):** Supports up to **20 MB** per file, stores SEO `alt`/`altAr`/`altEn`/`altFr` metadata in SQLite, and serves Media Library assets via `/api/media/file/<filename>`.
+  - `/sitemap.xml` — dynamically generated from SQLite across `ar`, `en`, `fr`, and `ru` with `lastmod` for all doctors (including hidden), hospitals, hospital-specialty pages, treatments, articles, stories, and core pages.
+- **Media Uploads (`POST /api/media` & `POST /api/upload`):** Supports up to **20 MB** per file, stores SEO `alt`/`altAr`/`altEn`/`altFr`/`altRu` metadata in SQLite, and serves Media Library assets via `/api/media/file/<filename>`.
+- **4-Language Support (`AR | FR | EN | RU`):** Full public routes (`/`, `/fr`, `/en`, `/ru`), `hreflang` alternates (`ar`, `fr`, `en`, `ru`, `x-default`), admin UI + forms, and `POST /api/translate` AI auto-translation all support Arabic, French, English, and Russian.
 
 ---
 

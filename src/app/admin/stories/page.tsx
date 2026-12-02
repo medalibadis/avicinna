@@ -29,7 +29,7 @@ import type { LocalizedSeo, LocalizedSlugs } from '@/types/cms';
 import { useConfirmDialog } from '@/context/ConfirmDialogContext';
 import { toast } from 'sonner';
 
-type Lang = 'ar' | 'en' | 'fr';
+type Lang = 'ar' | 'en' | 'fr' | 'ru';
 
 const storiesDict = {
   ar: {
@@ -45,9 +45,9 @@ const storiesDict = {
     modalEditTitle: 'تعديل قصة المريض',
     modalAddSubtitle: 'أدخل تفاصيل رحلة المريض والتقييم لتظهر في قسم تجارب المرضى الدوليين.',
     modalEditSubtitle: 'تحديث بيانات الرحلة العلاجية وتقييم المريض.',
-    autoTranslateBtn: 'ترجمة ذكية فورية لجميع اللغات (AR / FR / EN)',
+    autoTranslateBtn: 'ترجمة ذكية فورية لجميع اللغات (AR / FR / EN / RU)',
     translating: 'جارٍ ترجمة القصة بالذكاء الاصطناعي...',
-    writeInOneTab: 'اكتب القصة في لغتك المفضلة، وسيتولى الذكاء الاصطناعي ترجمتها لباقي اللغات بدقة.',
+    writeInOneTab: 'اكتب القصة في لغتك المفضلة، وسيتولى الذكاء الاصطناعي ترجمتها لباقي اللغات الأربع بدقة.',
     fieldName: 'اسم المريض *',
     fieldCountry: 'الدولة والمدينة *',
     fieldTreatment: 'التخصص الطبي والجراحي *',
@@ -64,7 +64,7 @@ const storiesDict = {
     fieldDoctors: 'الأطباء المشاركون في الحالة',
     btnSave: 'حفظ واعتماد القصة',
     btnCancel: 'إلغاء',
-    toastTranslated: 'تمت ترجمة تجربة المريض بنجاح لجميع اللغات!',
+    toastTranslated: 'تمت ترجمة تجربة المريض بنجاح لجميع اللغات الأربع!',
   },
   en: {
     badge: 'Documented Patient Testimonials',
@@ -79,9 +79,9 @@ const storiesDict = {
     modalEditTitle: 'Edit Patient Story',
     modalAddSubtitle: 'Submit patient journey highlights to display in international success stories.',
     modalEditSubtitle: 'Update patient travel details, clinical outcomes, and star rating.',
-    autoTranslateBtn: 'Auto-Translate to All Languages (AR / FR / EN)',
+    autoTranslateBtn: 'Auto-Translate to All Languages (AR / FR / EN / RU)',
     translating: 'Translating patient story with AI...',
-    writeInOneTab: 'Write in any language tab; AI accurately translates clinical testimonials across AR, EN, and FR.',
+    writeInOneTab: 'Write in any language tab; AI accurately translates clinical testimonials across AR, EN, FR, and RU.',
     fieldName: 'Patient Name *',
     fieldCountry: 'Country & City *',
     fieldTreatment: 'Medical & Surgical Treatment *',
@@ -98,7 +98,7 @@ const storiesDict = {
     fieldDoctors: 'Attending Physicians (links to doctor profiles)',
     btnSave: 'Save & Publish Story',
     btnCancel: 'Cancel',
-    toastTranslated: 'Patient story translated successfully across all languages!',
+    toastTranslated: 'Patient story translated successfully across all 4 languages!',
   },
   fr: {
     badge: 'Témoignages & Récits Patients',
@@ -113,9 +113,9 @@ const storiesDict = {
     modalEditTitle: 'Modifier le Témoignage',
     modalAddSubtitle: 'Renseignez l’histoire du patient pour l’intégrer aux témoignages internationaux.',
     modalEditSubtitle: 'Mettre à jour les détails du séjour médical, les résultats et l’évaluation.',
-    autoTranslateBtn: 'Traduire vers toutes les langues (AR / FR / EN)',
+    autoTranslateBtn: 'Traduire vers toutes les langues (AR / FR / EN / RU)',
     translating: 'Traduction du témoignage par l’IA...',
-    writeInOneTab: 'Rédigez dans un onglet, l’IA traduit fidèlement le récit dans les autres langues.',
+    writeInOneTab: 'Rédigez dans un onglet, l’IA traduit fidèlement le récit dans les 4 langues.',
     fieldName: 'Nom du Patient *',
     fieldCountry: 'Pays & Ville d’origine *',
     fieldTreatment: 'Spécialité & Acte Médical *',
@@ -132,14 +132,48 @@ const storiesDict = {
     fieldDoctors: 'Médecins Traitants (liens profils)',
     btnSave: 'Enregistrer le Témoignage',
     btnCancel: 'Annuler',
-    toastTranslated: 'Témoignage traduit avec succès en AR, FR et EN !',
+    toastTranslated: 'Témoignage traduit avec succès en AR, FR, EN et RU !',
+  },
+  ru: {
+    badge: 'Документированные истории пациентов',
+    pageTitle: 'Истории пациентов и восстановления',
+    pageSubtitle: 'Управление проверенными отзывами пациентов, маршрутами лечения в Стамбуле и оценками.',
+    btnAddStory: 'Добавить историю пациента',
+    searchPlaceholder: 'Поиск по имени пациента, стране или операции...',
+    btnEdit: 'Изменить',
+    btnDelete: 'Удалить',
+    deleteConfirm: (name: string) => `Вы уверены, что хотите навсегда удалить историю пациента: ${name}?`,
+    modalAddTitle: 'Добавить историю пациента',
+    modalEditTitle: 'Редактировать историю пациента',
+    modalAddSubtitle: 'Заполните детали лечения пациента для публикации в разделе международных историй.',
+    modalEditSubtitle: 'Обновите данные поездки, клинические результаты и рейтинг.',
+    autoTranslateBtn: 'Автоперевод на все языки (AR / FR / EN / RU)',
+    translating: 'ИИ переводит историю пациента...',
+    writeInOneTab: 'Пишите в любой языковой вкладке — ИИ точно переведёт текст на AR, FR, EN и RU.',
+    fieldName: 'Имя пациента *',
+    fieldCountry: 'Страна и город *',
+    fieldTreatment: 'Медицинское направление / операция *',
+    fieldDuration: 'Длительность пребывания в Стамбуле',
+    fieldDoctor: 'Лечащий врач',
+    fieldHospital: 'Клиника-партнёр',
+    fieldTitle: 'Главный заголовок истории',
+    fieldShortStory: 'Краткая цитата / анонс',
+    fieldFullExperience: 'Полный рассказ (по одному абзацу на строку)',
+    fieldImage: 'Фото пациента или результата лечения *',
+    fieldRating: 'Оценка (необязательно)',
+    fieldSourceHospital: 'Профильная клиника (ссылка на страницу)',
+    fieldSourceLink: 'Ссылка на источник (необязательно)',
+    fieldDoctors: 'Участвующие врачи (ссылки на профили)',
+    btnSave: 'Сохранить и опубликовать историю',
+    btnCancel: 'Отмена',
+    toastTranslated: 'История пациента успешно переведена на все 4 языка!',
   },
 };
 
 export default function AdminStoriesPage() {
   const { stories, treatments, hospitals: hospitalList, addStory, updateStory, deleteStory } = useData();
   const { language, direction } = useLanguage();
-  const langKey = (language === 'fr' || language === 'en' || language === 'ar' ? language : 'ar') as Lang;
+  const langKey = (language === 'fr' || language === 'en' || language === 'ar' || language === 'ru' ? language : 'ar') as Lang;
   const t = storiesDict[langKey];
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -164,28 +198,32 @@ export default function AdminStoriesPage() {
     ar: 'المملكة العربية السعودية',
     en: 'Saudi Arabia',
     fr: 'Arabie Saoudite',
+    ru: 'Саудовская Аравия',
   });
   const [durations, setDurations] = useState<Record<Lang, string>>({
     ar: '8 أيام في إسطنبول',
     en: '8 days in Istanbul',
     fr: '8 jours à Istanbul',
+    ru: '8 дней в Стамбуле',
   });
   const [doctorNames, setDoctorNames] = useState<Record<Lang, string>>({
     ar: 'أ. د. أحمد أوزكارا',
     en: 'Prof. Dr. Ahmet Ozkara',
     fr: 'Pr Dr Ahmet Ozkara',
+    ru: 'Проф. д-р Ахмет Озкара',
   });
   const [hospitals, setHospitals] = useState<Record<Lang, string>>({
     ar: 'مستشفى أجيبادم إسطنبول',
     en: 'Acibadem Hospital Istanbul',
     fr: 'Hôpital Acibadem Istanbul',
+    ru: 'Клиника Acibadem Стамбул',
   });
 
-  const [titles, setTitles] = useState<Record<Lang, string>>({ ar: '', en: '', fr: '' });
-  const [shortStories, setShortStories] = useState<Record<Lang, string>>({ ar: '', en: '', fr: '' });
-  const [fullExperiences, setFullExperiences] = useState<Record<Lang, string>>({ ar: '', en: '', fr: '' });
-  const [slugs, setSlugs] = useState<LocalizedSlugs>({ ar: '', fr: '', en: '' });
-  const [seo, setSeo] = useState<LocalizedSeo>({ ar: {}, fr: {}, en: {} });
+  const [titles, setTitles] = useState<Record<Lang, string>>({ ar: '', en: '', fr: '', ru: '' });
+  const [shortStories, setShortStories] = useState<Record<Lang, string>>({ ar: '', en: '', fr: '', ru: '' });
+  const [fullExperiences, setFullExperiences] = useState<Record<Lang, string>>({ ar: '', en: '', fr: '', ru: '' });
+  const [slugs, setSlugs] = useState<LocalizedSlugs>({ ar: '', fr: '', en: '', ru: '' });
+  const [seo, setSeo] = useState<LocalizedSeo>({ ar: {}, fr: {}, en: {}, ru: {} });
 
   useEffect(() => {
     if (!modalOpen) return;
@@ -198,7 +236,7 @@ export default function AdminStoriesPage() {
         .then((j) => {
           if (Array.isArray(j?.items)) setPickerDoctors(j.items);
         })
-        .catch(() => {});
+        .catch(() => { });
     }, 150);
     return () => {
       ctrl.abort();
@@ -218,17 +256,17 @@ export default function AdminStoriesPage() {
     setRating(5);
     setImageUrl('');
 
-    setCountries({ ar: '', en: '', fr: '' });
-    setDurations({ ar: '', en: '', fr: '' });
-    setDoctorNames({ ar: '', en: '', fr: '' });
-    setHospitals({ ar: '', en: '', fr: '' });
+    setCountries({ ar: '', en: '', fr: '', ru: '' });
+    setDurations({ ar: '', en: '', fr: '', ru: '' });
+    setDoctorNames({ ar: '', en: '', fr: '', ru: '' });
+    setHospitals({ ar: '', en: '', fr: '', ru: '' });
 
-    setTitles({ ar: '', en: '', fr: '' });
-    setShortStories({ ar: '', en: '', fr: '' });
-    setFullExperiences({ ar: '', en: '', fr: '' });
+    setTitles({ ar: '', en: '', fr: '', ru: '' });
+    setShortStories({ ar: '', en: '', fr: '', ru: '' });
+    setFullExperiences({ ar: '', en: '', fr: '', ru: '' });
 
-    setSlugs({ ar: '', fr: '', en: '' });
-    setSeo({ ar: {}, fr: {}, en: {} });
+    setSlugs({ ar: '', fr: '', en: '', ru: '' });
+    setSeo({ ar: {}, fr: {}, en: {}, ru: {} });
     setModalOpen(true);
   };
 
@@ -248,47 +286,56 @@ export default function AdminStoriesPage() {
       ar: s.country.ar || '',
       en: s.country.en || s.country.ar || '',
       fr: s.country.fr || s.country.en || s.country.ar || '',
+      ru: s.country.ru || '',
     });
     setDurations({
       ar: s.duration.ar || '',
       en: s.duration.en || s.duration.ar || '',
       fr: s.duration.fr || s.duration.en || s.duration.ar || '',
+      ru: s.duration.ru || '',
     });
     setDoctorNames({
       ar: s.doctorName.ar || '',
       en: s.doctorName.en || s.doctorName.ar || '',
       fr: s.doctorName.fr || s.doctorName.en || s.doctorName.ar || '',
+      ru: s.doctorName.ru || '',
     });
     setHospitals({
       ar: s.hospital.ar || '',
       en: s.hospital.en || s.hospital.ar || '',
       fr: s.hospital.fr || s.hospital.en || s.hospital.ar || '',
+      ru: s.hospital.ru || '',
     });
 
     setTitles({
       ar: s.title.ar || '',
       en: s.title.en || s.title.ar || '',
       fr: s.title.fr || s.title.en || s.title.ar || '',
+      ru: s.title.ru || '',
     });
     setShortStories({
       ar: s.shortStory.ar || '',
       en: s.shortStory.en || s.shortStory.ar || '',
       fr: s.shortStory.fr || s.shortStory.en || s.shortStory.ar || '',
+      ru: s.shortStory.ru || '',
     });
     setFullExperiences({
       ar: (s.fullExperience.ar || []).join('\n'),
       en: (s.fullExperience.en || s.fullExperience.ar || []).join('\n'),
       fr: (s.fullExperience.fr || s.fullExperience.en || s.fullExperience.ar || []).join('\n'),
+      ru: (s.fullExperience.ru || []).join('\n'),
     });
     setSlugs({
       ar: s.slugs?.ar || s.slug,
       fr: s.slugs?.fr || s.slug,
       en: s.slugs?.en || s.slug,
+      ru: s.slugs?.ru || s.slug,
     });
     setSeo({
       ar: s.seo?.ar || {},
       fr: s.seo?.fr || {},
       en: s.seo?.en || {},
+      ru: s.seo?.ru || {},
     });
 
     setModalOpen(true);
@@ -300,12 +347,20 @@ export default function AdminStoriesPage() {
     const currentFull = fullExperiences[editorTab].trim();
 
     if (!currentTitle) {
-      toast.error(langKey === 'ar' ? 'يرجى إدخال عنوان القصة أولاً قبل بدء الترجمة' : 'Please enter at least a story title before translating.');
+      toast.error(
+        langKey === 'ar'
+          ? 'يرجى إدخال عنوان القصة أولاً قبل بدء الترجمة'
+          : langKey === 'fr'
+          ? 'Veuillez saisir au moins un titre avant de traduire.'
+          : langKey === 'ru'
+          ? 'Укажите хотя бы заголовок истории перед переводом.'
+          : 'Please enter at least a story title before translating.'
+      );
       return;
     }
 
     setIsTranslating(true);
-    const targetLangs = (['ar', 'en', 'fr'] as Lang[]).filter((l) => l !== editorTab);
+    const targetLangs = (['ar', 'en', 'fr', 'ru'] as Lang[]).filter((l) => l !== editorTab);
 
     try {
       const res = await fetch('/api/translate', {
@@ -330,20 +385,24 @@ export default function AdminStoriesPage() {
           ar: data.translations.ar?.title || prev.ar,
           en: data.translations.en?.title || prev.en,
           fr: data.translations.fr?.title || prev.fr,
+          ru: data.translations.ru?.title || prev.ru,
         }));
         setShortStories((prev) => ({
           ...prev,
           ar: data.translations.ar?.shortStory || prev.ar,
           en: data.translations.en?.shortStory || prev.en,
           fr: data.translations.fr?.shortStory || prev.fr,
+          ru: data.translations.ru?.shortStory || prev.ru,
         }));
         setFullExperiences((prev) => ({
           ...prev,
           ar: data.translations.ar?.fullExperience || prev.ar,
           en: data.translations.en?.fullExperience || prev.en,
           fr: data.translations.fr?.fullExperience || prev.fr,
+          ru: data.translations.ru?.fullExperience || prev.ru,
         }));
 
+        toast.success(t.toastTranslated);
         confetti({
           particleCount: 60,
           spread: 70,
@@ -359,7 +418,7 @@ export default function AdminStoriesPage() {
 
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const mainTitle = titles[editorTab] || titles.ar || titles.en || titles.fr;
+    const mainTitle = titles[editorTab] || titles.ar || titles.en || titles.fr || titles.ru;
     if (!patientName || !mainTitle) return;
 
     const matchedTreatment = treatments.find((t) => t.slug === treatmentSlug);
@@ -367,15 +426,17 @@ export default function AdminStoriesPage() {
       ar: matchedTreatment?.title.ar || 'علاج جراحي تخصصي',
       en: matchedTreatment?.title.en || 'Specialized Surgical Care',
       fr: matchedTreatment?.title.fr || 'Chirurgie Spécialisée',
+      ru: matchedTreatment?.title.ru || matchedTreatment?.title.en || 'Специализированное лечение',
     };
 
     const paragraphsAr = (fullExperiences.ar || fullExperiences[editorTab]).split('\n').map((p) => p.trim()).filter(Boolean);
     const paragraphsEn = (fullExperiences.en || fullExperiences[editorTab]).split('\n').map((p) => p.trim()).filter(Boolean);
     const paragraphsFr = (fullExperiences.fr || fullExperiences[editorTab]).split('\n').map((p) => p.trim()).filter(Boolean);
+    const paragraphsRu = (fullExperiences.ru || fullExperiences.en || fullExperiences[editorTab]).split('\n').map((p) => p.trim()).filter(Boolean);
 
     const baseSlug = editingStory
       ? editingStory.slug
-      : slugs.en || slugs.fr || slugs.ar || `${slugifyText(patientName) || 'story'}-${Date.now()}`;
+      : slugs.en || slugs.fr || slugs.ru || slugs.ar || `${slugifyText(patientName) || 'story'}-${Date.now()}`;
 
     const payload: PatientStory = {
       id: editingStory ? editingStory.id : `story-${Date.now()}`,
@@ -384,6 +445,7 @@ export default function AdminStoriesPage() {
         ar: (slugs.ar || '').trim() || baseSlug,
         fr: (slugs.fr || '').trim() || baseSlug,
         en: (slugs.en || '').trim() || baseSlug,
+        ru: (slugs.ru || '').trim() || baseSlug,
       },
       seo,
       updatedAt: new Date().toISOString(),
@@ -394,28 +456,33 @@ export default function AdminStoriesPage() {
         ar: patientName,
         en: patientName,
         fr: patientName,
+        ru: patientName,
       },
       country: {
-        ar: countries.ar,
-        en: countries.en || countries.ar,
-        fr: countries.fr || countries.en || countries.ar,
+        ar: countries.ar || countries[editorTab],
+        en: countries.en || countries.ar || countries[editorTab],
+        fr: countries.fr || countries.en || countries.ar || countries[editorTab],
+        ru: countries.ru || countries.en || countries.ar || countries[editorTab],
       },
       treatment: treatmentTitle,
       treatmentSlug,
       duration: {
-        ar: durations.ar,
-        en: durations.en || durations.ar,
-        fr: durations.fr || durations.en || durations.ar,
+        ar: durations.ar || durations[editorTab],
+        en: durations.en || durations.ar || durations[editorTab],
+        fr: durations.fr || durations.en || durations.ar || durations[editorTab],
+        ru: durations.ru || durations.en || durations.ar || durations[editorTab],
       },
       doctorName: {
-        ar: doctorNames.ar,
-        en: doctorNames.en || doctorNames.ar,
-        fr: doctorNames.fr || doctorNames.en || doctorNames.ar,
+        ar: doctorNames.ar || doctorNames[editorTab],
+        en: doctorNames.en || doctorNames.ar || doctorNames[editorTab],
+        fr: doctorNames.fr || doctorNames.en || doctorNames.ar || doctorNames[editorTab],
+        ru: doctorNames.ru || doctorNames.en || doctorNames.ar || doctorNames[editorTab],
       },
       hospital: {
-        ar: hospitals.ar,
-        en: hospitals.en || hospitals.ar,
-        fr: hospitals.fr || hospitals.en || hospitals.ar,
+        ar: hospitals.ar || hospitals[editorTab],
+        en: hospitals.en || hospitals.ar || hospitals[editorTab],
+        fr: hospitals.fr || hospitals.en || hospitals.ar || hospitals[editorTab],
+        ru: hospitals.ru || hospitals.en || hospitals.ar || hospitals[editorTab],
       },
       sourceHospitalId: sourceHospitalId || undefined,
       sourceLink: sourceLink.trim() || undefined,
@@ -424,22 +491,25 @@ export default function AdminStoriesPage() {
         ar: titles.ar || mainTitle,
         en: titles.en || titles.fr || mainTitle,
         fr: titles.fr || titles.en || mainTitle,
+        ru: titles.ru || titles.en || mainTitle,
       },
       shortStory: {
         ar: shortStories.ar || shortStories[editorTab],
         en: shortStories.en || shortStories.fr || shortStories[editorTab],
         fr: shortStories.fr || shortStories.en || shortStories[editorTab],
+        ru: shortStories.ru || shortStories.en || shortStories[editorTab],
       },
       fullExperience: {
         ar: paragraphsAr,
         en: paragraphsEn,
         fr: paragraphsFr,
+        ru: paragraphsRu,
       },
       timeline: editingStory ? editingStory.timeline : [
-        { step: { ar: 'اليوم 1', en: 'Day 1', fr: 'Jour 1' }, detail: { ar: 'الوصول إلى إسطنبول والاستقبال في المطار', en: 'Arrival and airport reception', fr: 'Arrivée et accueil à l’aéroport' } },
-        { step: { ar: 'اليوم 2', en: 'Day 2', fr: 'Jour 2' }, detail: { ar: 'الفحوصات الطبية ولقاء الجراح', en: 'Clinical diagnostics and consultation', fr: 'Examens cliniques' } },
-        { step: { ar: 'اليوم 3', en: 'Day 3', fr: 'Jour 3' }, detail: { ar: 'إجراء العملية بنجاح تام', en: 'Successful surgery', fr: 'Intervention réussie' } },
-        { step: { ar: 'اليوم 7', en: 'Day 7', fr: 'Jour 7' }, detail: { ar: 'المتابعة الطبية والعودة للوطن', en: 'Discharge and return flight', fr: 'Retour au pays' } },
+        { step: { ar: 'اليوم 1', en: 'Day 1', fr: 'Jour 1', ru: 'День 1' }, detail: { ar: 'الوصول إلى إسطنبول والاستقبال في المطار', en: 'Arrival and airport reception', fr: 'Arrivée et accueil à l’aéroport', ru: 'Прибытие в Стамбул и встреча в аэропорту' } },
+        { step: { ar: 'اليوم 2', en: 'Day 2', fr: 'Jour 2', ru: 'День 2' }, detail: { ar: 'الفحوصات الطبية ولقاء الجراح', en: 'Clinical diagnostics and consultation', fr: 'Examens cliniques', ru: 'Медицинская диагностика и консультация хирурга' } },
+        { step: { ar: 'اليوم 3', en: 'Day 3', fr: 'Jour 3', ru: 'День 3' }, detail: { ar: 'إجراء العملية بنجاح تام', en: 'Successful surgery', fr: 'Intervention réussie', ru: 'Успешное проведение операции' } },
+        { step: { ar: 'اليوم 7', en: 'Day 7', fr: 'Jour 7', ru: 'День 7' }, detail: { ar: 'المتابعة الطبية والعودة للوطن', en: 'Discharge and return flight', fr: 'Retour au pays', ru: 'Выписка и возвращение домой' } },
       ],
       image: imageUrl,
       hasVideo: editingStory ? editingStory.hasVideo : false,
@@ -460,17 +530,37 @@ export default function AdminStoriesPage() {
   const handleDelete = async (s: PatientStory) => {
     const pName = getPatientName(s.patientName, langKey);
     const ok = await confirm({
-      title: langKey === 'ar' ? 'تأكيد حذف قصة المريض' : 'Delete Patient Story',
+      title:
+        langKey === 'ar'
+          ? 'تأكيد حذف قصة المريض'
+          : langKey === 'fr'
+          ? 'Supprimer le témoignage'
+          : langKey === 'ru'
+          ? 'Удалить историю пациента'
+          : 'Delete Patient Story',
       message: t.deleteConfirm(pName),
       itemName: pName,
       variant: 'danger',
       icon: 'trash',
-      confirmText: langKey === 'ar' ? 'نعم، احذف القصة' : 'Delete Story',
+      confirmText:
+        langKey === 'ar'
+          ? 'نعم، احذف القصة'
+          : langKey === 'fr'
+          ? 'Supprimer'
+          : langKey === 'ru'
+          ? 'Удалить историю'
+          : 'Delete Story',
     });
 
     if (ok) {
       deleteStory(s.id);
-      toast.success(langKey === 'ar' ? `تم حذف تجربة ${pName} بنجاح` : `Story for "${pName}" deleted successfully.`);
+      toast.success(
+        langKey === 'ar'
+          ? `تم حذف تجربة ${pName} بنجاح`
+          : langKey === 'ru'
+          ? `История «${pName}» успешно удалена.`
+          : `Story for "${pName}" deleted successfully.`
+      );
     }
   };
 
@@ -478,9 +568,9 @@ export default function AdminStoriesPage() {
     const q = searchQuery.toLowerCase().trim();
     if (!q) return true;
     const nameVal = getPatientName(s.patientName, langKey).toLowerCase();
-    const titleVal = (s.title[langKey] || s.title.ar || '').toLowerCase();
-    const countryVal = (s.country[langKey] || s.country.ar || '').toLowerCase();
-    const treatVal = (s.treatment[langKey] || s.treatment.ar || '').toLowerCase();
+    const titleVal = (s.title[langKey] || s.title.en || s.title.ar || '').toLowerCase();
+    const countryVal = (s.country[langKey] || s.country.en || s.country.ar || '').toLowerCase();
+    const treatVal = (s.treatment[langKey] || s.treatment.en || s.treatment.ar || '').toLowerCase();
     return nameVal.includes(q) || titleVal.includes(q) || countryVal.includes(q) || treatVal.includes(q);
   });
 
@@ -526,11 +616,11 @@ export default function AdminStoriesPage() {
       {/* Stories Fluid Responsive Grid (Rule #4: minmax(320px, 1fr)) */}
       <div className="grid grid-cols-[repeat(auto-fit,minmax(320px,1fr))] gap-6">
         {filteredStories.map((s) => {
-          const displayTitle = s.title[langKey] || s.title.ar;
-          const displayShort = s.shortStory[langKey] || s.shortStory.ar;
-          const displayCountry = s.country[langKey] || s.country.ar;
-          const displayTreatment = s.treatment[langKey] || s.treatment.ar;
-          const displayDuration = s.duration[langKey] || s.duration.ar;
+          const displayTitle = s.title[langKey] || s.title.en || s.title.ar;
+          const displayShort = s.shortStory[langKey] || s.shortStory.en || s.shortStory.ar;
+          const displayCountry = s.country[langKey] || s.country.en || s.country.ar;
+          const displayTreatment = s.treatment[langKey] || s.treatment.en || s.treatment.ar;
+          const displayDuration = s.duration[langKey] || s.duration.en || s.duration.ar;
           const displayName = getPatientName(s.patientName, langKey);
 
           return (
@@ -649,34 +739,61 @@ export default function AdminStoriesPage() {
 
             <form onSubmit={handleFormSubmit} className="flex-1 flex flex-col min-h-0 overflow-hidden">
               <div className="flex-1 overflow-y-auto overflow-x-hidden overscroll-contain p-5 sm:p-6 space-y-4">
-              {/* Patient Basic Fields */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                    {t.fieldName}
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={patientName}
-                    onChange={(e) => setPatientName(e.target.value)}
-                    placeholder="Mohammed Al-Saeed"
-                    className="w-full bg-slate-50/70 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:border-blue-500 dark:focus:border-sky-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-4 py-2 text-xs text-slate-900 dark:text-white outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500"
-                  />
+                {/* Patient Basic Fields */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                      {t.fieldName}
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={patientName}
+                      onChange={(e) => setPatientName(e.target.value)}
+                      placeholder="Mohammed Al-Saeed"
+                      className="w-full bg-slate-50/70 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:border-blue-500 dark:focus:border-sky-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-4 py-2 text-xs text-slate-900 dark:text-white outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                      {t.fieldCountry}
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={countries[editorTab]}
+                      onChange={(e) => setCountries({ ...countries, [editorTab]: e.target.value })}
+                      className="w-full bg-slate-50/70 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:border-blue-500 dark:focus:border-sky-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-4 py-2 text-xs text-slate-900 dark:text-white outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                    {t.fieldCountry}
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={countries[editorTab]}
-                    onChange={(e) => setCountries({ ...countries, [editorTab]: e.target.value })}
-                    className="w-full bg-slate-50/70 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:border-blue-500 dark:focus:border-sky-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-4 py-2 text-xs text-slate-900 dark:text-white outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500"
-                  />
+
+                {/* Treatment & Duration */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <CustomSelect
+                      label={t.fieldTreatment}
+                      value={treatmentSlug}
+                      onChange={setTreatmentSlug}
+                      options={treatments.map((tr) => ({
+                        value: tr.slug,
+                        label: tr.title[langKey] || tr.title.ar,
+                        subLabel: tr.title.en,
+                      }))}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                      {t.fieldDuration}
+                    </label>
+                    <input
+                      type="text"
+                      value={durations[editorTab]}
+                      onChange={(e) => setDurations({ ...durations, [editorTab]: e.target.value })}
+                      className="w-full bg-slate-50/70 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:border-blue-500 dark:focus:border-sky-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-4 py-2 text-xs text-slate-900 dark:text-white outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                    />
+                  </div>
                 </div>
-              </div>
 
               {/* Treatment & Duration */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -687,55 +804,111 @@ export default function AdminStoriesPage() {
                     onChange={setTreatmentSlug}
                     options={treatments.map((tr) => ({
                       value: tr.slug,
-                      label: tr.title[langKey] || tr.title.ar,
+                      label: tr.title[langKey] || tr.title.en || tr.title.ar,
                       subLabel: tr.title.en,
                     }))}
                   />
                 </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                    {t.fieldDuration}
-                  </label>
-                  <input
-                    type="text"
-                    value={durations[editorTab]}
-                    onChange={(e) => setDurations({ ...durations, [editorTab]: e.target.value })}
-                    className="w-full bg-slate-50/70 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:border-blue-500 dark:focus:border-sky-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-4 py-2 text-xs text-slate-900 dark:text-white outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500"
-                  />
-                </div>
-              </div>
 
-              {/* Doctor & Hospital */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* Write-Once Language Tabs & Auto-Translate Action */}
+                <div className="p-4 bg-slate-50/90 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-center gap-2">
+                      {(['fr', 'ar', 'en'] as Lang[]).map((tab) => {
+                        const isSelected = editorTab === tab;
+                        const hasContent = Boolean(titles[tab] && titles[tab].trim().length > 0);
+                        return (
+                          <button
+                            key={tab}
+                            type="button"
+                            onClick={() => setEditorTab(tab)}
+                            className={`relative flex items-center gap-2 rounded-xl px-3.5 py-1.5 text-xs font-bold uppercase transition-all cursor-pointer ${isSelected
+                              ? 'bg-slate-900 dark:bg-sky-600 text-white shadow-sm'
+                              : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'
+                              }`}
+                          >
+                            <Globe className="h-3.5 w-3.5" />
+                            <span>{tab}</span>
+                            {hasContent && <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <motion.button
+                      type="button"
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      disabled={isTranslating}
+                      onClick={handleAutoTranslate}
+                      className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 px-4 py-2 text-xs font-bold text-white shadow-md shadow-indigo-500/20 disabled:opacity-60 cursor-pointer"
+                    >
+                      {isTranslating ? (
+                        <>
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          <span>{t.translating}</span>
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles className="h-3.5 w-3.5" />
+                          <span>{t.autoTranslateBtn}</span>
+                        </>
+                      )}
+                    </motion.button>
+                  </div>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    {t.writeInOneTab}
+                  </p>
+                </div>
+
+                {/* Story Title */}
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                    {t.fieldDoctor}
+                    {t.fieldTitle} ({editorTab.toUpperCase()}) *
                   </label>
                   <input
                     type="text"
-                    value={doctorNames[editorTab]}
-                    onChange={(e) => setDoctorNames({ ...doctorNames, [editorTab]: e.target.value })}
+                    required
+                    dir={editorTab === 'ar' ? 'rtl' : 'ltr'}
+                    value={titles[editorTab]}
+                    onChange={(e) => setTitles({ ...titles, [editorTab]: e.target.value })}
                     className="w-full bg-slate-50/70 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:border-blue-500 dark:focus:border-sky-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-4 py-2 text-xs text-slate-900 dark:text-white outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500"
                   />
                 </div>
+
+                {/* Short Story */}
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                    {t.fieldHospital}
+                    {t.fieldShortStory} ({editorTab.toUpperCase()})
                   </label>
-                  <input
-                    type="text"
-                    value={hospitals[editorTab]}
-                    onChange={(e) => setHospitals({ ...hospitals, [editorTab]: e.target.value })}
+                  <textarea
+                    rows={2}
+                    dir={editorTab === 'ar' ? 'rtl' : 'ltr'}
+                    value={shortStories[editorTab]}
+                    onChange={(e) => setShortStories({ ...shortStories, [editorTab]: e.target.value })}
                     className="w-full bg-slate-50/70 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:border-blue-500 dark:focus:border-sky-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-4 py-2 text-xs text-slate-900 dark:text-white outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500"
                   />
                 </div>
-              </div>
+
+                {/* Full Experience Narrative */}
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    {t.fieldFullExperience} ({editorTab.toUpperCase()})
+                  </label>
+                  <textarea
+                    rows={4}
+                    dir={editorTab === 'ar' ? 'rtl' : 'ltr'}
+                    value={fullExperiences[editorTab]}
+                    onChange={(e) => setFullExperiences({ ...fullExperiences, [editorTab]: e.target.value })}
+                    className="w-full bg-slate-50/70 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:border-blue-500 dark:focus:border-sky-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-4 py-2 text-xs text-slate-900 dark:text-white leading-relaxed outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                  />
+                </div>
 
               {/* Write-Once Language Tabs & Auto-Translate Action */}
               <div className="p-4 bg-slate-50/90 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
-                    {(['fr', 'ar', 'en'] as Lang[]).map((tab) => {
+                    {(['fr', 'ar', 'en', 'ru'] as Lang[]).map((tab) => {
                       const isSelected = editorTab === tab;
                       const hasContent = Boolean(titles[tab] && titles[tab].trim().length > 0);
                       return (
@@ -796,21 +969,49 @@ export default function AdminStoriesPage() {
                   onChange={(e) => setTitles({ ...titles, [editorTab]: e.target.value })}
                   className="w-full bg-slate-50/70 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:border-blue-500 dark:focus:border-sky-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-4 py-2 text-xs text-slate-900 dark:text-white outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500"
                 />
-              </div>
 
-              {/* Short Story */}
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  {t.fieldShortStory} ({editorTab.toUpperCase()})
-                </label>
-                <textarea
-                  rows={2}
-                  dir={editorTab === 'ar' ? 'rtl' : 'ltr'}
-                  value={shortStories[editorTab]}
-                  onChange={(e) => setShortStories({ ...shortStories, [editorTab]: e.target.value })}
-                  className="w-full bg-slate-50/70 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:border-blue-500 dark:focus:border-sky-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-4 py-2 text-xs text-slate-900 dark:text-white outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500"
-                />
-              </div>
+                {/* Source Hospital Selector, Source Reference URL & Linked Doctors */}
+                <div className="p-4 rounded-2xl bg-slate-50/90 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <CustomSelect
+                        label={t.fieldSourceHospital}
+                        value={sourceHospitalId}
+                        onChange={(val) => {
+                          setSourceHospitalId(val);
+                          const h = hospitalList.find((x) => x.id === val);
+                          if (h) {
+                            setHospitals({
+                              ar: h.name.ar,
+                              en: h.name.en,
+                              fr: h.name.fr || h.name.en,
+                            });
+                          }
+                        }}
+                        options={[
+                          { value: '', label: langKey === 'ar' ? '— غير محدد —' : '— Select Hospital —' },
+                          ...hospitalList.map((h) => ({
+                            value: h.id,
+                            label: h.name[langKey] || h.name.en || h.name.ar,
+                            subLabel: h.city[langKey] || h.city.en,
+                          })),
+                        ]}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                        {t.fieldSourceLink}
+                      </label>
+                      <input
+                        type="url"
+                        dir="ltr"
+                        value={sourceLink}
+                        onChange={(e) => setSourceLink(e.target.value)}
+                        placeholder="https://..."
+                        className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2 text-xs text-slate-900 dark:text-white outline-none"
+                      />
+                    </div>
+                  </div>
 
               {/* Full Experience Narrative */}
               <div>
@@ -850,11 +1051,22 @@ export default function AdminStoriesPage() {
                             ar: h.name.ar,
                             en: h.name.en,
                             fr: h.name.fr || h.name.en,
+                            ru: h.name.ru || h.name.en || h.name.ar,
                           });
                         }
                       }}
                       options={[
-                        { value: '', label: langKey === 'ar' ? '— غير محدد —' : '— Select Hospital —' },
+                        {
+                          value: '',
+                          label:
+                            langKey === 'ar'
+                              ? '— غير محدد —'
+                              : langKey === 'fr'
+                              ? '— Sélectionner —'
+                              : langKey === 'ru'
+                              ? '— Выбрать клинику —'
+                              : '— Select Hospital —',
+                        },
                         ...hospitalList.map((h) => ({
                           value: h.id,
                           label: h.name[langKey] || h.name.en || h.name.ar,
@@ -867,39 +1079,68 @@ export default function AdminStoriesPage() {
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                       {t.fieldSourceLink}
                     </label>
-                    <input
-                      type="url"
-                      dir="ltr"
-                      value={sourceLink}
-                      onChange={(e) => setSourceLink(e.target.value)}
-                      placeholder="https://..."
-                      className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2 text-xs text-slate-900 dark:text-white outline-none"
-                    />
-                  </div>
-                </div>
-
-                {/* Linked Treating Doctors Multi-Select */}
-                <div className="space-y-2">
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
-                    {t.fieldDoctors}
-                  </label>
-                  {doctorIds.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5">
-                      {doctorIds.map((dId) => {
-                        const matched = pickerDoctors.find((d) => d.id === dId);
-                        const label = matched ? matched.name[langKey] || matched.name.en : dId;
-                        return (
-                          <span
-                            key={dId}
-                            className="inline-flex items-center gap-1.5 bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800 text-sky-800 dark:text-sky-300 text-xs font-bold px-2.5 py-1 rounded-lg"
-                          >
-                            <span>{label}</span>
-                            <button
-                              type="button"
-                              onClick={() => setDoctorIds((prev) => prev.filter((id) => id !== dId))}
-                              className="text-sky-500 hover:text-rose-500 cursor-pointer"
+                    {doctorIds.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {doctorIds.map((dId) => {
+                          const matched = pickerDoctors.find((d) => d.id === dId);
+                          const label = matched ? matched.name[langKey] || matched.name.en : dId;
+                          return (
+                            <span
+                              key={dId}
+                              className="inline-flex items-center gap-1.5 bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800 text-sky-800 dark:text-sky-300 text-xs font-bold px-2.5 py-1 rounded-lg"
                             >
-                              <X className="w-3 h-3" />
+                              <span>{label}</span>
+                              <button
+                                type="button"
+                                onClick={() => setDoctorIds((prev) => prev.filter((id) => id !== dId))}
+                                className="text-sky-500 hover:text-rose-500 cursor-pointer"
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            </span>
+                          );
+                        })}
+                      </div>
+                    )}
+                    <input
+                      type="text"
+                      value={doctorSearch}
+                      onChange={(e) => setDoctorSearch(e.target.value)}
+                      placeholder={
+                        langKey === 'ar'
+                          ? 'ابحث عن طبيب لإضافته للقصة...'
+                          : 'Search doctors to link to this story...'
+                      }
+                      className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white outline-none"
+                    />
+                    {pickerDoctors.length > 0 && (
+                      <div className="max-h-32 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
+                        {pickerDoctors.slice(0, 12).map((doc) => {
+                          const selected = doctorIds.includes(doc.id);
+                          const docName = doc.name[langKey] || doc.name.en || doc.name.ar;
+                          return (
+                            <button
+                              key={doc.id}
+                              type="button"
+                              onClick={() => {
+                                setDoctorIds((prev) =>
+                                  prev.includes(doc.id) ? prev.filter((x) => x !== doc.id) : [...prev, doc.id]
+                                );
+                                if (!doctorNames[editorTab]) {
+                                  setDoctorNames({
+                                    ar: doc.name.ar || doc.name.en,
+                                    en: doc.name.en || doc.name.ar,
+                                    fr: doc.name.fr || doc.name.en,
+                                  });
+                                }
+                              }}
+                              className={`text-start px-3 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer truncate ${selected
+                                ? 'bg-sky-500 border-sky-500 text-white'
+                                : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-sky-400'
+                                }`}
+                            >
+                              {selected ? '✓ ' : '+ '}
+                              {docName}
                             </button>
                           </span>
                         );
@@ -913,6 +1154,10 @@ export default function AdminStoriesPage() {
                     placeholder={
                       langKey === 'ar'
                         ? 'ابحث عن طبيب لإضافته للقصة...'
+                        : langKey === 'fr'
+                        ? 'Rechercher un médecin à associer...'
+                        : langKey === 'ru'
+                        ? 'Поиск врача для привязки к истории...'
                         : 'Search doctors to link to this story...'
                     }
                     className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white outline-none"
@@ -935,6 +1180,7 @@ export default function AdminStoriesPage() {
                                   ar: doc.name.ar || doc.name.en,
                                   en: doc.name.en || doc.name.ar,
                                   fr: doc.name.fr || doc.name.en,
+                                  ru: doc.name.ru || doc.name.en || doc.name.ar,
                                 });
                               }
                             }}
@@ -952,31 +1198,30 @@ export default function AdminStoriesPage() {
                     </div>
                   )}
                 </div>
-              </div>
 
-              {/* Star Rating Slider */}
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  {t.fieldRating}: {rating} / 5
-                </label>
-                <div className="flex items-center gap-1 text-amber-500">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <button
-                      key={star}
-                      type="button"
-                      onClick={() => setRating(star)}
-                      className="p-1 hover:scale-110 transition-transform cursor-pointer"
-                    >
-                      <Star className={`w-5 h-5 ${star <= rating ? 'fill-current' : 'text-slate-300 dark:text-slate-600'}`} />
-                    </button>
-                  ))}
+                {/* Star Rating Slider */}
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    {t.fieldRating}: {rating} / 5
+                  </label>
+                  <div className="flex items-center gap-1 text-amber-500">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <button
+                        key={star}
+                        type="button"
+                        onClick={() => setRating(star)}
+                        className="p-1 hover:scale-110 transition-transform cursor-pointer"
+                      >
+                        <Star className={`w-5 h-5 ${star <= rating ? 'fill-current' : 'text-slate-300 dark:text-slate-600'}`} />
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
 
               <EntitySeoPanel
                 key={editingStory?.id || 'new-story'}
                 sectionPrefix="patient-stories"
-                baseSlug={editingStory?.slug || slugifyText(patientName || titles.en || titles.fr) || 'new-story'}
+                baseSlug={editingStory?.slug || slugifyText(patientName || titles.en || titles.fr || titles.ru) || 'new-story'}
                 slugs={slugs}
                 seo={seo}
                 fallbackTitle={titles}

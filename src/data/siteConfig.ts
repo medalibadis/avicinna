@@ -11,26 +11,29 @@ export interface SiteConfig {
       ar: string;
       en: string;
       fr: string;
+      ru?: string;
     };
     email: string;
     address: {
       ar: string;
       en: string;
       fr: string;
+      ru?: string;
     };
     workingHours: {
       ar: string;
       en: string;
       fr: string;
+      ru?: string;
     };
   };
   statistics: {
     patientsCount: string;
-    patientsLabel: { ar: string; en: string; fr: string };
+    patientsLabel: { ar: string; en: string; fr: string; ru?: string };
     hospitalsCount: string;
-    hospitalsLabel: { ar: string; en: string; fr: string };
+    hospitalsLabel: { ar: string; en: string; fr: string; ru?: string };
     specialtiesCount: string;
-    specialtiesLabel: { ar: string; en: string; fr: string };
+    specialtiesLabel: { ar: string; en: string; fr: string; ru?: string };
   };
   sectionsVisibility: {
     hero: boolean;
@@ -64,17 +67,20 @@ export const initialSiteConfig: SiteConfig = {
       ar: 'مرحباً، أود الحصول على استشارة طبية مجانية عبر منصة AVICINNA بخصوص حالتي.',
       en: 'Hello, I would like to request a free medical consultation with the AVICINNA team regarding treatment in Turkey.',
       fr: 'Bonjour, je souhaite obtenir une consultation médicale gratuite avec l’équipe AVICINNA concernant des soins en Turquie.',
+      ru: 'Здравствуйте! Я хочу запросить бесплатную медицинскую консультацию команды AVICINNA по лечению в Турции.',
     },
     email: 'contact@avicinna-health.com',
     address: {
       ar: 'إسطنبول، ليفنت / أتاشهير، الجمهورية التركية',
       en: 'Istanbul (Levent & Atasehir), Republic of Turkey',
       fr: 'Istanbul (Levent & Atasehir), République de Turquie',
+      ru: 'Стамбул (Левент и Аташехир), Турция',
     },
     workingHours: {
       ar: 'التنسيق والاستشارات الطبية متاح 24 ساعة / 7 أيام',
       en: '24/7 International Patient Coordination',
       fr: 'Coordination internationale disponible 24h/24 et 7j/7',
+      ru: 'Международная координация пациентов 24/7',
     },
   },
   statistics: {
@@ -83,18 +89,21 @@ export const initialSiteConfig: SiteConfig = {
       ar: 'مريض سعيد',
       en: 'Satisfied Patients',
       fr: 'Patients Satisfaits',
+      ru: 'Довольных пациентов',
     },
     hospitalsCount: '+15',
     hospitalsLabel: {
       ar: 'مستشفى شريك',
       en: 'Partner Hospitals',
       fr: 'Hôpitaux Partenaires',
+      ru: 'Клиник-партнёров',
     },
     specialtiesCount: '+10',
     specialtiesLabel: {
       ar: 'تخصصات طبية',
       en: 'Medical Specialties',
       fr: 'Spécialités Médicales',
+      ru: 'Медицинских специализаций',
     },
   },
   sectionsVisibility: {

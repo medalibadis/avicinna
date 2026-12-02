@@ -61,6 +61,20 @@ const seoPanelDict = {
     metaDesc: 'Meta Description',
     metaDescPh: 'Compelling medical summary for search results...',
   },
+  ru: {
+    heading: 'SEO-заголовок, Meta Description, ключевое слово и URL-адреса по языкам',
+    emptySnippet: 'Добавьте собственное мета-описание для отображения в поиске Google...',
+    urlSlug: 'URL-слаг',
+    slugChanged: (old: string) => `Слаг изменён с «${old}». Сохранить позиции с помощью 301-редиректа?`,
+    create301: 'Создать 301',
+    redirectCreated: (from: string, to: string) => `301-редирект создан: ${from} -> ${to}`,
+    focusKw: 'Ключевое слово (Focus Keyword)',
+    focusKwPh: 'Напр.: Кардиохирургия в Турции',
+    seoTitle: 'SEO-заголовок Google',
+    seoTitlePh: 'Заголовок для выдачи Google',
+    metaDesc: 'Meta Description',
+    metaDescPh: 'Краткое медицинское описание для поиска...',
+  },
 };
 
 export function EntitySeoPanel({
@@ -75,7 +89,7 @@ export function EntitySeoPanel({
   showRedirectSuggestion = true,
 }: EntitySeoPanelProps) {
   const { language, direction } = useLanguage();
-  const uiLang = language === 'fr' || language === 'en' ? language : 'ar';
+  const uiLang = language === 'fr' || language === 'en' || language === 'ru' ? language : 'ar';
   const t = seoPanelDict[uiLang];
 
   const [activeLang, setActiveLang] = useState<Locale>('ar');
@@ -83,6 +97,7 @@ export function EntitySeoPanel({
     ar: slugs.ar || baseSlug,
     fr: slugs.fr || baseSlug,
     en: slugs.en || baseSlug,
+    ru: slugs.ru || baseSlug,
   });
   const [redirectSavedMsg, setRedirectSavedMsg] = useState('');
 
@@ -132,7 +147,7 @@ export function EntitySeoPanel({
         </div>
 
         <div className="flex items-center gap-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-1">
-          {(['ar', 'fr', 'en'] as Locale[]).map((l) => (
+          {(['ar', 'fr', 'en', 'ru'] as Locale[]).map((l) => (
             <button
               key={l}
               type="button"
@@ -184,7 +199,7 @@ export function EntitySeoPanel({
               [activeLang]: e.target.value
                 .toLowerCase()
                 .replace(/\s+/g, '-')
-                .replace(/[^a-z0-9-\u0600-\u06FF]/g, ''),
+                .replace(/[^a-z0-9-\u0600-\u06FF\u0400-\u04FF]/g, ''),
             })
           }
           placeholder={baseSlug || 'custom-url-slug'}

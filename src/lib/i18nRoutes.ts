@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import type { Locale, LocalizedSlugs } from '@/types/cms';
 
-export const SUPPORTED_LOCALES: Locale[] = ['ar', 'fr', 'en'];
+export const SUPPORTED_LOCALES: Locale[] = ['ar', 'fr', 'en', 'ru'];
 export const DEFAULT_LOCALE: Locale = 'ar';
 
 export const DEFAULT_TREATMENT_FR_SLUGS: Record<string, string> = {
@@ -18,7 +18,34 @@ export const DEFAULT_TREATMENT_FR_SLUGS: Record<string, string> = {
 export const DEFAULT_ENTITY_UPDATED_AT = '2026-10-20T12:00:00.000Z';
 
 export function isValidLocale(val?: string | null): val is Locale {
-  return val === 'ar' || val === 'fr' || val === 'en';
+  return val === 'ar' || val === 'fr' || val === 'en' || val === 'ru';
+}
+
+export function locText(
+  obj?: { ar?: string; en?: string; fr?: string; ru?: string } | null,
+  locale: Locale = 'ar',
+  fallback = ''
+): string {
+  if (!obj) return fallback;
+  const direct = obj[locale]?.trim();
+  if (direct) return direct;
+  if (locale === 'ru') return obj.en?.trim() || obj.fr?.trim() || obj.ar?.trim() || fallback;
+  if (locale === 'fr') return obj.en?.trim() || obj.ar?.trim() || fallback;
+  if (locale === 'en') return obj.fr?.trim() || obj.ar?.trim() || fallback;
+  return obj.ar?.trim() || obj.en?.trim() || obj.fr?.trim() || obj.ru?.trim() || fallback;
+}
+
+export function locList<T = string>(
+  obj?: { ar?: T[]; en?: T[]; fr?: T[]; ru?: T[] } | null,
+  locale: Locale = 'ar'
+): T[] {
+  if (!obj) return [];
+  const direct = obj[locale];
+  if (Array.isArray(direct) && direct.length > 0) return direct;
+  if (locale === 'ru') return (obj.en?.length ? obj.en : obj.fr?.length ? obj.fr : obj.ar) || [];
+  if (locale === 'fr') return (obj.en?.length ? obj.en : obj.ar) || [];
+  if (locale === 'en') return (obj.fr?.length ? obj.fr : obj.ar) || [];
+  return (obj.ar?.length ? obj.ar : obj.en) || [];
 }
 
 export function getPublicBaseUrl(): string {
@@ -35,7 +62,7 @@ export function stripLocalePrefix(pathname: string): {
   hasPrefix: boolean;
 } {
   const clean = pathname.startsWith('/') ? pathname : `/${pathname}`;
-  const match = clean.match(/^\/(ar|fr|en)(\/|$)(.*)/);
+  const match = clean.match(/^\/(ar|fr|en|ru)(\/|$)(.*)/);
   if (match) {
     const loc = match[1] as Locale;
     const rest = match[3] ? `/${match[3]}` : '/';
@@ -97,6 +124,7 @@ export function findEntityByAnySlug<
       item.slugs?.ar === decoded ||
       item.slugs?.en === decoded ||
       item.slugs?.fr === decoded ||
+      item.slugs?.ru === decoded ||
       (frFallbackReverse && item.slug === frFallbackReverse)
   );
 }
@@ -120,6 +148,7 @@ export function buildLanguageAlternates(options: {
   const arUrl = urlFor('ar');
   const frUrl = urlFor('fr');
   const enUrl = urlFor('en');
+  const ruUrl = urlFor('ru');
 
   return {
     canonical: urlFor(currentLang),
@@ -127,6 +156,7 @@ export function buildLanguageAlternates(options: {
       ar: arUrl,
       fr: frUrl,
       en: enUrl,
+      ru: ruUrl,
       'x-default': arUrl,
     },
   };
@@ -138,12 +168,12 @@ export function parseRealDate(dateStr?: string | null, fallback = DEFAULT_ENTITY
   return Number.isNaN(parsed.getTime()) ? new Date(fallback) : parsed;
 }
 
-export function slugifyText(input: string): string {
+export function slugifyText(input: string, _locale?: Locale): string {
   return (input || '')
     .toLowerCase()
     .trim()
     .replace(/\s+/g, '-')
-    .replace(/[^a-z0-9-\u0600-\u06FF]/g, '')
+    .replace(/[^a-z0-9-\u0600-\u06FF\u0400-\u04FF]/g, '')
     .replace(/-+/g, '-')
     .replace(/^-|-$/g, '');
 }

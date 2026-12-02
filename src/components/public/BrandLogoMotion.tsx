@@ -21,7 +21,7 @@ export function AnimatedNavbarLogo({
   locale = 'ar',
   isDark = false,
 }: {
-  locale?: 'ar' | 'fr' | 'en';
+  locale?: 'ar' | 'fr' | 'en' | 'ru';
   isDark?: boolean;
 }) {
   const subtitle =
@@ -29,6 +29,8 @@ export function AnimatedNavbarLogo({
       ? 'أفيسينا للرعاية الطبية في تركيا'
       : locale === 'fr'
       ? 'Soins Médicaux Turquie'
+      : locale === 'ru'
+      ? 'Лечение в Турции'
       : 'Medical Care in Turkey';
 
   return (
@@ -69,7 +71,7 @@ export function AnimatedNavbarLogo({
 export function AboutVideoMedallion({
   locale = 'ar',
 }: {
-  locale?: 'ar' | 'fr' | 'en';
+  locale?: 'ar' | 'fr' | 'en' | 'ru';
 }) {
   const { sections } = useData();
   const experienceCount = sections?.stats?.experienceCount || '+10';
@@ -96,6 +98,8 @@ export function AboutVideoMedallion({
             ? 'سنوات من الخبرة والرعاية الدولية المعتمدة JCI'
             : locale === 'fr'
             ? 'Années d’Excellence Médicale Certifiée JCI'
+            : locale === 'ru'
+            ? 'Лет опыта и международной помощи стандарта JCI'
             : 'Years of JCI-Accredited International Care'}
         </p>
       </div>
@@ -109,7 +113,7 @@ export function AboutVideoMedallion({
 export function FooterVideoTrustSeal({
   locale = 'ar',
 }: {
-  locale?: 'ar' | 'fr' | 'en';
+  locale?: 'ar' | 'fr' | 'en' | 'ru';
 }) {
   return (
     <div className="flex flex-col items-center justify-center text-center space-y-3 py-4">
@@ -129,6 +133,8 @@ export function FooterVideoTrustSeal({
             ? 'الختم الرسمي لرعاية المرضى الدوليين في تركيا'
             : locale === 'fr'
             ? 'Sceau Officiel de Santé Internationale en Turquie'
+            : locale === 'ru'
+            ? 'Официальный знак международной медицины в Турции'
             : 'Official International Healthcare Seal of Turkey'}
         </span>
       </div>

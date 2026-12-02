@@ -27,6 +27,12 @@ const homeMeta: Record<Locale, { title: string; description: string; ogLocale: s
       'AVICINNA connects international patients with top professors and JCI-accredited hospitals in Istanbul, Turkey. Free medical evaluation and all-inclusive care.',
     ogLocale: 'en_US',
   },
+  ru: {
+    title: 'AVICINNA | Ведущие клиники и лечение в Турции с аккредитацией JCI',
+    description:
+      'Международная медицинская платформа AVICINNA соединяет пациентов с лучшими профессорами и клиниками JCI в Стамбуле. Бесплатная консультация и полное сопровождение.',
+    ogLocale: 'ru_RU',
+  },
 };
 
 export async function generateMetadata({

@@ -9,6 +9,7 @@ export const MedicalOrganizationSchema: React.FC<{ locale?: Locale }> = ({ local
     ar: 'منصة أفيسينا للرعاية الطبية الدولية تربط المرضى بأرقى المستشفيات التركية المعتمدة (JCI) ونخبة البروفيسورات في إسطنبول مع تنسيق علاجي شامل.',
     fr: 'AVICINNA met en relation les patients internationaux avec les hôpitaux accrédités JCI et les professeurs de renommée mondiale à Istanbul, en Turquie.',
     en: 'Premier international medical coordination platform connecting global patients with JCI-accredited hospitals, senior professors, and advanced surgical care in Istanbul, Turkey.',
+    ru: 'Международная платформа медицинской координации AVICINNA соединяет пациентов с аккредитованными JCI клиниками и ведущими профессорами в Стамбуле, Турция.',
   };
 
   const pageUrl = locale === 'ar' ? 'https://avicinna.com' : `https://avicinna.com/${locale}`;

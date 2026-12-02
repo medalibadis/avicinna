@@ -163,6 +163,8 @@ export function ArticleSeoStudio({
         ? `تم تحسين السيو بالذكاء الاصطناعي بنجاح (المؤشر الحالي: ${realScore}/100) 🚀`
         : locale === 'fr'
         ? `SEO optimisé par IA avec succès (Score atteint : ${realScore}/100) 🚀`
+        : locale === 'ru'
+        ? `SEO успешно оптимизировано ИИ (Оценка: ${realScore}/100) 🚀`
         : `SEO automated & optimized successfully (Score: ${realScore}/100) 🚀`
     );
   };
@@ -198,7 +200,14 @@ export function ArticleSeoStudio({
       badge: 'bg-emerald-500',
       ring: 'ring-emerald-500/20',
       bar: 'from-emerald-500 to-teal-500',
-      label: locale === 'ar' ? 'ممتاز (مؤهل لتصدر جوجل #1)' : locale === 'fr' ? 'Excellent (Éligible #1)' : 'Excellent (Rank #1 Ready)',
+      label:
+        locale === 'ar'
+          ? 'ممتاز (مؤهل لتصدر جوجل #1)'
+          : locale === 'fr'
+          ? 'Excellent (Éligible #1)'
+          : locale === 'ru'
+          ? 'Отлично (Готово к топ-1)'
+          : 'Excellent (Rank #1 Ready)',
     },
     good: {
       bg: 'bg-teal-500/15',
@@ -207,7 +216,14 @@ export function ArticleSeoStudio({
       badge: 'bg-teal-500',
       ring: 'ring-teal-500/20',
       bar: 'from-sky-500 to-teal-500',
-      label: locale === 'ar' ? 'جيد جداً (مؤهل للأرشفة)' : locale === 'fr' ? 'Très Bon (Indexable)' : 'Very Good (Indexable)',
+      label:
+        locale === 'ar'
+          ? 'جيد جداً (مؤهل للأرشفة)'
+          : locale === 'fr'
+          ? 'Très Bon (Indexable)'
+          : locale === 'ru'
+          ? 'Очень хорошо (Готово к индексации)'
+          : 'Very Good (Indexable)',
     },
     fair: {
       bg: 'bg-amber-500/15',
@@ -216,7 +232,14 @@ export function ArticleSeoStudio({
       badge: 'bg-amber-500',
       ring: 'ring-amber-500/20',
       bar: 'from-amber-500 to-yellow-500',
-      label: locale === 'ar' ? 'متوسط (يحتاج استيفاء المعايير)' : locale === 'fr' ? 'Moyen (À optimiser)' : 'Fair (Needs tuning)',
+      label:
+        locale === 'ar'
+          ? 'متوسط (يحتاج استيفاء المعايير)'
+          : locale === 'fr'
+          ? 'Moyen (À optimiser)'
+          : locale === 'ru'
+          ? 'Средне (Нужна доработка)'
+          : 'Fair (Needs tuning)',
     },
     poor: {
       bg: 'bg-rose-500/15',
@@ -225,37 +248,51 @@ export function ArticleSeoStudio({
       badge: 'bg-rose-500',
       ring: 'ring-rose-500/20',
       bar: 'from-rose-500 to-amber-500',
-      label: locale === 'ar' ? 'ضعيف (فرصة تصدر منخفضة)' : locale === 'fr' ? 'Faible (Sous-optimisé)' : 'Poor (Needs work)',
+      label:
+        locale === 'ar'
+          ? 'ضعيف (فرصة تصدر منخفضة)'
+          : locale === 'fr'
+          ? 'Faible (Sous-optimisé)'
+          : locale === 'ru'
+          ? 'Слабо (Требуется оптимизация)'
+          : 'Poor (Needs work)',
     },
   }[analysis.grade];
 
   const categoryHeaders: Record<
     SeoCategory,
-    { title: { ar: string; en: string; fr: string }; icon: React.ReactNode }
+    { title: { ar: string; en: string; fr: string; ru: string }; icon: React.ReactNode }
   > = {
     basic: {
-      title: { ar: 'السيو الأساسي (Basic SEO)', en: 'Basic SEO', fr: 'SEO de Base (Basic SEO)' },
+      title: { ar: 'السيو الأساسي (Basic SEO)', en: 'Basic SEO', fr: 'SEO de Base (Basic SEO)', ru: 'Базовое SEO (Basic SEO)' },
       icon: <FileCheck2 className="w-4 h-4 text-sky-600 dark:text-sky-400" />,
     },
     additional: {
-      title: { ar: 'معايير إضافية (Additional)', en: 'Additional', fr: 'Critères Additionnels' },
+      title: { ar: 'معايير إضافية (Additional)', en: 'Additional', fr: 'Critères Additionnels', ru: 'Дополнительно (Additional)' },
       icon: <BookOpen className="w-4 h-4 text-teal-600 dark:text-teal-400" />,
     },
     title: {
-      title: { ar: 'قابلية قراءة العنوان (Title Readability)', en: 'Title Readability', fr: 'Lisibilité du Titre' },
+      title: { ar: 'قابلية قراءة العنوان (Title Readability)', en: 'Title Readability', fr: 'Lisibilité du Titre', ru: 'Читаемость заголовка' },
       icon: <Heading className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />,
     },
     readability: {
-      title: { ar: 'قابلية قراءة المحتوى (Content Readability)', en: 'Content Readability', fr: 'Lisibilité du Contenu' },
+      title: { ar: 'قابلية قراءة المحتوى (Content Readability)', en: 'Content Readability', fr: 'Lisibilité du Contenu', ru: 'Читаемость контента' },
       icon: <Eye className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />,
     },
   };
 
-  const effectiveTitle = seoTitle || title || 'عنوان المقال الطبي';
+  const effectiveTitle =
+    seoTitle || title || (locale === 'ru' ? 'Заголовок медицинской статьи' : locale === 'fr' ? 'Titre de l’article médical' : locale === 'en' ? 'Medical Article Title' : 'عنوان المقال الطبي');
   const effectiveDesc =
     seoDescription ||
     excerpt ||
-    'وصف المقال الذي يظهر أسفل العنوان في محركات بحث جوجل لجذب المرضى...';
+    (locale === 'ru'
+      ? 'Описание статьи, которое отображается под заголовком в поиске Google...'
+      : locale === 'fr'
+      ? 'Description de l’article affichée dans les résultats Google...'
+      : locale === 'en'
+      ? 'Article summary shown beneath the title in Google search results...'
+      : 'وصف المقال الذي يظهر أسفل العنوان في محركات بحث جوجل لجذب المرضى...');
 
   const titleLength = effectiveTitle.length;
   const descLength = effectiveDesc.length;
@@ -278,6 +315,8 @@ export function ArticleSeoStudio({
                   ? 'استوديو السيو الطبي (Rank Math 100% Calibrated)'
                   : locale === 'fr'
                   ? 'Studio SEO Médical (Rank Math 100% Conforme)'
+                  : locale === 'ru'
+                  ? 'Студия медицинского SEO (Rank Math 100%)'
                   : 'Medical SEO Studio (Rank Math 100% Calibrated)'}
               </h3>
               <span className="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/20">
@@ -289,6 +328,8 @@ export function ArticleSeoStudio({
                 ? 'محرك تقييم متطابق 100% مع إضافة Rank Math الرسمية، مبني على خوارزميات Google E-E-A-T لعام 2026.'
                 : locale === 'fr'
                 ? 'Moteur d’audit 100% conforme à l’extension officielle Rank Math et aux critères Google E-E-A-T.'
+                : locale === 'ru'
+                ? 'Алгоритм оценки на 100% соответствует стандартам Rank Math и критериям Google E-E-A-T.'
                 : '100% calibrated with official Rank Math extension algorithms and Google E-E-A-T standards.'}
             </p>
           </div>
@@ -300,7 +341,7 @@ export function ArticleSeoStudio({
             type="button"
             onClick={handleAutoOptimize}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-sky-600 via-teal-600 to-emerald-600 hover:from-sky-700 hover:to-emerald-700 text-white text-xs font-bold shadow-md shadow-teal-600/25 transition-all cursor-pointer active:scale-98"
-            title={locale === 'ar' ? 'توليد وضبط السيو تلقائياً بالذكاء الاصطناعي' : 'Auto-Generate SEO with AI'}
+            title={locale === 'ar' ? 'توليد وضبط السيو تلقائياً بالذكاء الاصطناعي' : locale === 'ru' ? 'Автонастройка SEO с помощью ИИ' : 'Auto-Generate SEO with AI'}
           >
             <Zap className="w-3.5 h-3.5 text-yellow-300 fill-yellow-300" />
             <span>
@@ -308,6 +349,8 @@ export function ArticleSeoStudio({
                 ? '⚡ تحسين السيو تلقائياً (90-95+)'
                 : locale === 'fr'
                 ? '⚡ Optimiser en 1 Clic (90-95+)'
+                : locale === 'ru'
+                ? '⚡ Авто-оптимизация SEO (90-95+)'
                 : '⚡ Auto-Optimize SEO (90-95+)'}
             </span>
           </button>
@@ -319,7 +362,7 @@ export function ArticleSeoStudio({
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-50 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-bold shadow-2xs transition-colors cursor-pointer"
             >
               <HelpCircle className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
-              <span>{locale === 'ar' ? 'دليل السيو' : locale === 'fr' ? 'Guide SEO' : 'SEO Guide'}</span>
+              <span>{locale === 'ar' ? 'دليل السيو' : locale === 'fr' ? 'Guide SEO' : locale === 'ru' ? 'Гид по SEO' : 'SEO Guide'}</span>
             </button>
           )}
         </div>
@@ -362,7 +405,7 @@ export function ArticleSeoStudio({
 
           <div>
             <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
-              {locale === 'ar' ? 'تقييم رانك ماث' : 'Rank Math Score'}
+              {locale === 'ar' ? 'تقييم رانك ماث' : locale === 'fr' ? 'Score Rank Math' : locale === 'ru' ? 'Оценка Rank Math' : 'Rank Math Score'}
             </div>
             <div className={`inline-flex items-center gap-1 mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold ${scoreColors.bg} ${scoreColors.text} ${scoreColors.border} border`}>
               <span className={`h-1.5 w-1.5 rounded-full ${scoreColors.badge} animate-pulse`} />
@@ -388,10 +431,10 @@ export function ArticleSeoStudio({
             </div>
             <div className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold mt-0.5">
               {analysis.metrics.keywordDensity >= 1.0 && analysis.metrics.keywordDensity <= 2.5
-                ? (locale === 'ar' ? 'كثافة مثالية (1-2.5%)' : 'Optimal (1-2.5%)')
+                ? (locale === 'ar' ? 'كثافة مثالية (1-2.5%)' : locale === 'ru' ? 'Оптимально (1-2.5%)' : 'Optimal (1-2.5%)')
                 : analysis.metrics.keywordDensity > 2.5
-                ? (locale === 'ar' ? 'حشو زائد (>2.5%)' : 'Over-optimized')
-                : (locale === 'ar' ? 'كثافة منخفضة (<1%)' : 'Low density')}
+                ? (locale === 'ar' ? 'حشو زائد (>2.5%)' : locale === 'ru' ? 'Переспам (>2.5%)' : 'Over-optimized')
+                : (locale === 'ar' ? 'كثافة منخفضة (<1%)' : locale === 'ru' ? 'Низкая плотность' : 'Low density')}
             </div>
           </div>
 
@@ -400,7 +443,7 @@ export function ArticleSeoStudio({
               {formatReadingTime(analysis.metrics.readingTimeMinutes, locale)}
             </div>
             <div className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold mt-0.5">
-              {locale === 'ar' ? 'مدة القراءة' : 'Reading Time'}
+              {locale === 'ar' ? 'مدة القراءة' : locale === 'fr' ? 'Temps de lecture' : locale === 'ru' ? 'Время чтения' : 'Reading Time'}
             </div>
           </div>
         </div>
@@ -411,7 +454,15 @@ export function ArticleSeoStudio({
         <div className="flex items-center justify-between">
           <label className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
             <Search className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
-            <span>{locale === 'ar' ? 'معاينة حية لطريقة ظهور المقال في جوجل (SERP Preview)' : 'Google Search SERP Preview'}</span>
+            <span>
+              {locale === 'ar'
+                ? 'معاينة حية لطريقة ظهور المقال في جوجل (SERP Preview)'
+                : locale === 'fr'
+                ? 'Aperçu en direct Google (SERP Preview)'
+                : locale === 'ru'
+                ? 'Предпросмотр сниппета в поиске Google (SERP)'
+                : 'Google Search SERP Preview'}
+            </span>
           </label>
 
           {/* Device Switcher */}
@@ -426,7 +477,7 @@ export function ArticleSeoStudio({
               }`}
             >
               <Smartphone className="w-3 h-3" />
-              <span>{locale === 'ar' ? 'الهاتف' : 'Mobile'}</span>
+              <span>{locale === 'ar' ? 'الهاتف' : locale === 'ru' ? 'Мобильный' : 'Mobile'}</span>
             </button>
             <button
               type="button"
@@ -438,7 +489,7 @@ export function ArticleSeoStudio({
               }`}
             >
               <Monitor className="w-3 h-3" />
-              <span>{locale === 'ar' ? 'الكمبيوتر' : 'Desktop'}</span>
+              <span>{locale === 'ar' ? 'الكمبيوتر' : locale === 'fr' ? 'Ordinateur' : locale === 'ru' ? 'ПК' : 'Desktop'}</span>
             </button>
           </div>
         </div>
@@ -471,7 +522,7 @@ export function ArticleSeoStudio({
           {/* Authoritative Medical Publication Meta */}
           <div className="mt-1 flex items-center gap-2 text-[11px] text-slate-600 dark:text-slate-400">
             <span className="text-emerald-700 dark:text-emerald-400 font-medium">
-              {locale === 'ar' ? 'مراجعة طبية معتمدة' : locale === 'fr' ? 'Contenu Médical Vérifié' : 'Medically Reviewed'}
+              {locale === 'ar' ? 'مراجعة طبية معتمدة' : locale === 'fr' ? 'Contenu Médical Vérifié' : locale === 'ru' ? 'Проверено врачом' : 'Medically Reviewed'}
             </span>
             <span className="text-slate-300 dark:text-slate-700">•</span>
             <span>avicinna.com</span>
@@ -490,11 +541,11 @@ export function ArticleSeoStudio({
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
             <label className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-              <span>{locale === 'ar' ? 'الكلمة المفتاحية المستهدفة (Focus Keyword)' : 'Focus Keyword'}</span>
+              <span>{locale === 'ar' ? 'الكلمة المفتاحية المستهدفة (Focus Keyword)' : locale === 'ru' ? 'Ключевое слово (Focus Keyword)' : 'Focus Keyword'}</span>
               <span className="text-rose-500">*</span>
             </label>
             <span className="text-[10px] text-slate-400 font-mono">
-              {focusKeyword ? `${focusKeyword.split(/\s+/).length} ${locale === 'ar' ? 'كلمات' : 'words'}` : 'Required'}
+              {focusKeyword ? `${focusKeyword.split(/\s+/).length} ${locale === 'ar' ? 'كلمات' : locale === 'ru' ? 'слов' : 'words'}` : locale === 'ru' ? 'Обязательно' : 'Required'}
             </span>
           </div>
           <div className="relative">
@@ -503,7 +554,13 @@ export function ArticleSeoStudio({
               dir={isRtl ? 'rtl' : 'ltr'}
               value={focusKeyword}
               onChange={(e) => setFocusKeyword(e.target.value)}
-              placeholder={locale === 'ar' ? 'مثال: علاج الانزلاق الغضروفي في تركيا، زراعة الكلى في تركيا...' : 'e.g. Spine Surgery in Turkey...'}
+              placeholder={
+                locale === 'ar'
+                  ? 'مثال: علاج الانزلاق الغضروفي في تركيا، زراعة الكلى في تركيا...'
+                  : locale === 'ru'
+                  ? 'Напр.: Лечение позвоночника в Турции...'
+                  : 'e.g. Spine Surgery in Turkey...'
+              }
               className="w-full bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 dark:text-white outline-none transition-all placeholder:text-slate-400"
             />
           </div>
@@ -513,7 +570,7 @@ export function ArticleSeoStudio({
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
             <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-              {locale === 'ar' ? 'عنوان السيو في جوجل (SEO Title)' : 'SEO Title in Google'}
+              {locale === 'ar' ? 'عنوان السيو في جوجل (SEO Title)' : locale === 'ru' ? 'SEO-заголовок для Google' : 'SEO Title in Google'}
             </label>
             <span
               className={`text-[10px] font-mono font-bold ${
@@ -524,7 +581,7 @@ export function ArticleSeoStudio({
                   : 'text-amber-500'
               }`}
             >
-              {titleLength} / 60 {locale === 'ar' ? 'حرف' : 'chars'}
+              {titleLength} / 60 {locale === 'ar' ? 'حرف' : locale === 'ru' ? 'симв.' : 'chars'}
             </span>
           </div>
           <input
@@ -554,7 +611,7 @@ export function ArticleSeoStudio({
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
             <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-              {locale === 'ar' ? 'الوصف الميتا لمحركات البحث (Meta Description)' : 'Meta Description'}
+              {locale === 'ar' ? 'الوصف الميتا لمحركات البحث (Meta Description)' : locale === 'ru' ? 'Мета-описание (Meta Description)' : 'Meta Description'}
             </label>
             <span
               className={`text-[10px] font-mono font-bold ${
@@ -565,7 +622,7 @@ export function ArticleSeoStudio({
                   : 'text-amber-500'
               }`}
             >
-              {descLength} / 160 {locale === 'ar' ? 'حرف' : 'chars'}
+              {descLength} / 160 {locale === 'ar' ? 'حرف' : locale === 'ru' ? 'симв.' : 'chars'}
             </span>
           </div>
           <textarea
@@ -596,7 +653,11 @@ export function ArticleSeoStudio({
       <div className="space-y-3">
         <div className="flex items-center justify-between pb-1">
           <span className="text-xs font-black uppercase tracking-wider text-slate-600 dark:text-slate-300">
-            {locale === 'ar' ? 'قوائم تدقيق Rank Math الرسمية (4 أقسام)' : 'Rank Math Official Audit Checklist'}
+            {locale === 'ar'
+              ? 'قوائم تدقيق Rank Math الرسمية (4 أقسام)'
+              : locale === 'ru'
+              ? 'Чек-лист аудита Rank Math (4 раздела)'
+              : 'Rank Math Official Audit Checklist'}
           </span>
 
           {/* Filter buttons */}
@@ -610,7 +671,7 @@ export function ArticleSeoStudio({
                   : 'text-slate-400 hover:text-slate-700'
               }`}
             >
-              {locale === 'ar' ? 'الكل' : 'All'}
+              {locale === 'ar' ? 'الكل' : locale === 'ru' ? 'Все' : 'All'}
             </button>
             <button
               type="button"
@@ -621,7 +682,7 @@ export function ArticleSeoStudio({
                   : 'text-slate-400 hover:text-slate-700'
               }`}
             >
-              {locale === 'ar' ? 'الأخطاء' : 'Errors'}
+              {locale === 'ar' ? 'الأخطاء' : locale === 'ru' ? 'Ошибки' : 'Errors'}
             </button>
             <button
               type="button"
@@ -632,7 +693,7 @@ export function ArticleSeoStudio({
                   : 'text-slate-400 hover:text-slate-700'
               }`}
             >
-              {locale === 'ar' ? 'الناجحة' : 'Passed'}
+              {locale === 'ar' ? 'الناجحة' : locale === 'ru' ? 'Пройдено' : 'Passed'}
             </button>
           </div>
         </div>
@@ -667,11 +728,11 @@ export function ArticleSeoStudio({
                   <div className="flex items-center gap-1.5 ms-2">
                     {groupSummary.errorsCount === 0 ? (
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
-                        {locale === 'ar' ? 'مكتمل (All Good)' : 'All Good'}
+                        {locale === 'ar' ? 'مكتمل (All Good)' : locale === 'ru' ? 'Отлично' : 'All Good'}
                       </span>
                     ) : (
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/10 text-rose-700 dark:text-rose-300">
-                        {groupSummary.errorsCount} {locale === 'ar' ? 'أخطاء (Errors)' : 'Errors'}
+                        {groupSummary.errorsCount} {locale === 'ar' ? 'أخطاء (Errors)' : locale === 'ru' ? 'ошибок' : 'Errors'}
                       </span>
                     )}
                   </div>
@@ -700,7 +761,7 @@ export function ArticleSeoStudio({
                   >
                     {groupChecks.length === 0 ? (
                       <div className="p-3 text-center text-xs text-slate-400 font-medium">
-                        {locale === 'ar' ? 'لا توجد عناصر مطابقة للفلتر المحدد.' : 'No items match filter.'}
+                        {locale === 'ar' ? 'لا توجد عناصر مطابقة للفلتر المحدد.' : locale === 'ru' ? 'Нет элементов по выбранному фильтру.' : 'No items match filter.'}
                       </div>
                     ) : (
                       groupChecks.map((check) => {
@@ -736,10 +797,10 @@ export function ArticleSeoStudio({
                                       type="button"
                                       onClick={() => handleQuickFix(check.id)}
                                       className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/60 dark:hover:bg-sky-900/80 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 text-[10px] font-bold transition-all cursor-pointer active:scale-95 shadow-2xs"
-                                      title={locale === 'ar' ? 'إصلاح تلقائي بنقرة واحدة' : '1-Click Auto-Fix'}
+                                      title={locale === 'ar' ? 'إصلاح تلقائي بنقرة واحدة' : locale === 'ru' ? 'Исправить в 1 клик' : '1-Click Auto-Fix'}
                                     >
                                       <Wrench className="w-2.5 h-2.5 text-sky-600 dark:text-sky-400" />
-                                      <span>{locale === 'ar' ? 'إصلاح تلقائي' : locale === 'fr' ? 'Corriger' : 'Quick Fix'}</span>
+                                      <span>{locale === 'ar' ? 'إصلاح تلقائي' : locale === 'fr' ? 'Corriger' : locale === 'ru' ? 'Исправить' : 'Quick Fix'}</span>
                                     </button>
                                   )}
                                 </div>

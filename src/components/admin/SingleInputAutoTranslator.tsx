@@ -4,8 +4,9 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, RotateCcw, Loader2 } from 'lucide-react';
 import type { Locale } from './AdminShell';
+import type { LocalizedString } from '@/types/cms';
 
-export type LocalizedString = Record<Locale, string>;
+export type { LocalizedString };
 
 interface SmartTranslatableFieldProps {
   label: string;
@@ -41,7 +42,7 @@ export function SmartTranslatableField({
     setPreviousSnapshot({ ...value });
     setIsSyncing(true);
 
-    const targetLangs = (['en', 'fr', 'ar'] as Locale[]).filter((l) => l !== previewLang);
+    const targetLangs = (['en', 'fr', 'ar', 'ru'] as Locale[]).filter((l) => l !== previewLang);
 
     try {
       const res = await fetch('/api/translate', {
@@ -65,6 +66,7 @@ export function SmartTranslatableField({
           en: data.translations.en?.text ?? value.en,
           fr: data.translations.fr?.text ?? value.fr,
           ar: data.translations.ar?.text ?? value.ar,
+          ru: data.translations.ru?.text ?? value.ru,
           [previewLang]: sourceText,
         });
       }
@@ -105,7 +107,7 @@ export function SmartTranslatableField({
 
           {/* Language Preview Mini-Pills (Shows green check if populated with popping spring dots) */}
           <div dir="ltr" className="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5 border border-transparent dark:border-slate-700/60">
-            {(['en', 'fr', 'ar'] as Locale[]).map((l, dotIdx) => {
+            {(['en', 'fr', 'ar', 'ru'] as Locale[]).map((l, dotIdx) => {
               const hasContent = Boolean(value[l]?.trim());
               const isCurrent = previewLang === l;
               return (

@@ -32,7 +32,20 @@ export default function NotFound() {
       home: 'Back to Homepage',
       contact: 'Free Consultation',
     },
-  }[language];
+    ru: {
+      code: '404',
+      title: 'Страница не найдена',
+      desc: 'Извините, запрашиваемая страница не существует или была перемещена. Вы можете вернуться на главную или связаться с нашей медицинской командой.',
+      home: 'На главную',
+      contact: 'Бесплатная консультация',
+    },
+  }[language] || {
+    code: '404',
+    title: 'Page Not Found',
+    desc: 'Sorry, the page you requested does not exist or has been moved.',
+    home: 'Back to Homepage',
+    contact: 'Free Consultation',
+  };
 
   return (
     <main className="min-h-[75vh] flex items-center justify-center bg-gradient-to-b from-slate-50 to-white dark:from-[#0B1120] dark:to-[#081529] px-4 py-28">

@@ -8,6 +8,7 @@ import {
   getLocalizedPath,
   getPublicBaseUrl,
   isValidLocale,
+  locText,
 } from '@/lib/i18nRoutes';
 import { DoctorsDirectoryClient } from '@/components/doctors/DoctorsDirectoryClient';
 import { Sparkles } from 'lucide-react';
@@ -45,6 +46,15 @@ const metaByLang: Record<
     h1: 'Turkey’s Premier Certified Surgeons & Professors',
     sub: 'Meet Istanbul’s leading board-certified specialists and surgeons across accredited partner hospitals.',
     crumb: 'Doctors & Surgeons',
+  },
+  ru: {
+    title: 'Ведущие врачи и профессора хирургии в Турции | AVICINNA',
+    description:
+      'Познакомьтесь с ведущими профессорами и профильными хирургами клиник Стамбула, аккредитованных JCI.',
+    badge: 'Врачебный состав',
+    h1: 'Ведущие сертифицированные врачи и профессора Турции',
+    sub: 'Опытные хирурги и специалисты узкого профиля в аккредитованных клиниках Стамбула.',
+    crumb: 'Врачи и хирурги',
   },
 };
 
@@ -126,7 +136,7 @@ export default async function DoctorsPage({
           {
             '@type': 'ListItem',
             position: 1,
-            name: lang === 'ar' ? 'الرئيسية' : lang === 'fr' ? 'Accueil' : 'Home',
+            name: lang === 'ar' ? 'الرئيسية' : lang === 'fr' ? 'Accueil' : lang === 'ru' ? 'Главная' : 'Home',
             item: `${baseUrl}${getLocalizedPath('/', lang)}`,
           },
           {
@@ -145,18 +155,16 @@ export default async function DoctorsPage({
           position: (queryRes.page - 1) * queryRes.limit + idx + 1,
           item: {
             '@type': 'Physician',
-            name: doc.name[lang] || doc.name.en || doc.name.ar,
+            name: locText(doc.name, lang),
             url: `${baseUrl}${getLocalizedEntityPath('doctors', doc, lang)}`,
             ...(doc.image ? { image: doc.image } : {}),
-            ...(doc.title[lang] || doc.title.en
-              ? { jobTitle: doc.title[lang] || doc.title.en }
-              : {}),
-            medicalSpecialty: doc.specialtyName[lang] || doc.specialtyName.en || doc.specialtyName.ar,
-            ...(doc.hospital[lang] || doc.hospital.en
+            ...(locText(doc.title, lang) ? { jobTitle: locText(doc.title, lang) } : {}),
+            medicalSpecialty: locText(doc.specialtyName, lang),
+            ...(locText(doc.hospital, lang)
               ? {
                   hospitalAffiliation: {
                     '@type': 'Hospital',
-                    name: doc.hospital[lang] || doc.hospital.en,
+                    name: locText(doc.hospital, lang),
                   },
                 }
               : {}),

@@ -45,7 +45,7 @@ import { InteractiveAdminGuide } from '@/components/admin/AdminOnboardingGuide';
 import type { AdminRole } from '@/types/cms';
 import type { AdminSessionPayload } from '@/lib/auth';
 
-export type Locale = 'en' | 'fr' | 'ar';
+export type Locale = 'en' | 'fr' | 'ar' | 'ru';
 
 interface NavItem {
   id: string;
@@ -61,7 +61,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     id: 'dashboard',
     path: '/admin',
-    label: { en: 'Executive Dashboard', fr: 'Tableau de Bord', ar: 'لوحة التحكم التنفيذية' },
+    label: { en: 'Executive Dashboard', fr: 'Tableau de Bord', ar: 'لوحة التحكم التنفيذية', ru: 'Панель управления' },
     icon: LayoutGrid,
     category: 'main',
     shortcut: 'G D',
@@ -70,7 +70,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     id: 'sections',
     path: '/admin/sections',
-    label: { en: 'Site Sections', fr: 'Sections du Site', ar: 'أقسام الموقع' },
+    label: { en: 'Site Sections', fr: 'Sections du Site', ar: 'أقسام الموقع', ru: 'Разделы сайта' },
     icon: Layers,
     category: 'cms',
     shortcut: 'G S',
@@ -79,7 +79,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     id: 'hospitals',
     path: '/admin/hospitals',
-    label: { en: 'Partner Hospitals', fr: 'Hôpitaux Partenaires', ar: 'المستشفيات الشريكة' },
+    label: { en: 'Partner Hospitals', fr: 'Hôpitaux Partenaires', ar: 'المستشفيات الشريكة', ru: 'Клиники-партнёры' },
     icon: Building2,
     category: 'cms',
     shortcut: 'G H',
@@ -88,7 +88,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     id: 'doctors',
     path: '/admin/doctors',
-    label: { en: 'Doctors & Specialists', fr: 'Médecins & Chirurgiens', ar: 'الأطباء والاستشاريون' },
+    label: { en: 'Doctors & Specialists', fr: 'Médecins & Chirurgiens', ar: 'الأطباء والاستشاريون', ru: 'Врачи и хирурги' },
     icon: Stethoscope,
     category: 'cms',
     shortcut: 'G M',
@@ -97,7 +97,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     id: 'treatments',
     path: '/admin/treatments',
-    label: { en: 'Treatments & Procedures', fr: 'Spécialités & Actes', ar: 'التخصصات والعمليات' },
+    label: { en: 'Treatments & Procedures', fr: 'Spécialités & Actes', ar: 'التخصصات والعمليات', ru: 'Направления и операции' },
     icon: HeartPulse,
     category: 'cms',
     shortcut: 'G T',
@@ -106,7 +106,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     id: 'stories',
     path: '/admin/stories',
-    label: { en: 'Patient Stories', fr: 'Témoignages Patients', ar: 'قصص وتجارب المرضى' },
+    label: { en: 'Patient Stories', fr: 'Témoignages Patients', ar: 'قصص وتجارب المرضى', ru: 'Истории пациентов' },
     icon: MessageSquareHeart,
     category: 'cms',
     shortcut: 'G P',
@@ -115,7 +115,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     id: 'articles',
     path: '/admin/blog',
-    label: { en: 'Blog & Articles', fr: 'Blog & Articles', ar: 'المدونة والمقالات' },
+    label: { en: 'Blog & Articles', fr: 'Blog & Articles', ar: 'المدونة والمقالات', ru: 'Блог и статьи' },
     icon: BookOpen,
     category: 'cms',
     shortcut: 'G B',
@@ -124,7 +124,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     id: 'pages',
     path: '/admin/pages',
-    label: { en: 'Pages & Legal', fr: 'Pages & Mentions', ar: 'الصفحات القانونية والعامة' },
+    label: { en: 'Pages & Legal', fr: 'Pages & Mentions', ar: 'الصفحات القانونية والعامة', ru: 'Страницы и правовая инф.' },
     icon: FileText,
     category: 'cms',
     shortcut: 'G L',
@@ -133,7 +133,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     id: 'media',
     path: '/admin/media',
-    label: { en: 'Media Library', fr: 'Médiathèque', ar: 'مكتبة الوسائط' },
+    label: { en: 'Media Library', fr: 'Médiathèque', ar: 'مكتبة الوسائط', ru: 'Медиатека' },
     icon: ImageIcon,
     category: 'cms',
     shortcut: 'G U',
@@ -142,7 +142,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     id: 'redirects',
     path: '/admin/redirects',
-    label: { en: '301 Redirects', fr: 'Redirections 301', ar: 'إدارة التحويلات' },
+    label: { en: '301 Redirects', fr: 'Redirections 301', ar: 'إدارة التحويلات', ru: 'Редиректы 301' },
     icon: ArrowRightLeft,
     category: 'cms',
     shortcut: 'G R',
@@ -151,7 +151,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     id: 'social-videos',
     path: '/admin/social-videos',
-    label: { en: 'Social Media Reels', fr: 'Vidéos & Reels', ar: 'فيديوهات السوشيال ميديا' },
+    label: { en: 'Social Media Reels', fr: 'Vidéos & Reels', ar: 'فيديوهات السوشيال ميديا', ru: 'Видео и Reels' },
     icon: Video,
     category: 'cms',
     shortcut: 'G V',
@@ -160,7 +160,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     id: 'inquiries',
     path: '/admin/inquiries',
-    label: { en: 'Consultation Leads', fr: 'Demandes & Leads', ar: 'المرضى والطلبات' },
+    label: { en: 'Consultation Leads', fr: 'Demandes & Leads', ar: 'المرضى والطلبات', ru: 'Заявки пациентов' },
     icon: Inbox,
     category: 'comms',
     shortcut: 'G I',
@@ -169,7 +169,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     id: 'security',
     path: '/admin/security',
-    label: { en: 'Team, 2FA & Audit Log', fr: 'Équipe, 2FA & Logs', ar: 'الأمان، المستخدمين والسجل' },
+    label: { en: 'Team, 2FA & Audit Log', fr: 'Équipe, 2FA & Logs', ar: 'الأمان، المستخدمين والسجل', ru: 'Команда, 2FA и аудит' },
     icon: ShieldCheck,
     category: 'system',
     shortcut: 'G A',
@@ -178,7 +178,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     id: 'settings',
     path: '/admin/settings',
-    label: { en: 'Settings & Tracking', fr: 'Paramètres & Tracking', ar: 'الإعدادات والتتبع' },
+    label: { en: 'Settings & Tracking', fr: 'Paramètres & Tracking', ar: 'الإعدادات والتتبع', ru: 'Настройки и аналитика' },
     icon: Settings,
     category: 'system',
     shortcut: 'G ,',
@@ -234,6 +234,22 @@ const UI_STRINGS: Record<Locale, Record<string, string>> = {
     cacheCleared: 'تم جدولة مسح الكاش (تراجع متاح خلال 5 ثوانٍ)',
     undo: 'تراجع',
     cacheRestored: 'تم التراجع عن مسح الكاش.',
+  },
+  ru: {
+    subtitle: 'Медицина в Турции',
+    searchPlaceholder: 'Быстрый поиск...',
+    newDoctor: 'Новый врач',
+    newArticle: 'Новая статья',
+    viewLive: 'Открыть сайт',
+    clearCache: 'Сбросить кэш',
+    signOut: 'Выйти',
+    cmsHeader: 'МЕДИЦИНСКАЯ CMS',
+    commsHeader: 'КОММУНИКАЦИИ',
+    sysHeader: 'СИСТЕМА И НАСТРОЙКИ',
+    home: 'Главная',
+    cacheCleared: 'Сброс кэша запланирован (отмена за 5 сек)',
+    undo: 'Отменить',
+    cacheRestored: 'Сброс кэша отменён.',
   },
 };
 
@@ -769,14 +785,14 @@ export function AdminShell({
                 dir="ltr"
                 className="relative inline-flex items-center rounded-full border border-slate-200/80 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 p-0.5"
               >
-                {(['fr', 'ar', 'en'] as Locale[]).map((l) => {
+                {(['fr', 'ar', 'en', 'ru'] as Locale[]).map((l) => {
                   const active = locale === l;
                   return (
                     <button
                       key={l}
                       type="button"
                       onClick={() => onChangeLocale(l)}
-                      className={`relative z-10 px-2.5 py-1 text-[11px] font-bold uppercase transition-colors cursor-pointer ${
+                      className={`relative z-10 px-2 py-1 text-[11px] font-bold uppercase transition-colors cursor-pointer ${
                         active ? 'text-white' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                       }`}
                     >

@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
 import { useData } from '@/context/DataContext';
-import { getLocalizedPath } from '@/lib/i18nRoutes';
+import { getLocalizedPath, locText } from '@/lib/i18nRoutes';
 import type { CmsPage } from '@/types/cms';
 import { ChevronLeft, ChevronRight, ShieldCheck, Calendar } from 'lucide-react';
 
@@ -14,16 +14,22 @@ export function CmsPageView({ initialPage }: { initialPage: CmsPage }) {
   const ArrowIcon = direction === 'rtl' ? ChevronLeft : ChevronRight;
 
   const page = pages.find((p) => p.id === initialPage.id) || initialPage;
-  const title = page.title?.[language] || page.title?.ar || '';
-  const subtitle = page.subtitle?.[language] || page.subtitle?.ar || '';
-  const html = page.contentHtml?.[language] || page.contentHtml?.ar || '';
+  const title = locText(page.title, language);
+  const subtitle = locText(page.subtitle, language);
+  const html = locText(page.contentHtml, language);
 
   return (
     <div className="pt-24 pb-20 bg-slate-50 dark:bg-[#080E1A] min-h-screen">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <nav className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-4">
           <Link href={getLocalizedPath('/', language)} className="hover:text-sky-600">
-            {language === 'ar' ? 'الرئيسية' : language === 'fr' ? 'Accueil' : 'Home'}
+            {language === 'ar'
+              ? 'الرئيسية'
+              : language === 'fr'
+              ? 'Accueil'
+              : language === 'ru'
+              ? 'Главная'
+              : 'Home'}
           </Link>
           <ArrowIcon className="w-3.5 h-3.5" />
           <span className="font-semibold text-slate-900 dark:text-white">{title}</span>
@@ -46,7 +52,13 @@ export function CmsPageView({ initialPage }: { initialPage: CmsPage }) {
             <div className="flex items-center gap-2 text-xs text-slate-400 font-mono">
               <Calendar className="w-3.5 h-3.5" />
               <span>
-                {language === 'ar' ? 'آخر تحديث:' : language === 'fr' ? 'Dernière mise à jour :' : 'Last updated:'}{' '}
+                {language === 'ar'
+                  ? 'آخر تحديث:'
+                  : language === 'fr'
+                  ? 'Dernière mise à jour :'
+                  : language === 'ru'
+                  ? 'Последнее обновление:'
+                  : 'Last updated:'}{' '}
                 {page.updatedAt?.split('T')[0]}
               </span>
             </div>

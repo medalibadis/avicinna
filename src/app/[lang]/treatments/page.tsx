@@ -21,6 +21,11 @@ const metaByLang: Record<Locale, { title: string; description: string }> = {
     description:
       'Explore specialized medical departments at Turkey’s JCI hospitals: cardiac surgery, neurosurgery, oncology, orthopedics, organ transplants, and advanced check-ups.',
   },
+  ru: {
+    title: 'Методы лечения и медицинские направления в Турции | AVICINNA',
+    description:
+      'Изучите профильные отделения клиник JCI в Стамбуле: кардиохирургия, нейрохирургия, онкология, ортопедия, трансплантация органов и Check-Up.',
+  },
 };
 
 export async function generateMetadata({

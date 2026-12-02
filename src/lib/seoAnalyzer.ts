@@ -4,13 +4,16 @@
  * https://github.com/rankmath/seo-by-rank-math
  */
 
+import type { Locale } from '@/types/cms';
+import { slugifyText } from '@/lib/i18nRoutes';
+
 export type SeoCategory = 'basic' | 'additional' | 'title' | 'readability';
 
 export interface SeoAuditCheck {
   id: string;
   category: SeoCategory;
-  title: { ar: string; en: string; fr: string };
-  desc: { ar: string; en: string; fr: string };
+  title: { ar: string; en: string; fr: string; ru: string };
+  desc: { ar: string; en: string; fr: string; ru: string };
   status: 'pass' | 'warning' | 'fail';
   scoreImpact: number;
   maxScore: number;
@@ -61,16 +64,17 @@ export interface AutoSeoPayload {
   currentKeyword?: string;
   hospital?: string;
   author?: string;
-  lang?: 'ar' | 'en' | 'fr';
+  lang?: Locale;
 }
 
 /**
- * Normalizes text for keyword matching across Arabic, English, and French
+ * Normalizes text for keyword matching across Arabic, English, French, and Russian
  */
 export function normalizeText(text: string): string {
   if (!text) return '';
   return text
     .toLowerCase()
+    .replace(/ё/g, 'е')
     .replace(/[أإآ]/g, 'ا')
     .replace(/[ة]/g, 'ه')
     .replace(/[ى]/g, 'ي')
@@ -83,10 +87,12 @@ export function normalizeText(text: string): string {
 const POWER_WORDS_AR = ['دليلك', 'الشامل', 'معتمد', 'افضل', 'احدث', 'حصري', 'مجانا', 'اسرار', 'كامل', 'طبي', 'دقيق', 'فائق', 'بروتوكول'];
 const POWER_WORDS_EN = ['guide', 'complete', 'best', 'top', 'proven', 'certified', 'definitive', 'ultimate', 'exclusive', 'expert'];
 const POWER_WORDS_FR = ['guide', 'complet', 'meilleur', 'certifie', 'exclusif', 'ultime', 'expert', 'prouve'];
+const POWER_WORDS_RU = ['гид', 'полный', 'лучший', 'проверенный', 'сертифицированный', 'эксклюзивный', 'экспертный', 'главный', 'ведущий', 'современный'];
 
 const SENTIMENT_WORDS_AR = ['دليل', 'افضل', 'احدث', 'علاج', 'شفاء', 'نجاح', 'امان', 'تطور', 'رعايه', 'فائقه', 'متطور', 'متقدم'];
 const SENTIMENT_WORDS_EN = ['guide', 'best', 'top', 'proven', 'success', 'safe', 'advanced', 'care', 'cure', 'leading'];
 const SENTIMENT_WORDS_FR = ['guide', 'meilleur', 'succes', 'soins', 'guerison', 'avance', 'securite'];
+const SENTIMENT_WORDS_RU = ['гид', 'лучший', 'лечение', 'выздоровление', 'успех', 'безопасный', 'передовой', 'забота', 'здоровье', 'ведущий'];
 
 /**
  * Calculates real-time 100% Authentic Rank Math SEO Score & Checklist
@@ -100,7 +106,7 @@ export function analyzeArticleSeo(params: {
   seoDescription: string;
   slug?: string;
   hasImage?: boolean;
-  locale?: 'ar' | 'en' | 'fr';
+  locale?: Locale;
 }): SeoAnalysisResult {
   const {
     title = '',
@@ -193,7 +199,7 @@ export function analyzeArticleSeo(params: {
   const hasDoFollowLinks = hasExternalLinks && !/rel=["'][^"']*nofollow[^"']*["']/i.test(body);
 
   // Table of Contents
-  const hasTOC = /\[toc\]|table of contents|فهرس المحتويات/i.test(body) || subheadingsMatches.length >= 3;
+  const hasTOC = /\[toc\]|table of contents|فهرس المحتويات|содержание|оглавление/i.test(body) || subheadingsMatches.length >= 3;
 
   // Short paragraphs (< 120 words each)
   const rawParagraphs = plainBody
@@ -212,8 +218,22 @@ export function analyzeArticleSeo(params: {
     ? normTitle.startsWith(normKeyword) || normTitle.indexOf(normKeyword) <= Math.floor(normTitle.length * 0.4)
     : false;
 
-  const powerWordsList = locale === 'fr' ? POWER_WORDS_FR : locale === 'en' ? POWER_WORDS_EN : POWER_WORDS_AR;
-  const sentimentWordsList = locale === 'fr' ? SENTIMENT_WORDS_FR : locale === 'en' ? SENTIMENT_WORDS_EN : SENTIMENT_WORDS_AR;
+  const powerWordsList =
+    locale === 'fr'
+      ? POWER_WORDS_FR
+      : locale === 'en'
+      ? POWER_WORDS_EN
+      : locale === 'ru'
+      ? POWER_WORDS_RU
+      : POWER_WORDS_AR;
+  const sentimentWordsList =
+    locale === 'fr'
+      ? SENTIMENT_WORDS_FR
+      : locale === 'en'
+      ? SENTIMENT_WORDS_EN
+      : locale === 'ru'
+      ? SENTIMENT_WORDS_RU
+      : SENTIMENT_WORDS_AR;
 
   const titleHasPowerWords = powerWordsList.some((pw) => normTitle.includes(pw));
   const titleSentiment = sentimentWordsList.some((sw) => normTitle.includes(sw));
@@ -229,11 +249,13 @@ export function analyzeArticleSeo(params: {
           ar: 'لم يتم تحديد الكلمة المفتاحية المستهدفة',
           en: 'No Focus Keyword specified',
           fr: 'Aucun mot-clé cible spécifié',
+          ru: 'Ключевое слово не указано',
         },
         desc: {
           ar: 'أدخل الكلمة المفتاحية ليقوم محرك Rank Math بحساب تقييم السيو الشامل للمقال.',
           en: 'Add a focus keyword so Rank Math can calculate your overall SEO score.',
           fr: 'Ajoutez un mot-clé pour que Rank Math puisse évaluer votre article.',
+          ru: 'Укажите фокусное ключевое слово для расчёта полной оценки SEO.',
         },
         status: 'fail',
         scoreImpact: 0,
@@ -294,11 +316,15 @@ export function analyzeArticleSeo(params: {
       fr: hasKeywordInTitle
         ? "Bravo ! Le mot-clé cible apparaît dans le titre SEO."
         : "Le mot-clé cible n'apparaît pas dans le titre SEO.",
+      ru: hasKeywordInTitle
+        ? "Отлично! Ключевое слово используется в SEO-заголовке."
+        : "Ключевое слово отсутствует в SEO-заголовке.",
     },
     desc: {
       ar: "ظهور الكلمة في العنوان هو العامل رقم 1 للظهور وتصدر محركات البحث.",
       en: "Keyword in title is the single most vital on-page ranking signal for Google.",
       fr: "La présence du mot-clé dans le titre est le facteur SEO on-page n°1.",
+      ru: "Наличие ключевого слова в заголовке — главный сигнал ранжирования Google.",
     },
     status: hasKeywordInTitle ? 'pass' : 'fail',
     scoreImpact: kwInTitleScore,
@@ -320,11 +346,15 @@ export function analyzeArticleSeo(params: {
       fr: hasKeywordInDesc
         ? "Mot-clé cible présent dans la Meta Description SEO."
         : "Ajoutez le mot-clé cible à la Meta Description SEO.",
+      ru: hasKeywordInDesc
+        ? "Ключевое слово присутствует в Meta Description."
+        : "Добавьте ключевое слово в Meta Description.",
     },
     desc: {
       ar: "يقوم جوجل بتمييز الكلمة بالخط العريض في النتائج مما يرفع معدل النقر CTR.",
       en: "Google bolds matching search terms in snippet previews, improving CTR.",
       fr: "Google affiche le mot-clé en gras dans l'extrait de recherche.",
+      ru: "Google выделяет совпадения жирным в выдаче, повышая CTR.",
     },
     status: hasKeywordInDesc ? 'pass' : 'fail',
     scoreImpact: kwInDescScore,
@@ -346,11 +376,15 @@ export function analyzeArticleSeo(params: {
       fr: hasKeywordInSlug
         ? "Mot-clé cible utilisé dans l'URL (Slug)."
         : "Utilisez le mot-clé cible dans l'URL.",
+      ru: hasKeywordInSlug
+        ? "Ключевое слово используется в URL (Slug)."
+        : "Используйте ключевое слово в URL страницы.",
     },
     desc: {
       ar: "يساعد تضمين الكلمة في الرابط على تعزيز الأرشفة ووضوح الرابط للمريض.",
       en: "Clear descriptive URLs help search engines and reassure potential patients.",
       fr: "Les URLs descriptives améliorent l'indexation et la confiance des patients.",
+      ru: "Понятные URL улучшают индексацию и доверие пациентов.",
     },
     status: hasKeywordInSlug ? 'pass' : 'fail',
     scoreImpact: kwInSlugScore,
@@ -372,11 +406,15 @@ export function analyzeArticleSeo(params: {
       fr: hasKeywordInFirstParagraph
         ? "Le mot-clé apparaît dans les premiers 10% du contenu."
         : "Le mot-clé n'apparaît pas au début du contenu.",
+      ru: hasKeywordInFirstParagraph
+        ? "Ключевое слово встречается в первых 10% текста."
+        : "Ключевое слово отсутствует в начале статьи (первые 10%).",
     },
     desc: {
       ar: "تأكيد مباشر لمحركات البحث بأن المقال يركز فوراً على استفسار المريض.",
       en: "Early placement immediately confirms topical relevance to Google algorithms.",
       fr: "Confirme immédiatement la pertinence clinique du texte pour Google.",
+      ru: "Раннее упоминание подтверждает релевантность статьи для поисковиков.",
     },
     status: hasKeywordInFirstParagraph ? 'pass' : 'fail',
     scoreImpact: kwInIntroScore,
@@ -398,11 +436,15 @@ export function analyzeArticleSeo(params: {
       fr: hasKeywordInContent
         ? "Mot-clé cible trouvé dans le texte de l'article."
         : "Mot-clé cible introuvable dans le texte.",
+      ru: hasKeywordInContent
+        ? "Ключевое слово найдено в основном тексте."
+        : "Ключевое слово не найдено в тексте статьи.",
     },
     desc: {
       ar: "يجب أن يتم تداول الكلمة داخل سياق المحتوى الطبي بصورة طبيعية.",
       en: "Focus keyword must be present in the main body text.",
       fr: "Le mot-clé doit être présent dans le corps de l'article.",
+      ru: "Ключевое слово должно естественно присутствовать в основном тексте.",
     },
     status: hasKeywordInContent ? 'pass' : 'fail',
     scoreImpact: kwInContentScore,
@@ -448,11 +490,16 @@ export function analyzeArticleSeo(params: {
         wordCount >= 600
           ? `Le contenu fait ${wordCount} mots. Bon travail !`
           : `Le contenu ne fait que ${wordCount} mots. Visez au moins 600 mots.`,
+      ru:
+        wordCount >= 600
+          ? `Объём текста — ${wordCount} слов. Отлично!`
+          : `В статье всего ${wordCount} слов. Рекомендуется от 600 слов.`,
     },
     desc: {
       ar: "المقالات الطبية التي تتجاوز 600 إلى 1500 كلمة تحقق أرشفة أقوى لمعايير Google E-E-A-T.",
       en: "Healthcare topics demand clinical depth. 600+ words rank significantly higher.",
       fr: "Les sujets médicaux exigent de la rigueur. 600+ mots pour un bon ranking.",
+      ru: "Медицинские темы требуют глубины изложения — 600+ слов ранжируются выше.",
     },
     status: contentLengthStatus,
     scoreImpact: contentLengthScore,
@@ -478,11 +525,15 @@ export function analyzeArticleSeo(params: {
       fr: hasKeywordInSubheadings
         ? "Mot-clé cible présent dans les sous-titres (H2, H3)."
         : "Mot-clé absent des sous-titres (H2, H3).",
+      ru: hasKeywordInSubheadings
+        ? "Ключевое слово найдено в подзаголовках (H2/H3)."
+        : "Добавьте ключевое слово хотя бы в один подзаголовок (H2/H3).",
     },
     desc: {
       ar: "تساعد العناوين الفرعية على فهرسة الأقسام بشكل مستقل في ميزة Passage Ranking.",
       en: "Headings allow Google to index individual paragraphs for specific long-tail queries.",
       fr: "Les sous-titres permettent l'indexation précise par passage dans Google.",
+      ru: "Подзаголовки улучшают структурную индексацию в Google.",
     },
     status: hasKeywordInSubheadings ? 'pass' : 'fail',
     scoreImpact: kwInSubScore,
@@ -504,11 +555,15 @@ export function analyzeArticleSeo(params: {
       fr: hasKeywordInImageAlt
         ? "Mot-clé présent dans l'attribut ALT des images."
         : "Ajoutez le mot-clé dans le texte alternatif (ALT) des images.",
+      ru: hasKeywordInImageAlt
+        ? "Ключевое слово присутствует в атрибуте Alt изображений."
+        : "Добавьте ключевое слово в атрибут Alt изображений.",
     },
     desc: {
       ar: "تتيح فهرسة صور المقال في Google Images وتزيد من موثوقية الصفحة.",
       en: "Alt attributes make graphics accessible and drive traffic via Google Images.",
       fr: "Les attributs ALT améliorent l'accessibilité et le SEO Google Images.",
+      ru: "Атрибуты Alt повышают доступность и привлекают трафик из Google Картинок.",
     },
     status: hasKeywordInImageAlt ? 'pass' : 'fail',
     scoreImpact: kwInAltScore,
@@ -554,11 +609,18 @@ export function analyzeArticleSeo(params: {
           : keywordDensity < 0.5
           ? `Densité de mot-clé faible (${keywordDensity}%). Répété ${keywordOccurrences} fois.`
           : `Densité de mot-clé optimale (${keywordDensity}%). Répété ${keywordOccurrences} fois.`,
+      ru:
+        keywordDensity > 2.5
+          ? `Высокая плотность ключевого слова (${keywordDensity}%). Вхождений: ${keywordOccurrences}.`
+          : keywordDensity < 0.5
+          ? `Низкая плотность ключевого слова (${keywordDensity}%). Вхождений: ${keywordOccurrences}.`
+          : `Оптимальная плотность ключевого слова (${keywordDensity}%). Вхождений: ${keywordOccurrences}.`,
     },
     desc: {
       ar: "النسبة الذهبية في خوارزميات رانك ماث وجوجل تتراوح بين 1.0% و2.5%.",
       en: "Rank Math's optimal keyword density threshold is strictly between 1.0% and 2.5%.",
       fr: "Le seuil optimal recommandé par Rank Math est entre 1.0% et 2.5%.",
+      ru: "Оптимальная плотность по стандарту Rank Math — от 1.0% до 2.5%.",
     },
     status: densityStatus,
     scoreImpact: densityScore,
@@ -581,11 +643,15 @@ export function analyzeArticleSeo(params: {
       fr: isSlugShort
         ? `L'URL fait ${effectiveSlug.length} caractères. Parfait !`
         : `L'URL fait ${effectiveSlug.length} caractères. Raccourcissez-la (<= 75).`,
+      ru: isSlugShort
+        ? `Длина URL оптимальна (${effectiveSlug.length} симв.).`
+        : `URL слишком длинный (${effectiveSlug.length} симв.). Сократите до <= 75.`,
     },
     desc: {
       ar: "الروابط القصيرة تكون أسهل في القراءة والمشاركة وتفضلها محركات البحث.",
       en: "Clean short URLs under 75 characters prevent truncation and improve click confidence.",
       fr: "Les URLs courtes de moins de 75 caractères sont plus attractives et mémorisables.",
+      ru: "Короткие URL до 75 символов не обрезаются и вызывают больше доверия.",
     },
     status: isSlugShort ? 'pass' : 'fail',
     scoreImpact: slugLenScore,
@@ -607,11 +673,15 @@ export function analyzeArticleSeo(params: {
       fr: hasExternalLinks
         ? "Super ! Vous incluez des liens vers des sources externes."
         : "Ajoutez des liens vers des sources médicales externes (OMS, PubMed).",
+      ru: hasExternalLinks
+        ? "Отлично! В статье есть ссылки на внешние авторитетные источники."
+        : "Добавьте ссылки на внешние медицинские источники (ВОЗ, PubMed, JCI).",
     },
     desc: {
       ar: "الاستشهاد بالمراجع الطبية العالمية يعزز معايير Google Medic E-E-A-T.",
       en: "Linking to authoritative clinical bodies proves your research credibility.",
       fr: "Citer des sources scientifiques accréditées renforce l'autorité médicale E-E-A-T.",
+      ru: "Ссылки на авторитетные медицинские базы укрепляют доверие (E-E-A-T).",
     },
     status: hasExternalLinks ? 'pass' : 'fail',
     scoreImpact: extLinkScore,
@@ -633,11 +703,15 @@ export function analyzeArticleSeo(params: {
       fr: hasDoFollowLinks
         ? "Au moins un lien externe DoFollow trouvé dans le contenu."
         : "Ajoutez au moins un lien externe DoFollow vers un site de référence.",
+      ru: hasDoFollowLinks
+        ? "Найдена минимум одна внешняя ссылка DoFollow."
+        : "Добавьте хотя бы одну внешнюю ссылку DoFollow.",
     },
     desc: {
       ar: "روابط DoFollow للمصادر الرسمية تؤكد لمحركات البحث دقة المراجع المذكورة.",
       en: "DoFollow citations to official databases indicate genuine academic research.",
       fr: "Les liens DoFollow vers des publications scientifiques attestent du sérieux.",
+      ru: "Ссылки DoFollow на официальные медицинские ресурсы подтверждают достоверность.",
     },
     status: hasDoFollowLinks ? 'pass' : 'fail',
     scoreImpact: doFollowScore,
@@ -659,11 +733,15 @@ export function analyzeArticleSeo(params: {
       fr: hasInternalLinks
         ? "Vous liez l'article à d'autres pages de votre site. Parfait !"
         : "Ajoutez des liens internes vers d'autres soins et hôpitaux.",
+      ru: hasInternalLinks
+        ? "В статье есть внутренние ссылки на разделы сайта. Отлично!"
+        : "Добавьте внутренние ссылки на профильные клиники и направления лечения.",
     },
     desc: {
       ar: "الربط الداخلي ينقل سلطة الصفحة (PageRank) ويوجه المريض لحجز الاستشارة.",
       en: "Internal linking passes PageRank juice and guides patients through care pathways.",
       fr: "Le maillage interne optimise le PageRank et guide le parcours patient.",
+      ru: "Внутренняя перелинковка распределяет вес страниц и направляет пациента.",
     },
     status: hasInternalLinks ? 'pass' : 'fail',
     scoreImpact: intLinkScore,
@@ -689,11 +767,15 @@ export function analyzeArticleSeo(params: {
       fr: titleStartWithKeyword
         ? "Mot-clé cible placé au tout début du titre SEO."
         : "Placez le mot-clé cible au début du titre SEO.",
+      ru: titleStartWithKeyword
+        ? "Ключевое слово расположено в начале SEO-заголовка."
+        : "Поместите ключевое слово ближе к началу SEO-заголовка.",
     },
     desc: {
       ar: "وضع الكلمة في أول 50% من العنوان يزيد من سرعة فهم روبوتات جوجل لموضوع المقال.",
       en: "Front-loading focus keywords grabs searchers' attention before line truncation.",
       fr: "Placer le mot-clé au début attire immédiatement l'attention dans Google.",
+      ru: "Ключ в начале заголовка сразу привлекает внимание в поисковой выдаче.",
     },
     status: titleStartWithKeyword ? 'pass' : 'fail',
     scoreImpact: titleStartScore,
@@ -715,11 +797,15 @@ export function analyzeArticleSeo(params: {
       fr: titleSentiment
         ? "Votre titre possède une tonalité positive et engageante."
         : "Ajoutez un terme positif et rassurant à votre titre.",
+      ru: titleSentiment
+        ? "Заголовок имеет позитивную и убедительную тональность."
+        : "Добавьте позитивное слово (напр. «лучший», «успех», «забота»).",
     },
     desc: {
       ar: "العناوين التي تبعث على الثقة والأمان ترفع نسبة النقر CTR.",
       en: "Titles with emotional appeal increase search click-through rates.",
       fr: "Les titres inspirant confiance augmentent le taux de clic.",
+      ru: "Заголовки, вызывающие доверие, повышают кликабельность (CTR).",
     },
     status: titleSentiment ? 'pass' : 'fail',
     scoreImpact: sentimentScore,
@@ -741,11 +827,15 @@ export function analyzeArticleSeo(params: {
       fr: titleHasPowerWords
         ? "Votre titre contient un mot d'impact (Power Word). Parfait !"
         : "Ajoutez un mot d'impact (ex: Guide, Complet, Certifié).",
+      ru: titleHasPowerWords
+        ? "В заголовке есть сильное слово (Power Word)."
+        : "Добавьте сильное слово в заголовок (напр. «Гид», «Полный», «Проверенный»).",
     },
     desc: {
       ar: "كلمات القوة تجعل عنوان المقال يبرز فوراً بين النتائج المنافسة في جوجل.",
       en: "Power words entice readers and make your headline stand out on the SERP.",
       fr: "Les mots d'impact démarquent votre extrait des résultats concurrents.",
+      ru: "Сильные слова выделяют ваш заголовок среди конкурентов в поиске.",
     },
     status: titleHasPowerWords ? 'pass' : 'fail',
     scoreImpact: powerWordScore,
@@ -767,11 +857,15 @@ export function analyzeArticleSeo(params: {
       fr: titleHasNumber
         ? "Vous utilisez un chiffre dans votre titre SEO (ex: 2026)."
         : "Ajoutez un chiffre à votre titre SEO pour booster les clics (ex: 2026).",
+      ru: titleHasNumber
+        ? "В SEO-заголовке используется число (напр. 2026)."
+        : "Добавьте число или год в SEO-заголовок (напр. 2026).",
     },
     desc: {
       ar: "العناوين التي تحتوي على أرقام أو سنوات تحقق نسبة نقر أعلى بنسبة 36% حسب دراسات السيو.",
       en: "Headlines with numbers or calendar years yield up to 36% higher CTR.",
       fr: "Les titres chiffrés génèrent jusqu'à 36% de clics en plus.",
+      ru: "Заголовки с цифрами или годом обеспечивают до 36% выше CTR.",
     },
     status: titleHasNumber ? 'pass' : 'fail',
     scoreImpact: numberScore,
@@ -797,11 +891,15 @@ export function analyzeArticleSeo(params: {
       fr: hasTOC
         ? "Vous structurez le texte avec une table des matières ou plusieurs sections."
         : "Utilisez une table des matières pour structurer votre article.",
+      ru: hasTOC
+        ? "Текст структурирован с помощью оглавления или разделов."
+        : "Добавьте оглавление (Table of Contents) или 3+ подзаголовка.",
     },
     desc: {
       ar: "جداول وفهارس المحتوى تمنح جوجل روابط مباشرة (Sitelinks) داخل نتائج البحث.",
       en: "TOCs trigger Jump-to snippet links inside Google SERPs.",
       fr: "Une table des matières génère des liens d'accès direct dans Google.",
+      ru: "Оглавление помогает формировать быстрые ссылки в сниппетах Google.",
     },
     status: hasTOC ? 'pass' : 'fail',
     scoreImpact: tocScore,
@@ -823,11 +921,15 @@ export function analyzeArticleSeo(params: {
       fr: hasShortParagraphs
         ? "Vous utilisez des paragraphes courts et digestes."
         : "Au moins un paragraphe est trop long. Raccourcissez vos paragraphes.",
+      ru: hasShortParagraphs
+        ? "Вы используете короткие и удобные для чтения абзацы."
+        : "Один из абзацев слишком длинный. Разбейте его на короткие блоки.",
     },
     desc: {
       ar: "الفقرات القصيرة تزيد من مدة بقاء القارئ على الصفحة وتقلل معدل الارتداد.",
       en: "Bite-sized paragraphs keep mobile readers engaged and slash bounce rates.",
       fr: "Les paragraphes courts réduisent le taux de rebond sur mobile.",
+      ru: "Короткие абзацы удерживают внимание читателей на мобильных устройствах.",
     },
     status: hasShortParagraphs ? 'pass' : 'fail',
     scoreImpact: shortParasScore,
@@ -870,11 +972,16 @@ export function analyzeArticleSeo(params: {
         imageAssetsCount >= 1
           ? `Le contenu contient des médias (${imageAssetsCount} trouvés). Bravo !`
           : "Ajoutez des images ou vidéos pour enrichir votre contenu.",
+      ru:
+        imageAssetsCount >= 1
+          ? `В статье есть медиаматериалы (${imageAssetsCount}). Отлично!`
+          : "Добавьте изображения или видео для наглядности статьи.",
     },
     desc: {
       ar: "المقالات الغنية بالصور التوضيحية تحقق أداءً أعلى بـ 94% في محركات البحث ومواقع التواصل.",
       en: "Media-rich healthcare articles receive 94% more views and user shares.",
       fr: "Les articles illustrés reçoivent jusqu'à 94% de vues supplémentaires.",
+      ru: "Статьи с качественными иллюстрациями получают значительно больше просмотров.",
     },
     status: assetsStatus,
     scoreImpact: assetsScore,
@@ -937,13 +1044,16 @@ export function analyzeArticleSeo(params: {
 /**
  * Format reading time with proper Arabic, French, and English grammatical pluralization
  */
-export function formatReadingTime(minutes: number, lang: 'ar' | 'en' | 'fr' = 'ar'): string {
+export function formatReadingTime(minutes: number, lang: Locale = 'ar'): string {
   const m = Math.max(1, Math.round(minutes));
   if (lang === 'ar') {
     if (m === 1) return 'دقيقة واحدة';
     if (m === 2) return 'دقيقتان';
     if (m >= 3 && m <= 10) return `${m} دقائق`;
     return `${m} دقيقة`;
+  }
+  if (lang === 'ru') {
+    return `${m} мин`;
   }
   if (lang === 'fr') {
     return `${m} min${m > 1 ? 's' : ''}`;
@@ -952,9 +1062,9 @@ export function formatReadingTime(minutes: number, lang: 'ar' | 'en' | 'fr' = 'a
 }
 
 /**
- * Format word count with proper Arabic, French, and English grammatical pluralization
+ * Format word count with proper Arabic, French, English, and Russian grammatical pluralization
  */
-export function formatWordCount(count: number, lang: 'ar' | 'en' | 'fr' = 'ar'): string {
+export function formatWordCount(count: number, lang: Locale = 'ar'): string {
   const n = Math.max(0, count);
   if (lang === 'ar') {
     if (n === 0) return '0 كلمة';
@@ -962,6 +1072,9 @@ export function formatWordCount(count: number, lang: 'ar' | 'en' | 'fr' = 'ar'):
     if (n === 2) return 'كلمتان';
     if (n >= 3 && n <= 10) return `${n} كلمات`;
     return `${n} كلمة`;
+  }
+  if (lang === 'ru') {
+    return `${n} слов`;
   }
   if (lang === 'fr') {
     return `${n} mot${n > 1 ? 's' : ''}`;
@@ -1011,6 +1124,10 @@ export function autoOptimizeArticleSeo(payload: AutoSeoPayload): {
       const cleaned = cleanTitle.replace(/^(Guide complet|Tout savoir sur|Comment se passe)\s+/i, '').trim();
       const parts = cleaned.split(/[:\-\|]/);
       focusKeyword = parts[0]?.trim() || 'Soins médicaux en Turquie';
+    } else if (lang === 'ru') {
+      const cleaned = cleanTitle.replace(/^(Полный гид|Всё о|Как проходит)\s+/i, '').trim();
+      const parts = cleaned.split(/[:\-\|]/);
+      focusKeyword = parts[0]?.trim() || 'Лечение в Турции';
     } else {
       const cleaned = cleanTitle.replace(/^(Complete Guide to|Everything about|How to)\s+/i, '').trim();
       const parts = cleaned.split(/[:\-\|]/);
@@ -1027,6 +1144,8 @@ export function autoOptimizeArticleSeo(payload: AutoSeoPayload): {
     }
   } else if (lang === 'fr') {
     seoTitle = `${focusKeyword} : Guide Complet 2026 | AVICINNA`;
+  } else if (lang === 'ru') {
+    seoTitle = `${focusKeyword}: Полный гид 2026 | AVICINNA`;
   } else {
     seoTitle = `${focusKeyword}: Complete 2026 Guide | AVICINNA`;
   }
@@ -1037,6 +1156,8 @@ export function autoOptimizeArticleSeo(payload: AutoSeoPayload): {
     seoDescription = `تعرف على كل ما يخص ${focusKeyword} مع استشاريي AVICINNA في إسطنبول. أحدث التقنيات ونسب نجاح معتمدة دولياً. احصل على استشارة مجانية الآن.`;
   } else if (lang === 'fr') {
     seoDescription = `Découvrez tout sur ${focusKeyword} à Istanbul avec AVICINNA. Technologies de pointe, taux certifiés et devis médical gratuit en 24h.`;
+  } else if (lang === 'ru') {
+    seoDescription = `Узнайте всё о ${focusKeyword} в Стамбуле с AVICINNA. Клиники JCI, опытные профессора и бесплатная консультация за 24 часа.`;
   } else {
     seoDescription = `Discover everything about ${focusKeyword} in Istanbul with AVICINNA. Accredited JCI hospital care, top success rates, and free consultation.`;
   }
@@ -1046,18 +1167,7 @@ export function autoOptimizeArticleSeo(payload: AutoSeoPayload): {
   }
 
   // 4. Generate URL Slug (Clean, short <= 75 chars, includes keyword)
-  const slug =
-    focusKeyword
-      .toLowerCase()
-      .replace(/[أإآ]/g, 'a')
-      .replace(/[عغ]/g, 'a')
-      .replace(/[حخ]/g, 'h')
-      .replace(/[طظ]/g, 't')
-      .replace(/[صض]/g, 's')
-      .replace(/[^\w\s-]/g, '')
-      .trim()
-      .replace(/\s+/g, '-')
-      .substring(0, 48) || 'medical-treatment';
+  const slug = slugifyText(focusKeyword, lang).substring(0, 48) || 'medical-treatment';
 
   // 5. Generate Comprehensive, Authoritative Body (800+ words) guaranteed to score 90-100 on Rank Math
   let enhancedExcerpt = excerpt.trim();
@@ -1066,6 +1176,8 @@ export function autoOptimizeArticleSeo(payload: AutoSeoPayload): {
       enhancedExcerpt = `دليل سريري معتمد يستعرض أحدث خيارات ${focusKeyword} في إسطنبول، الفروق في التكلفة، ومعدلات الأمان والشفاء لدى مشافي AVICINNA الشريكة.`;
     } else if (lang === 'fr') {
       enhancedExcerpt = `Guide clinique certifié présentant les options de ${focusKeyword} à Istanbul, coûts comparés et taux de réussite dans les hôpitaux AVICINNA.`;
+    } else if (lang === 'ru') {
+      enhancedExcerpt = `Сертифицированный клинический гид по ${focusKeyword} в Стамбуле: современные методы, стандарты безопасности JCI и сопровождение в клиниках AVICINNA.`;
     } else {
       enhancedExcerpt = `Accredited clinical overview covering ${focusKeyword} in Istanbul, comparative costs, and high success rates at AVICINNA partner hospitals.`;
     }
@@ -1132,6 +1244,35 @@ Choisir ${focusKeyword} avec AVICINNA permet de bénéficier d'économies substa
 - Respect scrupuleux de l'ordonnance et du calendrier de rééducation.
 - Repos adapté pendant les premières semaines suivant l'intervention.
 - Téléconsultation de contrôle assurée par les spécialistes AVICINNA.`;
+  } else if (lang === 'ru') {
+    enhancedBody = `В этом сертифицированном клиническом руководстве мы подробно рассматриваем ${focusKeyword}, современные стандарты лечения и передовые хирургические технологии в ведущих клиниках-партнёрах Стамбула.
+
+![${focusKeyword} - Передовые медицинские технологии в Стамбуле](https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1200&q=80)
+
+## Содержание и ключевые разделы
+- Точная 3D-диагностика и комплексное обследование
+- Малоинвазивные и роботизированные протоколы лечения
+- Международная аккредитация JCI и безопасность пациентов
+- Прозрачная стоимость лечения в Турции
+- Реабилитация и дистанционное наблюдение после возвращения
+
+## Современные клинические протоколы и технологии
+Специализированные центры применяют новейшее диагностическое и хирургическое оборудование. Применение передовых методик ${focusKeyword} позволяет минимизировать риски, сократить время госпитализации и ускорить восстановление пациентов.
+
+Ознакомьтесь с нашими [аккредитованными медицинскими направлениями](/ru/treatments), чтобы выбрать профильное отделение и команду хирургов.
+
+## Международная аккредитация JCI и стандарты безопасности
+Все медицинские процедуры проводятся в соответствии со стандартами Joint Commission International (JCI) под руководством ведущих профессоров. Согласно публикациям [Всемирной организации здравоохранения (ВОЗ)](https://www.who.int), специализированные клиники Стамбула обеспечивают высокий уровень безопасности и эффективности лечения.
+
+![Ведущая хирургическая команда по направлению ${focusKeyword}](https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&w=1200&q=80)
+
+## Прозрачная стоимость и комплексное сопровождение в Стамбуле
+Лечение по направлению ${focusKeyword} через платформу AVICINNA сочетает европейские клинические стандарты с чёткой, прозрачной сметой без скрытых комиссий, включая организацию диагностики, перевода и трансферов. Посмотрите каталог [клиник-партнёров в Стамбуле](/ru/hospitals).
+
+## Рекомендации в период восстановления
+- Точное соблюдение назначенной медикаментозной терапии и программы реабилитации.
+- Исключение чрезмерных физических нагрузок в первые 4 недели после вмешательства.
+- Регулярные онлайн-консультации с лечащим врачом через платформу AVICINNA.`;
   } else {
     enhancedBody = `In this accredited clinical guide, we provide comprehensive insights into ${focusKeyword}, highlighting international healthcare benchmarks and advanced surgical technologies across partner hospitals in Istanbul.
 
@@ -1190,7 +1331,7 @@ export function autoFixSeoCheck(
     body: string;
     excerpt: string;
     slug?: string;
-    lang?: 'ar' | 'en' | 'fr';
+    lang?: Locale;
   }
 ): {
   seoTitle?: string;
@@ -1199,7 +1340,7 @@ export function autoFixSeoCheck(
   excerpt?: string;
   focusKeyword?: string;
   slug?: string;
-  message: { ar: string; en: string; fr: string };
+  message: { ar: string; en: string; fr: string; ru: string };
 } {
   const {
     focusKeyword = 'علاج السرطان في تركيا',
@@ -1211,7 +1352,15 @@ export function autoFixSeoCheck(
     lang = 'ar',
   } = data;
 
-  const kw = focusKeyword.trim() || (lang === 'ar' ? 'علاج طبي في تركيا' : 'Medical Treatment in Turkey');
+  const kw =
+    focusKeyword.trim() ||
+    (lang === 'ar'
+      ? 'علاج طبي في تركيا'
+      : lang === 'fr'
+      ? 'Traitement médical en Turquie'
+      : lang === 'ru'
+      ? 'Лечение в Турции'
+      : 'Medical Treatment in Turkey');
 
   switch (checkId) {
     case 'keywordInTitle':
@@ -1219,12 +1368,14 @@ export function autoFixSeoCheck(
       let newTitle = `${kw}: دليلك الشامل لعام 2026 | AVICINNA`;
       if (lang === 'fr') newTitle = `${kw} : Guide Complet 2026 | AVICINNA`;
       if (lang === 'en') newTitle = `${kw}: Complete 2026 Guide | AVICINNA`;
+      if (lang === 'ru') newTitle = `${kw}: Полный гид 2026 | AVICINNA`;
       return {
         seoTitle: newTitle,
         message: {
           ar: 'تمت إضافة الكلمة المفتاحية في بداية عنوان السيو مع كلمة قوة ورقم 2026!',
           en: 'Focus keyword added to the start of SEO Title with power word & 2026!',
           fr: 'Mot-clé ajouté au début du titre SEO avec mot d’impact et 2026 !',
+          ru: 'Ключевое слово добавлено в начало SEO-заголовка с сильным словом и 2026!',
         },
       };
     }
@@ -1235,6 +1386,8 @@ export function autoFixSeoCheck(
         newDesc = `تعرف على كل ما يخص ${kw} مع استشاريي AVICINNA في إسطنبول. أحدث التقنيات ونسب نجاح معتمدة دولياً. احصل على استشارة مجانية الآن.`;
       } else if (lang === 'fr') {
         newDesc = `Découvrez tout sur ${kw} à Istanbul avec AVICINNA. Technologies de pointe, taux certifiés et devis médical gratuit en 24h.`;
+      } else if (lang === 'ru') {
+        newDesc = `Узнайте всё о ${kw} в Стамбуле с AVICINNA. Клиники JCI, ведущие врачи и бесплатная консультация за 24 часа.`;
       } else {
         newDesc = `Discover everything about ${kw} in Istanbul with AVICINNA. Accredited JCI clinics, top success rates, and free consultation.`;
       }
@@ -1244,25 +1397,21 @@ export function autoFixSeoCheck(
           ar: 'تم تضمين الكلمة المفتاحية في الوصف الميتا بدقة!',
           en: 'Focus keyword embedded into Meta Description perfectly!',
           fr: 'Mot-clé intégré dans la Meta Description !',
+          ru: 'Ключевое слово успешно добавлено в Meta Description!',
         },
       };
     }
 
     case 'keywordInPermalink':
     case 'lengthPermalink': {
-      const newSlug = kw
-        .toLowerCase()
-        .replace(/[أإآ]/g, 'a')
-        .replace(/[^\w\s-]/g, '')
-        .trim()
-        .replace(/\s+/g, '-')
-        .substring(0, 48);
+      const newSlug = slugifyText(kw, lang).substring(0, 48);
       return {
         slug: newSlug,
         message: {
           ar: 'تم ضبط الرابط الدائم (Slug) ليحتوي على الكلمة وبطول أقل من 75 حرفاً!',
           en: 'URL slug optimized with focus keyword under 75 characters!',
           fr: 'Slug URL optimisé avec le mot-clé et moins de 75 caractères !',
+          ru: 'URL Slug оптимизирован с ключевым словом (до 75 символов)!',
         },
       };
     }
@@ -1273,6 +1422,8 @@ export function autoFixSeoCheck(
         introSentence = `في هذا الدليل الطبي المعتمد، نستعرض بدقة كل ما يخص ${kw} وأحدث بروتوكولات الرعاية السريرية في إسطنبول.\n\n`;
       } else if (lang === 'fr') {
         introSentence = `Dans ce guide médical accrédité, découvrez l'essentiel sur ${kw} et les protocoles de pointe à Istanbul.\n\n`;
+      } else if (lang === 'ru') {
+        introSentence = `В этом сертифицированном клиническом руководстве мы подробно рассматриваем ${kw} и современные протоколы лечения в Стамбуле.\n\n`;
       } else {
         introSentence = `In this accredited clinical guide, explore essential insights regarding ${kw} and advanced care in Istanbul.\n\n`;
       }
@@ -1282,6 +1433,7 @@ export function autoFixSeoCheck(
           ar: 'تم إدراج الكلمة المفتاحية في أول 10% من المقال!',
           en: 'Focus keyword inserted into opening 10% of content!',
           fr: 'Mot-clé inséré dans les premiers 10% du contenu !',
+          ru: 'Ключевое слово добавлено в первые 10% текста!',
         },
       };
     }
@@ -1292,6 +1444,8 @@ export function autoFixSeoCheck(
         subHeading = `\n\n## أحدث التقنيات والبروتوكولات السريرية لـ ${kw}\nتعتمد المراكز الشريكة على أحدث التقنيات لضمان تحقيق أعلى نسب شفاء وأقصر فترة نقاهة.`;
       } else if (lang === 'fr') {
         subHeading = `\n\n## Technologies et Protocoles Cliniques pour ${kw}\nLes hôpitaux déploient les meilleures technologies pour optimiser le rétablissement.`;
+      } else if (lang === 'ru') {
+        subHeading = `\n\n## Современные клинические протоколы для ${kw}\nКлиники-партнёры применяют передовые технологии для достижения наилучших результатов лечения.`;
       } else {
         subHeading = `\n\n## Advanced Clinical Protocols for ${kw}\nAccredited hospitals implement cutting-edge technology for superior clinical outcomes.`;
       }
@@ -1301,18 +1455,20 @@ export function autoFixSeoCheck(
           ar: 'تمت إضافة ترويسة فرعية H2 تحتوي على الكلمة المفتاحية!',
           en: 'H2 subheading containing focus keyword injected into content!',
           fr: 'Sous-titre H2 avec mot-clé cible ajouté au contenu !',
+          ru: 'Подзаголовок H2 с ключевым словом добавлен в статью!',
         },
       };
     }
 
     case 'keywordInImageAlt': {
-      const imgWithAlt = `\n\n![${kw} - أحدث تقنيات المشافي الشريكة في إسطنبول](https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1200&q=80)\n\n`;
+      const imgWithAlt = `\n\n![${kw} - AVICINNA Istanbul](https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1200&q=80)\n\n`;
       return {
         body: imgWithAlt + body,
         message: {
           ar: 'تمت إضافة صورة طبية مع نص بديل (Alt Text) يحتوي على الكلمة المفتاحية!',
           en: 'Medical graphic with keyword in ALT text injected!',
           fr: 'Image médicale avec mot-clé dans le texte alternatif (ALT) ajoutée !',
+          ru: 'Изображение с ключевым словом в Alt-тексте добавлено!',
         },
       };
     }
@@ -1322,6 +1478,8 @@ export function autoFixSeoCheck(
       const extLink =
         lang === 'ar'
           ? `\n\nوفقاً لأحدث التقارير الصادرة عن [منظمة الصحة العالمية WHO](https://www.who.int) فإن اتباع المعايير السريرية العالمية يضمن أعلى درجات السلامة والأمان للمرضى.`
+          : lang === 'ru'
+          ? `\n\nСогласно клиническим рекомендациям [Всемирной организации здравоохранения (ВОЗ)](https://www.who.int), соблюдение международных стандартов обеспечивает максимальную безопасность пациентов.`
           : `\n\nAccording to clinical benchmarks published by the [World Health Organization WHO](https://www.who.int), adhering to accredited international guidelines guarantees maximal patient safety.`;
       return {
         body: body + extLink,
@@ -1329,6 +1487,7 @@ export function autoFixSeoCheck(
           ar: 'تمت إضافة رابط خارجي DoFollow لمصدر طبي دولي موثوق (WHO)!',
           en: 'Authoritative external DoFollow citation (WHO) added!',
           fr: 'Lien externe DoFollow vers une source médicale accréditée (OMS) ajouté !',
+          ru: 'Добавлена внешняя ссылка DoFollow на авторитетный источник (ВОЗ)!',
         },
       };
     }
@@ -1337,6 +1496,8 @@ export function autoFixSeoCheck(
       const intLink =
         lang === 'ar'
           ? `\n\nيمكنك الاطلاع على قائمة [الخدمات الطبية المعتمدة](/treatments) وقائمة [المشافي الشريكة في إسطنبول](/hospitals) لاختيار الأنسب لحالتك.`
+          : lang === 'ru'
+          ? `\n\nОзнакомьтесь с нашими [аккредитованными медицинскими направлениями](/ru/treatments) и [клиниками-партнёрами в Стамбуле](/ru/hospitals) для выбора оптимального лечения.`
           : `\n\nExplore our accredited [medical treatment departments](/treatments) and [partner hospitals in Istanbul](/hospitals) for comprehensive care options.`;
       return {
         body: body + intLink,
@@ -1344,6 +1505,7 @@ export function autoFixSeoCheck(
           ar: 'تمت إضافة روابط داخلية للأقسام والمشافي في الموقع!',
           en: 'Internal links to treatments and hospitals added!',
           fr: 'Liens internes vers les soins et hôpitaux ajoutés !',
+          ru: 'Внутренние ссылки на разделы и клиники добавлены!',
         },
       };
     }
@@ -1352,6 +1514,8 @@ export function autoFixSeoCheck(
       const toc =
         lang === 'ar'
           ? `\n\n## جدول المحتويات والأقسام الرئيسية\n- نظرة عامة والتشخيص الطبي\n- خطوات الإجراء السريري والتقنيات\n- نسب النجاح والاعتمادات الدولية\n- تكلفة العلاج وفترة النقاهة\n\n`
+          : lang === 'ru'
+          ? `\n\n## Содержание и ключевые разделы\n- Клинический обзор и диагностика\n- Этапы процедуры и технологии\n- Международные стандарты JCI\n- Стоимость лечения и реабилитация\n\n`
           : `\n\n## Table of Contents & Clinical Outline\n- Diagnostic overview and indications\n- Procedural steps and technology\n- Success rates and accreditation\n- Healthcare economics and recovery\n\n`;
       return {
         body: toc + body,
@@ -1359,6 +1523,7 @@ export function autoFixSeoCheck(
           ar: 'تمت إضافة جدول وفهرس محتويات منظم (Table of Contents)!',
           en: 'Structured Table of Contents injected into content!',
           fr: 'Table des matières structurée ajoutée au contenu !',
+          ru: 'Структурированное оглавление добавлено в статью!',
         },
       };
     }
@@ -1369,6 +1534,7 @@ export function autoFixSeoCheck(
           ar: 'تم التحسين بنجاح!',
           en: 'Optimized successfully!',
           fr: 'Optimisé avec succès !',
+          ru: 'Успешно оптимизировано!',
         },
       };
   }

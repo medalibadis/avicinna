@@ -274,6 +274,82 @@ const hospitalsDict = {
     saveBtn: 'Enregistrer et Publier l’Établissement',
     cancelBtn: 'Annuler',
   },
+  ru: {
+    badge: 'Сеть аккредитованных клиник-партнёров',
+    pageTitle: 'Клиники-партнёры и врачебный состав',
+    pageSubtitle: 'Управление каталогом клиник, фотогалереями, оснащением и прикреплёнными врачами.',
+    btnAddHospital: 'Добавить клинику-партнёра',
+    statHospitals: 'Клиник-партнёров',
+    statHospitalsSub: 'Официально аккредитованная сеть',
+    statDoctors: 'Врачей в штате',
+    statDoctorsSub: 'Консультанты и хирурги',
+    statBeds: 'Общий коечный фонд',
+    statBedsSub: 'Современных палат',
+    statIcu: 'Коек реанимации (ОРИТ)',
+    statIcuSub: 'Отделения интенсивной терапии',
+    statJci: 'Аккредитации JCI',
+    statJciSub: 'Высший стандарт безопасности',
+    searchPlaceholder: 'Поиск по названию клиники, городу, направлению или оборудованию...',
+    clearSearch: 'Сбросить',
+    filterAll: 'Все клиники',
+    filterFeatured: 'Ведущие центры',
+    filterEurope: 'Стамбул (Европейская часть)',
+    filterAsia: 'Стамбул (Азиатская часть)',
+    filterAnkara: 'Анкара',
+    filterKocaeli: 'Коджаэли',
+    noHospitals: 'Подходящие клиники не найдены.',
+    noHospitalsSub: 'Попробуйте изменить поисковый запрос или выбрать другой регион.',
+    cardSpecialtiesCount: (n: number) => `+${n} направлений`,
+    cardBedsCount: 'Коек',
+    cardIcuCount: 'Коек ОРИТ',
+    cardOrCount: 'Операционных',
+    cardEstYear: (y: number) => `Основана в ${y}`,
+    btnManageDoctors: 'Врачи клиники',
+    btnEditDetails: 'Редактировать',
+    btnDelete: 'Удалить',
+    deleteConfirm: (name: string) => `Вы уверены, что хотите навсегда удалить клинику «${name}»? Связь с врачами будет снята.`,
+    toastSaved: (name: string) => `Данные клиники «${name}» сохранены!`,
+    toastAdded: (name: string) => `Клиника «${name}» добавлена в сеть партнёров!`,
+    toastDeleted: 'Клиника удалена.',
+    toastAssigned: (docName: string, hospName: string) => `Врач (${docName}) назначен в клинику ${hospName}!`,
+    modalAddTitle: 'Добавить клинику-партнёра',
+    modalEditTitle: (name: string) => `Редактировать клинику: ${name}`,
+    modalSubtitle: 'Настройка аккредитаций, коечного фонда, технологий и галереи.',
+    tabInfo: '1. Основное и аккредитации',
+    tabImages: '2. Фото и галерея',
+    tabCapacities: '3. Мощности и технологии',
+    tabDoctors: '4. Врачи клиники',
+    fieldNameAr: 'Название клиники (араб.) *',
+    fieldNameEn: 'Название клиники (англ.) *',
+    fieldNameFr: 'Название клиники (франц.) *',
+    fieldTypeAr: 'Тип центра (араб.) *',
+    fieldTypeEn: 'Тип центра (англ.) *',
+    fieldTypeFr: 'Тип центра (франц.) *',
+    fieldCityAr: 'Город и район (араб.) *',
+    fieldCityEn: 'Город и район (англ.) *',
+    fieldCityFr: 'Город и район (франц.) *',
+    fieldCityCategory: 'Регион *',
+    fieldAddressAr: 'Точный адрес (араб.)',
+    fieldAddressEn: 'Точный адрес (англ.)',
+    fieldAccreditation: 'Стандарты аккредитации',
+    fieldBadge: 'Знак качества',
+    fieldSpecialtiesCount: 'Количество отделений',
+    fieldDescAr: 'Описание клиники (араб.) *',
+    fieldDescEn: 'Описание клиники (англ.) *',
+    fieldDescFr: 'Описание клиники (франц.) *',
+    fieldImage: 'Главное фото клиники *',
+    fieldImageHelper: 'Фото фасада или главного входа клиники.',
+    fieldGallery: 'Фотогалерея клиники',
+    fieldGalleryHelper: 'Добавьте фото операционных, палат и отделений.',
+    fieldBeds: 'Всего коек',
+    fieldIcu: 'Коек реанимации (ОРИТ)',
+    fieldOperatingRooms: 'Умных операционных',
+    fieldYear: 'Год открытия',
+    fieldTech: 'Хирургические роботы и технологии (через запятую)',
+    fieldSpecialtiesList: 'Сертифицированные отделения клиники',
+    saveBtn: 'Сохранить профиль клиники',
+    cancelBtn: 'Отмена',
+  },
 };
 
 function HospitalsContent() {
@@ -288,7 +364,7 @@ function HospitalsContent() {
   } = useData();
   const [hospitalModalDoctors, setHospitalModalDoctors] = useState<typeof import('@/data/doctors').doctorsData>([]);
   const { language, direction } = useLanguage();
-  const langKey = language === 'ar' || language === 'en' || language === 'fr' ? language : 'ar';
+  const langKey = language === 'ar' || language === 'en' || language === 'fr' || language === 'ru' ? language : 'ar';
   const d = hospitalsDict[langKey];
   const searchParams = useSearchParams();
   const targetHospitalId = searchParams?.get('edit') || searchParams?.get('id');
@@ -302,19 +378,22 @@ function HospitalsContent() {
   const [hospitalModalOpen, setHospitalModalOpen] = useState(false);
   const [editingHospital, setEditingHospital] = useState<HospitalPartner | null>(null);
   const [activeTab, setActiveTab] = useState<'info' | 'images' | 'capacities' | 'doctors' | 'seo'>('info');
-  const [slugs, setSlugs] = useState<LocalizedSlugs>({ ar: '', fr: '', en: '' });
-  const [seo, setSeo] = useState<LocalizedSeo>({ ar: {}, fr: {}, en: {} });
+  const [slugs, setSlugs] = useState<LocalizedSlugs>({ ar: '', fr: '', en: '', ru: '' });
+  const [seo, setSeo] = useState<LocalizedSeo>({ ar: {}, fr: {}, en: {}, ru: {} });
 
   // Hospital Form fields
   const [nameAr, setNameAr] = useState('');
   const [nameEn, setNameEn] = useState('');
   const [nameFr, setNameFr] = useState('');
+  const [nameRu, setNameRu] = useState('');
   const [typeAr, setTypeAr] = useState('');
   const [typeEn, setTypeEn] = useState('');
   const [typeFr, setTypeFr] = useState('');
+  const [typeRu, setTypeRu] = useState('');
   const [cityAr, setCityAr] = useState('');
   const [cityEn, setCityEn] = useState('');
   const [cityFr, setCityFr] = useState('');
+  const [cityRu, setCityRu] = useState('');
   const [cityCategory, setCityCategory] = useState<'istanbul-asia' | 'istanbul-europe' | 'ankara' | 'kocaeli'>('istanbul-europe');
   const [addressAr, setAddressAr] = useState('');
   const [addressEn, setAddressEn] = useState('');
@@ -327,6 +406,7 @@ function HospitalsContent() {
   const [descAr, setDescAr] = useState('');
   const [descEn, setDescEn] = useState('');
   const [descFr, setDescFr] = useState('');
+  const [descRu, setDescRu] = useState('');
   const [bedsCount, setBedsCount] = useState(300);
   const [icuBedsCount, setIcuBedsCount] = useState(60);
   const [operatingRoomsCount, setOperatingRoomsCount] = useState(14);
@@ -378,12 +458,15 @@ function HospitalsContent() {
     setNameAr('');
     setNameEn('');
     setNameFr('');
+    setNameRu('');
     setTypeAr('مجمع مستشفيات تخصصية وجامعية رائدة');
     setTypeEn('Flagship Academic & Surgical Center');
     setTypeFr('Centre Hospitalier Universitaire de Référence');
+    setTypeRu('Многопрофильный академический медицинский центр');
     setCityAr('إسطنبول (الجانب الأوروبي)');
     setCityEn('Istanbul (European Side)');
     setCityFr('Istanbul (Rive Européenne)');
+    setCityRu('Стамбул (Европейская часть)');
     setCityCategory('istanbul-europe');
     setAddressAr('شارع بيوك درة، مسلك، إسطنبول');
     setAddressEn('Buyukdere Cad., Maslak, Istanbul');
@@ -399,14 +482,15 @@ function HospitalsContent() {
     setDescAr('صرح طبي عالمي مجهز بأحدث غرف العمليات الهجينة الذكية وروبوتات الجراحة مع نخبة الاستشاريين الدوليين.');
     setDescEn('World-class medical center equipped with state-of-the-art robotic surgery and certified specialty faculties.');
     setDescFr('Centre médical de classe mondiale doté de blocs opératoires robotisés et de technologies de pointe.');
+    setDescRu('Медицинский центр мирового уровня с гибридными операционными, роботизированной хирургией и ведущими врачами.');
     setBedsCount(350);
     setIcuBedsCount(70);
     setOperatingRoomsCount(16);
     setEstablishedYear(2016);
     setTechnologiesRaw('روبوت دافنشي Xi الجراحي, رنين مغناطيسي 3 تسلا, غرف عمليات هجينة ذكية');
     setSelectedSpecialties(['cardiac-surgery', 'oncology', 'neurosurgery', 'orthopedics', 'organ-transplant']);
-    setSlugs({ ar: '', fr: '', en: '' });
-    setSeo({ ar: {}, fr: {}, en: {} });
+    setSlugs({ ar: '', fr: '', en: '', ru: '' });
+    setSeo({ ar: {}, fr: {}, en: {}, ru: {} });
     setHospitalModalDoctors([]);
     setHospitalModalOpen(true);
   };
@@ -418,12 +502,15 @@ function HospitalsContent() {
     setNameAr(hosp.name.ar);
     setNameEn(hosp.name.en);
     setNameFr(hosp.name.fr || hosp.name.en);
+    setNameRu(hosp.name.ru || '');
     setTypeAr(hosp.type.ar);
     setTypeEn(hosp.type.en);
     setTypeFr(hosp.type.fr || hosp.type.en);
+    setTypeRu(hosp.type.ru || '');
     setCityAr(hosp.city.ar);
     setCityEn(hosp.city.en);
     setCityFr(hosp.city.fr || hosp.city.en);
+    setCityRu(hosp.city.ru || '');
     setCityCategory(hosp.cityCategory || 'istanbul-europe');
     setAddressAr(hosp.address.ar || hosp.city.ar);
     setAddressEn(hosp.address.en || hosp.city.en);
@@ -436,6 +523,7 @@ function HospitalsContent() {
     setDescAr(hosp.description.ar);
     setDescEn(hosp.description.en);
     setDescFr(hosp.description.fr || hosp.description.en);
+    setDescRu(hosp.description.ru || '');
     setBedsCount(hosp.bedsCount || 300);
     setIcuBedsCount(hosp.icuBedsCount || 50);
     setOperatingRoomsCount(hosp.operatingRoomsCount || 14);
@@ -446,11 +534,13 @@ function HospitalsContent() {
       ar: hosp.slugs?.ar || hosp.slug,
       fr: hosp.slugs?.fr || hosp.slug,
       en: hosp.slugs?.en || hosp.slug,
+      ru: hosp.slugs?.ru || hosp.slug,
     });
     setSeo({
       ar: hosp.seo?.ar || {},
       fr: hosp.seo?.fr || {},
       en: hosp.seo?.en || {},
+      ru: hosp.seo?.ru || {},
     });
     setHospitalModalOpen(true);
     setHospitalModalDoctors([]);
@@ -459,7 +549,7 @@ function HospitalsContent() {
       .then((j) => {
         if (Array.isArray(j?.items)) setHospitalModalDoctors(j.items);
       })
-      .catch(() => {});
+      .catch(() => { });
   };
 
   // Deep-Linking: When user clicks a specific hospital from search (?edit=... or ?id=...)
@@ -477,19 +567,20 @@ function HospitalsContent() {
   // Save Hospital
   const handleHospitalSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const finalNameAr = nameAr || nameFr || nameEn;
-    const finalNameEn = nameEn || nameFr || nameAr;
-    const finalNameFr = nameFr || nameEn || nameAr;
+    const finalNameAr = nameAr || nameFr || nameEn || nameRu;
+    const finalNameEn = nameEn || nameFr || nameRu || nameAr;
+    const finalNameFr = nameFr || nameEn || nameRu || nameAr;
+    const finalNameRu = nameRu || nameEn || nameFr || nameAr;
 
     if (!finalNameAr && !finalNameEn) {
-      showToast(langKey === 'ar' ? 'يرجى إدخال اسم المستشفى' : 'Please provide hospital name.');
+      showToast(langKey === 'ar' ? 'يرجى إدخال اسم المستشفى' : langKey === 'ru' ? 'Укажите название клиники.' : 'Please provide hospital name.');
       return;
     }
 
     const parsedTechs = technologiesRaw.split(',').map((s) => s.trim()).filter(Boolean);
     const finalGallery = gallery.length > 0 ? gallery : [image];
 
-    const baseSlug = editingHospital?.slug || slugs.en || slugs.fr || slugs.ar || slugifyText(finalNameEn) || `hosp-${Date.now()}`;
+    const baseSlug = editingHospital?.slug || slugs.en || slugs.fr || slugs.ru || slugs.ar || slugifyText(finalNameEn) || `hosp-${Date.now()}`;
 
     const payload: HospitalPartner = {
       id: editingHospital ? editingHospital.id : `hosp-${Date.now()}`,
@@ -498,6 +589,7 @@ function HospitalsContent() {
         ar: (slugs.ar || '').trim() || baseSlug,
         fr: (slugs.fr || '').trim() || baseSlug,
         en: (slugs.en || '').trim() || baseSlug,
+        ru: (slugs.ru || '').trim() || baseSlug,
       },
       seo,
       updatedAt: new Date().toISOString(),
@@ -505,29 +597,34 @@ function HospitalsContent() {
         ar: finalNameAr,
         en: finalNameEn,
         fr: finalNameFr,
+        ru: finalNameRu,
       },
       type: {
-        ar: typeAr || typeFr || typeEn || 'مستشفى تخصصي',
-        en: typeEn || typeFr || typeAr || 'Specialized Hospital',
-        fr: typeFr || typeEn || typeAr || 'Hôpital Spécialisé',
+        ar: typeAr || typeFr || typeEn || typeRu || 'مستشفى تخصصي',
+        en: typeEn || typeFr || typeRu || typeAr || 'Specialized Hospital',
+        fr: typeFr || typeEn || typeRu || typeAr || 'Hôpital Spécialisé',
+        ru: typeRu || typeEn || typeFr || typeAr || 'Специализированная клиника',
       },
       city: {
-        ar: cityAr || cityFr || cityEn || 'إسطنبول',
-        en: cityEn || cityFr || cityAr || 'Istanbul',
-        fr: cityFr || cityEn || cityAr || 'Istanbul',
+        ar: cityAr || cityFr || cityEn || cityRu || 'إسطنبول',
+        en: cityEn || cityFr || cityRu || cityAr || 'Istanbul',
+        fr: cityFr || cityEn || cityRu || cityAr || 'Istanbul',
+        ru: cityRu || cityEn || cityFr || cityAr || 'Стамбул',
       },
       cityCategory,
       address: {
         ar: addressAr || cityAr || 'تركيا',
         en: addressEn || cityEn || 'Turkey',
         fr: addressEn || cityEn || 'Turquie',
+        ru: addressEn || cityRu || cityEn || 'Турция',
       },
       accreditation,
       accreditationBadge,
       description: {
-        ar: descAr || descFr || descEn,
-        en: descEn || descFr || descAr,
-        fr: descFr || descEn || descAr,
+        ar: descAr || descFr || descEn || descRu,
+        en: descEn || descFr || descRu || descAr,
+        fr: descFr || descEn || descRu || descAr,
+        ru: descRu || descEn || descFr || descAr,
       },
       image,
       gallery: finalGallery,
@@ -539,15 +636,16 @@ function HospitalsContent() {
       establishedYear: Number(establishedYear),
       technologies: {
         ar: parsedTechs,
-        en: parsedTechs,
-        fr: parsedTechs,
+        en: editingHospital?.technologies?.en || parsedTechs,
+        fr: editingHospital?.technologies?.fr || parsedTechs,
+        ru: editingHospital?.technologies?.ru || parsedTechs,
       },
       specialties: selectedSpecialties,
       rating: editingHospital?.rating ?? 4.9,
       reviewsCount: editingHospital?.reviewsCount ?? 120,
     };
 
-    const toastDisplayName = langKey === 'ar' ? finalNameAr : (finalNameFr || finalNameEn);
+    const toastDisplayName = langKey === 'ar' ? finalNameAr : langKey === 'ru' ? finalNameRu : (finalNameFr || finalNameEn);
     if (editingHospital) {
       updateHospital(payload);
       showToast(d.toastSaved(toastDisplayName));
@@ -563,14 +661,14 @@ function HospitalsContent() {
   const { confirm } = useConfirmDialog();
 
   const handleDeleteHospital = async (hosp: HospitalPartner) => {
-    const hospName = hosp.name[langKey] || hosp.name.ar;
+    const hospName = hosp.name[langKey] || hosp.name.en || hosp.name.ar;
     const ok = await confirm({
-      title: langKey === 'ar' ? 'تأكيد حذف المستشفى' : 'Delete Partner Hospital',
+      title: langKey === 'ar' ? 'تأكيد حذف المستشفى' : langKey === 'ru' ? 'Удалить клинику' : 'Delete Partner Hospital',
       message: d.deleteConfirm(hospName),
       itemName: hospName,
       variant: 'danger',
       icon: 'trash',
-      confirmText: langKey === 'ar' ? 'نعم، احذف المستشفى' : 'Delete Hospital',
+      confirmText: langKey === 'ar' ? 'نعم، احذف المستشفى' : langKey === 'ru' ? 'Удалить клинику' : 'Delete Hospital',
     });
 
     if (ok) {
@@ -587,8 +685,10 @@ function HospitalsContent() {
       h.name.ar.toLowerCase().includes(q) ||
       h.name.en.toLowerCase().includes(q) ||
       (h.name.fr && h.name.fr.toLowerCase().includes(q)) ||
+      (h.name.ru && h.name.ru.toLowerCase().includes(q)) ||
       h.city.ar.toLowerCase().includes(q) ||
       h.city.en.toLowerCase().includes(q) ||
+      (h.city.ru && h.city.ru.toLowerCase().includes(q)) ||
       h.accreditation.toLowerCase().includes(q) ||
       (h.technologies?.ar || []).some((t) => t.toLowerCase().includes(q));
 
@@ -643,36 +743,38 @@ function HospitalsContent() {
           langKey === 'fr'
             ? 'Guide Pratique : Gestion des Hôpitaux Partenaires & Médecins'
             : langKey === 'ar'
-            ? 'دليل إدارة شبكة المستشفيات الشريكة والأطباء المنتسبين'
-            : 'Interactive Guide: Managing Partner Hospitals & Doctors'
+              ? 'دليل إدارة شبكة المستشفيات الشريكة والأطباء المنتسبين'
+              : langKey === 'ru'
+                ? 'Руководство: управление клиниками-партнёрами и врачами'
+                : 'Interactive Guide: Managing Partner Hospitals & Doctors'
         }
         steps={
           langKey === 'fr'
             ? [
-                {
-                  title: 'Ajout & Édition',
-                  desc: 'Cliquez sur "+ Ajouter" ou "Modifier" pour mettre à jour les accréditations JCI, capacités et galeries photos.',
-                  targetButtonLabel: '+ Ajouter un Hôpital',
-                  actionOutcome: 'Formulaire d’établissement ouvert',
-                  targetSelector: '#tour-add-hospital-btn',
-                },
-                {
-                  title: 'Traduction 1-Clic',
-                  desc: 'Rédigez le nom et la ville une seule fois, puis cliquez sur Auto-Translate pour synchroniser AR, FR et EN.',
-                  targetButtonLabel: 'Auto-Translate',
-                  actionOutcome: 'Mots-clés synchronisés dans les 3 langues',
-                  targetSelector: '#tour-hospital-search',
-                },
-                {
-                  title: 'Attribution Médicale',
-                  desc: 'Gérez la liste des spécialistes accrédités et rattachez de nouveaux chirurgiens à cet établissement.',
-                  targetButtonLabel: 'Médecins Affiliés',
-                  actionOutcome: 'Profil chirurgical associé à l’hôpital',
-                  targetSelector: '#tour-add-hospital-btn',
-                },
-              ]
+              {
+                title: 'Ajout & Édition',
+                desc: 'Cliquez sur "+ Ajouter" ou "Modifier" pour mettre à jour les accréditations JCI, capacités et galeries photos.',
+                targetButtonLabel: '+ Ajouter un Hôpital',
+                actionOutcome: 'Formulaire d’établissement ouvert',
+                targetSelector: '#tour-add-hospital-btn',
+              },
+              {
+                title: 'Traduction 1-Clic',
+                desc: 'Rédigez le nom et la ville une seule fois, puis cliquez sur Auto-Translate pour synchroniser AR, FR, EN et RU.',
+                targetButtonLabel: 'Auto-Translate',
+                actionOutcome: 'Mots-clés synchronisés dans les 4 langues',
+                targetSelector: '#tour-hospital-search',
+              },
+              {
+                title: 'Attribution Médicale',
+                desc: 'Gérez la liste des spécialistes accrédités et rattachez de nouveaux chirurgiens à cet établissement.',
+                targetButtonLabel: 'Médecins Affiliés',
+                actionOutcome: 'Profil chirurgical associé à l’hôpital',
+                targetSelector: '#tour-add-hospital-btn',
+              },
+            ]
             : langKey === 'ar'
-            ? [
+              ? [
                 {
                   title: 'الإضافة والتعديل',
                   desc: 'اضغط على "+ إضافة" أو "تعديل" لتحديث اعتمادات JCI والصور والقدرات الاستيعابية.',
@@ -682,9 +784,9 @@ function HospitalsContent() {
                 },
                 {
                   title: 'الترجمة الآلية',
-                  desc: 'اكتب اسم الصرح الطبي والمدينة مرة واحدة، ثم اضغط على زر الترجمة التلقائية لمزامنة اللغات الثلاث.',
+                  desc: 'اكتب اسم الصرح الطبي والمدينة مرة واحدة، ثم اضغط على زر الترجمة التلقائية لمزامنة اللغات الأربع.',
                   targetButtonLabel: 'ترجمة آلية ذكية',
-                  actionOutcome: 'تمت مزامنة اللغات الثلاث بنقرة واحدة',
+                  actionOutcome: 'تمت مزامنة اللغات الأربع بنقرة واحدة',
                   targetSelector: '#tour-hospital-search',
                 },
                 {
@@ -695,21 +797,45 @@ function HospitalsContent() {
                   targetSelector: '#tour-add-hospital-btn',
                 },
               ]
-            : [
-                {
-                  title: 'Add & Edit Facilities',
-                  desc: 'Click "+ Add Partner Hospital" or "Edit" to configure JCI accreditation, capacity, and cover images.',
-                  targetButtonLabel: '+ Add Partner Hospital',
-                  actionOutcome: 'Hospital configuration wizard opened',
-                  targetSelector: '#tour-add-hospital-btn',
-                },
-                {
-                  title: '1-Click Translation',
-                  desc: 'Enter hospital name and city once, then click Auto-Translate to instantly synchronize AR, FR, and EN.',
-                  targetButtonLabel: 'Auto-Translate',
-                  actionOutcome: 'All 3 languages synchronized simultaneously',
-                  targetSelector: '#tour-hospital-search',
-                },
+              : langKey === 'ru'
+                ? [
+                  {
+                    title: 'Добавление и редактирование',
+                    desc: 'Нажмите «+ Добавить клинику» или «Изменить», чтобы обновить аккредитацию JCI, фотогалерею и мощность клиники.',
+                    targetButtonLabel: '+ Добавить клинику',
+                    actionOutcome: 'Открыта форма настройки клиники',
+                    targetSelector: '#tour-add-hospital-btn',
+                  },
+                  {
+                    title: 'Автоперевод в 1 клик',
+                    desc: 'Введите название и город один раз, затем нажмите «Автоперевод» для синхронизации AR, FR, EN и RU.',
+                    targetButtonLabel: 'Автоперевод',
+                    actionOutcome: 'Все 4 языка синхронизированы одновременно',
+                    targetSelector: '#tour-hospital-search',
+                  },
+                  {
+                    title: 'Привязка врачей',
+                    desc: 'Назначьте сертифицированных хирургов и ведущих специалистов к профильной клинике.',
+                    targetButtonLabel: 'Профильные врачи',
+                    actionOutcome: 'Профиль врача привязан к клинике',
+                    targetSelector: '#tour-add-hospital-btn',
+                  },
+                ]
+                : [
+                  {
+                    title: 'Add & Edit Facilities',
+                    desc: 'Click "+ Add Partner Hospital" or "Edit" to configure JCI accreditation, capacity, and cover images.',
+                    targetButtonLabel: '+ Add Partner Hospital',
+                    actionOutcome: 'Hospital configuration wizard opened',
+                    targetSelector: '#tour-add-hospital-btn',
+                  },
+                  {
+                    title: '1-Click Translation',
+                    desc: 'Enter hospital name and city once, then click Auto-Translate to instantly synchronize AR, FR, EN, and RU.',
+                    targetButtonLabel: 'Auto-Translate',
+                    actionOutcome: 'All 4 languages synchronized simultaneously',
+                    targetSelector: '#tour-hospital-search',
+                  },
                 {
                   title: 'Doctor Affiliation',
                   desc: 'Assign board-certified surgeons and consultant specialists to their affiliated hospital center.',
@@ -814,11 +940,10 @@ function HospitalsContent() {
                 key={tab.id}
                 type="button"
                 onClick={() => setSelectedRegion(tab.id)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
-                  isActive
-                    ? 'bg-[#0097FB] text-white shadow-xs shadow-[#0097FB]/25'
-                    : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300'
-                }`}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${isActive
+                  ? 'bg-[#0097FB] text-white shadow-xs shadow-[#0097FB]/25'
+                  : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300'
+                  }`}
               >
                 <span>{tab.label}</span>
               </button>
@@ -847,9 +972,8 @@ function HospitalsContent() {
             return (
               <div
                 key={hosp.id}
-                className={`bg-white dark:bg-slate-900/90 border rounded-3xl overflow-hidden hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-xl transition-all duration-300 flex flex-col justify-between group shadow-2xs ${
-                  isDeepLinked ? 'ring-2 ring-sky-500 border-sky-500/50' : 'border-slate-200/80 dark:border-slate-800'
-                }`}
+                className={`bg-white dark:bg-slate-900/90 border rounded-3xl overflow-hidden hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-xl transition-all duration-300 flex flex-col justify-between group shadow-2xs ${isDeepLinked ? 'ring-2 ring-sky-500 border-sky-500/50' : 'border-slate-200/80 dark:border-slate-800'
+                  }`}
               >
                 <div>
                   {/* Cover Image & Badges (aspect-[16/10] with non-clipping scrim) */}
@@ -1028,11 +1152,10 @@ function HospitalsContent() {
               <button
                 type="button"
                 onClick={() => setActiveTab('info')}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap ${
-                  activeTab === 'info'
-                    ? 'bg-[#0097FB] text-white shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
-                }`}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap ${activeTab === 'info'
+                  ? 'bg-[#0097FB] text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+                  }`}
               >
                 <Building2 className="w-3.5 h-3.5" />
                 <span>{d.tabInfo}</span>
@@ -1041,11 +1164,10 @@ function HospitalsContent() {
               <button
                 type="button"
                 onClick={() => setActiveTab('images')}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap ${
-                  activeTab === 'images'
-                    ? 'bg-[#0097FB] text-white shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
-                }`}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap ${activeTab === 'images'
+                  ? 'bg-[#0097FB] text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+                  }`}
               >
                 <ImageIcon className="w-3.5 h-3.5" />
                 <span>{d.tabImages}</span>
@@ -1054,11 +1176,10 @@ function HospitalsContent() {
               <button
                 type="button"
                 onClick={() => setActiveTab('capacities')}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap ${
-                  activeTab === 'capacities'
-                    ? 'bg-[#0097FB] text-white shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
-                }`}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap ${activeTab === 'capacities'
+                  ? 'bg-[#0097FB] text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+                  }`}
               >
                 <Bed className="w-3.5 h-3.5" />
                 <span>{d.tabCapacities}</span>
@@ -1067,11 +1188,10 @@ function HospitalsContent() {
               <button
                 type="button"
                 onClick={() => setActiveTab('doctors')}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap ${
-                  activeTab === 'doctors'
-                    ? 'bg-[#0097FB] text-white shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
-                }`}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap ${activeTab === 'doctors'
+                  ? 'bg-[#0097FB] text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+                  }`}
               >
                 <Users className="w-3.5 h-3.5" />
                 <span>{d.tabDoctors}</span>
@@ -1080,11 +1200,10 @@ function HospitalsContent() {
               <button
                 type="button"
                 onClick={() => setActiveTab('seo')}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap ${
-                  activeTab === 'seo'
-                    ? 'bg-[#0097FB] text-white shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
-                }`}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap ${activeTab === 'seo'
+                  ? 'bg-[#0097FB] text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+                  }`}
               >
                 <Globe className="w-3.5 h-3.5" />
                 <span>SEO & URLs</span>
@@ -1098,40 +1217,43 @@ function HospitalsContent() {
                   <div className="space-y-4 animate-in fade-in duration-150">
                     {/* Hospital Name (Write-Once Smart AI Auto-Translate) */}
                     <SmartTranslatableField
-                      label={langKey === 'fr' ? "Nom de l'Établissement *" : langKey === 'en' ? 'Hospital Name *' : 'اسم الصرح الطبي *'}
-                      value={{ ar: nameAr, en: nameEn, fr: nameFr }}
+                      label={langKey === 'fr' ? "Nom de l'Établissement *" : langKey === 'en' ? 'Hospital Name *' : langKey === 'ru' ? 'Название клиники *' : 'اسم الصرح الطبي *'}
+                      value={{ ar: nameAr, en: nameEn, fr: nameFr, ru: nameRu }}
                       activeLocale={langKey as any}
-                      placeholder={langKey === 'fr' ? 'ex: Hôpital Acıbadem Maslak' : langKey === 'en' ? 'e.g. Acıbadem Maslak Hospital' : 'مثال: مستشفى أجيبادم مسلك'}
+                      placeholder={langKey === 'fr' ? 'ex: Hôpital Acıbadem Maslak' : langKey === 'en' ? 'e.g. Acıbadem Maslak Hospital' : langKey === 'ru' ? 'Напр.: Клиника Acıbadem Maslak' : 'مثال: مستشفى أجيبادم مسلك'}
                       onChange={(val) => {
                         setNameAr(val.ar || '');
                         setNameEn(val.en || '');
                         setNameFr(val.fr || '');
+                        setNameRu(val.ru || '');
                       }}
                     />
 
                     {/* Facility Classification (Write-Once Smart AI Auto-Translate) */}
                     <SmartTranslatableField
-                      label={langKey === 'fr' ? "Classification de l'Établissement *" : langKey === 'en' ? 'Facility Classification *' : 'نوع وتصنيف الصرح الطبي *'}
-                      value={{ ar: typeAr, en: typeEn, fr: typeFr }}
+                      label={langKey === 'fr' ? "Classification de l'Établissement *" : langKey === 'en' ? 'Facility Classification *' : langKey === 'ru' ? 'Тип медицинского центра *' : 'نوع وتصنيف الصرح الطبي *'}
+                      value={{ ar: typeAr, en: typeEn, fr: typeFr, ru: typeRu }}
                       activeLocale={langKey as any}
-                      placeholder={langKey === 'fr' ? 'ex: Hôpital Universitaire de Référence' : langKey === 'en' ? 'e.g. Leading Academic Medical Center' : 'مثال: مجمع طبي جامعي رائد'}
+                      placeholder={langKey === 'fr' ? 'ex: Hôpital Universitaire de Référence' : langKey === 'en' ? 'e.g. Leading Academic Medical Center' : langKey === 'ru' ? 'Напр.: Многопрофильный академический центр' : 'مثال: مجمع طبي جامعي رائد'}
                       onChange={(val) => {
                         setTypeAr(val.ar || '');
                         setTypeEn(val.en || '');
                         setTypeFr(val.fr || '');
+                        setTypeRu(val.ru || '');
                       }}
                     />
 
                     {/* City & Region (Write-Once Smart AI Auto-Translate) */}
                     <SmartTranslatableField
-                      label={langKey === 'fr' ? 'Ville & Secteur *' : langKey === 'en' ? 'City & District *' : 'المدينة والمنطقة *'}
-                      value={{ ar: cityAr, en: cityEn, fr: cityFr }}
+                      label={langKey === 'fr' ? 'Ville & Secteur *' : langKey === 'en' ? 'City & District *' : langKey === 'ru' ? 'Город и район *' : 'المدينة والمنطقة *'}
+                      value={{ ar: cityAr, en: cityEn, fr: cityFr, ru: cityRu }}
                       activeLocale={langKey as any}
-                      placeholder={langKey === 'fr' ? 'ex: Istanbul, Maslak' : langKey === 'en' ? 'e.g. Istanbul, Maslak' : 'مثال: إسطنبول، مسلك'}
+                      placeholder={langKey === 'fr' ? 'ex: Istanbul, Maslak' : langKey === 'en' ? 'e.g. Istanbul, Maslak' : langKey === 'ru' ? 'Напр.: Стамбул, Маслак' : 'مثال: إسطنبول، مسلك'}
                       onChange={(val) => {
                         setCityAr(val.ar || '');
                         setCityEn(val.en || '');
                         setCityFr(val.fr || '');
+                        setCityRu(val.ru || '');
                       }}
                     />
 
@@ -1167,56 +1289,60 @@ function HospitalsContent() {
 
                     {/* Overview & Clinical Excellence Description (Write-Once Smart AI Auto-Translate) */}
                     <SmartTranslatableField
-                      label={langKey === 'fr' ? 'Présentation & Excellence Clinique *' : langKey === 'en' ? 'Overview & Clinical Excellence *' : 'نبذة عن المستشفى والتميز الطبي *'}
-                      value={{ ar: descAr, en: descEn, fr: descFr }}
+                      label={langKey === 'fr' ? 'Présentation & Excellence Clinique *' : langKey === 'en' ? 'Overview & Clinical Excellence *' : langKey === 'ru' ? 'Описание и клинический профиль *' : 'نبذة عن المستشفى والتميز الطبي *'}
+                      value={{ ar: descAr, en: descEn, fr: descFr, ru: descRu }}
                       activeLocale={langKey as any}
                       multiline
-                      placeholder={langKey === 'fr' ? 'Décrivez les spécialités d’excellence et l’infrastructure...' : langKey === 'en' ? 'Describe key clinical excellence and facilities...' : 'اكتب نبذة عن الصرح الطبي والتميز الجراحي...'}
+                      placeholder={langKey === 'fr' ? 'Décrivez les spécialités d’excellence et l’infrastructure...' : langKey === 'en' ? 'Describe key clinical excellence and facilities...' : langKey === 'ru' ? 'Опишите отделения, технологии и преимущества клиники...' : 'اكتب نبذة عن الصرح الطبي والتميز الجراحي...'}
                       onChange={(val) => {
                         setDescAr(val.ar || '');
                         setDescEn(val.en || '');
                         setDescFr(val.fr || '');
+                        setDescRu(val.ru || '');
                       }}
                     />
                   </div>
                 )}
 
-              {activeTab === 'images' && (
-                <div className="space-y-4 animate-in fade-in duration-150">
-                  <ImageUploadField
-                    label={d.fieldImage}
-                    value={image}
-                    onChange={setImage}
-                    folder="hospitals"
-                    helperText={d.fieldImageHelper}
-                  />
+                {activeTab === 'images' && (
+                  <div className="space-y-4 animate-in fade-in duration-150">
+                    <ImageUploadField
+                      label={d.fieldImage}
+                      value={image}
+                      onChange={setImage}
+                      folder="hospitals"
+                      helperText={d.fieldImageHelper}
+                    />
 
-                  <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
-                    <div className="flex items-center justify-between mb-3">
-                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
-                        {d.fieldGallery} ({gallery.length})
-                      </label>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const url = prompt(
-                            langKey === 'fr'
-                              ? 'Entrez l’URL directe de l’image pour la galerie :'
-                              : langKey === 'ar'
-                              ? 'أدخل رابط الصورة المباشر لإضافتها إلى المعرض:'
-                              : 'Enter direct image URL for the gallery:'
-                          );
-                          if (url && url.trim()) {
-                            setGallery([...gallery, url.trim()]);
-                          }
-                        }}
-                        className="inline-flex items-center gap-1 text-[11px] font-bold text-sky-600 dark:text-sky-400 hover:underline cursor-pointer"
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                        <span>
-                          {langKey === 'fr' ? 'Ajouter par URL' : langKey === 'ar' ? 'إضافة برابط' : 'Add via URL'}
-                        </span>
-                      </button>
+                    <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
+                      <div className="flex items-center justify-between mb-3">
+                        <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                          {d.fieldGallery} ({gallery.length})
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const url = prompt(
+                              langKey === 'fr'
+                                ? 'Entrez l’URL directe de l’image pour la galerie :'
+                                : langKey === 'ar'
+                                  ? 'أدخل رابط الصورة المباشر لإضافتها إلى المعرض:'
+                                  : langKey === 'ru'
+                                    ? 'Введите прямую ссылку на фото для галереи:'
+                                    : 'Enter direct image URL for the gallery:'
+                            );
+                            if (url && url.trim()) {
+                              setGallery([...gallery, url.trim()]);
+                            }
+                          }}
+                          className="inline-flex items-center gap-1 text-[11px] font-bold text-sky-600 dark:text-sky-400 hover:underline cursor-pointer"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                          <span>
+                            {langKey === 'fr' ? 'Ajouter par URL' : langKey === 'ar' ? 'إضافة برابط' : langKey === 'ru' ? 'Добавить по URL' : 'Add via URL'}
+                          </span>
+                        </button>
+                      </div>
                     </div>
 
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -1251,139 +1377,138 @@ function HospitalsContent() {
                         />
                         <Upload className="w-5 h-5 text-sky-500" />
                         <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300">
-                          {langKey === 'fr' ? '+ Ajouter' : langKey === 'ar' ? '+ إضافة صورة' : '+ Add Image'}
+                          {langKey === 'fr' ? '+ Ajouter' : langKey === 'ar' ? '+ إضافة صورة' : langKey === 'ru' ? '+ Добавить фото' : '+ Add Image'}
                         </span>
                       </label>
                     </div>
-                  </div>
                 </div>
-              )}
+                )}
 
-              {activeTab === 'capacities' && (
-                <div className="space-y-4 animate-in fade-in duration-150">
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{d.fieldBeds}</label>
-                      <input
-                        type="number"
-                        value={bedsCount}
-                        onChange={(e) => setBedsCount(Number(e.target.value))}
-                        className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:border-[#0097FB] dark:focus:border-sky-500 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white outline-none"
-                      />
+                {activeTab === 'capacities' && (
+                  <div className="space-y-4 animate-in fade-in duration-150">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{d.fieldBeds}</label>
+                        <input
+                          type="number"
+                          value={bedsCount}
+                          onChange={(e) => setBedsCount(Number(e.target.value))}
+                          className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:border-[#0097FB] dark:focus:border-sky-500 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{d.fieldIcu}</label>
+                        <input
+                          type="number"
+                          value={icuBedsCount}
+                          onChange={(e) => setIcuBedsCount(Number(e.target.value))}
+                          className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:border-[#0097FB] dark:focus:border-sky-500 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{d.fieldOperatingRooms}</label>
+                        <input
+                          type="number"
+                          value={operatingRoomsCount}
+                          onChange={(e) => setOperatingRoomsCount(Number(e.target.value))}
+                          className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:border-[#0097FB] dark:focus:border-sky-500 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{d.fieldYear}</label>
+                        <input
+                          type="number"
+                          value={establishedYear}
+                          onChange={(e) => setEstablishedYear(Number(e.target.value))}
+                          className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:border-[#0097FB] dark:focus:border-sky-500 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white outline-none"
+                        />
+                      </div>
                     </div>
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{d.fieldIcu}</label>
-                      <input
-                        type="number"
-                        value={icuBedsCount}
-                        onChange={(e) => setIcuBedsCount(Number(e.target.value))}
-                        className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:border-[#0097FB] dark:focus:border-sky-500 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white outline-none"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{d.fieldOperatingRooms}</label>
-                      <input
-                        type="number"
-                        value={operatingRoomsCount}
-                        onChange={(e) => setOperatingRoomsCount(Number(e.target.value))}
-                        className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:border-[#0097FB] dark:focus:border-sky-500 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white outline-none"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{d.fieldYear}</label>
-                      <input
-                        type="number"
-                        value={establishedYear}
-                        onChange={(e) => setEstablishedYear(Number(e.target.value))}
-                        className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:border-[#0097FB] dark:focus:border-sky-500 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white outline-none"
-                      />
-                    </div>
-                  </div>
 
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{d.fieldTech}</label>
-                    <input
-                      type="text"
-                      value={technologiesRaw}
-                      onChange={(e) => setTechnologiesRaw(e.target.value)}
-                      placeholder="روبوت دافنشي Xi الجراحي, رنين مغناطيسي 3 تسلا"
-                      className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:border-[#0097FB] dark:focus:border-sky-500 rounded-xl px-4 py-2.5 text-xs text-slate-900 dark:text-white outline-none"
-                    />
-                  </div>
-                </div>
-              )}
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{d.fieldTech}</label>
+                          <input
+                            type="text"
+                            value={technologiesRaw}
+                            onChange={(e) => setTechnologiesRaw(e.target.value)}
+                            placeholder="روبوت دافنشي Xi الجراحي, رنين مغناطيسي 3 تسلا"
+                            className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:border-[#0097FB] dark:focus:border-sky-500 rounded-xl px-4 py-2.5 text-xs text-slate-900 dark:text-white outline-none"
+                          />
+                        </div>
+                      </div>
+                    )}
 
-              {activeTab === 'doctors' && (
-                <div className="space-y-4 animate-in fade-in duration-150">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-700 dark:text-slate-300">{d.statDoctors}</span>
-                    <Link
-                      href={`/admin/doctors`}
-                      className="text-xs font-bold text-[#0097FB] dark:text-sky-400 hover:underline"
-                    >
-                      + {d.btnAddHospital}
-                    </Link>
-                  </div>
-
-                  <div className="space-y-2">
-                    {hospitalModalDoctors.map((doc) => (
-                        <div key={doc.id} className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-2xl flex items-center justify-between border border-slate-100 dark:border-slate-700/80">
-                          <div className="flex items-center gap-3">
-                            {doc.image ? (
-                              <img src={doc.image} alt={doc.name.ar} className="w-10 h-10 rounded-xl object-cover" />
-                            ) : (
-                              <div className="w-10 h-10 rounded-xl bg-slate-200 dark:bg-slate-700" />
-                            )}
-                            <div>
-                              <div className="text-xs font-bold text-slate-900 dark:text-white">{doc.name[langKey] || doc.name.ar}</div>
-                              <div className="text-[10px] text-slate-500 dark:text-slate-400">{doc.title[langKey] || doc.title.ar}</div>
-                            </div>
-                          </div>
+                    {activeTab === 'doctors' && (
+                      <div className="space-y-4 animate-in fade-in duration-150">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-700 dark:text-slate-300">{d.statDoctors}</span>
                           <Link
-                            href={`/admin/doctors?edit=${doc.id}`}
+                            href={`/admin/doctors`}
                             className="text-xs font-bold text-[#0097FB] dark:text-sky-400 hover:underline"
                           >
-                            {d.btnEditDetails}
+                            + {d.btnAddHospital}
                           </Link>
                         </div>
-                      ))}
-                  </div>
-                </div>
-              )}
 
-              {activeTab === 'seo' && (
-                <div className="animate-in fade-in duration-150">
-                  <EntitySeoPanel
-                    key={editingHospital?.id || 'new-hospital'}
-                    sectionPrefix="hospitals"
-                    baseSlug={editingHospital?.slug || slugifyText(nameEn || nameFr || nameAr) || 'new-hospital'}
-                    slugs={slugs}
-                    seo={seo}
-                    fallbackTitle={{ ar: nameAr, en: nameEn, fr: nameFr }}
-                    fallbackDesc={{ ar: descAr, en: descEn, fr: descFr }}
-                    onChangeSlugs={setSlugs}
-                    onChangeSeo={setSeo}
-                  />
-                </div>
-              )}
-              </div>
+                        <div className="space-y-2">
+                          {hospitalModalDoctors.map((doc) => (
+                            <div key={doc.id} className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-2xl flex items-center justify-between border border-slate-100 dark:border-slate-700/80">
+                              <div className="flex items-center gap-3">
+                                {doc.image ? (
+                                  <img src={doc.image} alt={doc.name.ar} className="w-10 h-10 rounded-xl object-cover" />
+                                ) : (
+                                  <div className="w-10 h-10 rounded-xl bg-slate-200 dark:bg-slate-700" />
+                                )}
+                                <div>
+                                  <div className="text-xs font-bold text-slate-900 dark:text-white">{doc.name[langKey] || doc.name.en || doc.name.ar}</div>
+                                  <div className="text-[10px] text-slate-500 dark:text-slate-400">{doc.title[langKey] || doc.title.en || doc.title.ar}</div>
+                                </div>
+                              </div>
+                              <Link
+                                href={`/admin/doctors?edit=${doc.id}`}
+                                className="text-xs font-bold text-[#0097FB] dark:text-sky-400 hover:underline"
+                              >
+                                {d.btnEditDetails}
+                              </Link>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {activeTab === 'seo' && (
+                      <div className="animate-in fade-in duration-150">
+                        <EntitySeoPanel
+                          key={editingHospital?.id || 'new-hospital'}
+                          sectionPrefix="hospitals"
+                          baseSlug={editingHospital?.slug || slugifyText(nameEn || nameFr || nameRu || nameAr) || 'new-hospital'}
+                          slugs={slugs}
+                          seo={seo}
+                          fallbackTitle={{ ar: nameAr, en: nameEn, fr: nameFr, ru: nameRu }}
+                          fallbackDesc={{ ar: descAr, en: descEn, fr: descFr, ru: descRu }}
+                          onChangeSlugs={setSlugs}
+                          onChangeSeo={setSeo}
+                        />
+                      </div>
+                    )}
+                  </div>
 
               {/* Modal Footer Controls - Sticky & Always Visible */}
-              <div className="p-4 sm:px-6 border-t border-slate-100 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md flex items-center justify-end gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setHospitalModalOpen(false)}
-                  className="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-colors cursor-pointer"
-                >
-                  {d.cancelBtn}
-                </button>
-                <button
-                  type="submit"
-                  className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-teal-600 hover:from-sky-700 hover:to-teal-700 text-white text-xs font-bold shadow-xs shadow-sky-600/20 transition-all cursor-pointer"
-                >
-                  {d.saveBtn}
-                </button>
-              </div>
+                <div className="p-4 sm:px-6 border-t border-slate-100 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md flex items-center justify-end gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setHospitalModalOpen(false)}
+                    className="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-colors cursor-pointer"
+                  >
+                    {d.cancelBtn}
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-teal-600 hover:from-sky-700 hover:to-teal-700 text-white text-xs font-bold shadow-xs shadow-sky-600/20 transition-all cursor-pointer"
+                  >
+                    {d.saveBtn}
+                  </button>
+                </div>
             </form>
           </div>
         </div>

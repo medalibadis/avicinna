@@ -6,6 +6,7 @@ import {
   getLocalizedPath,
   getPublicBaseUrl,
   isValidLocale,
+  locText,
 } from '@/lib/i18nRoutes';
 import { RegisterLocaleAlternates } from '@/context/LocaleAlternatesContext';
 import { CmsPageView } from '@/components/pages/CmsPageView';
@@ -25,7 +26,8 @@ function findPublishedPage(pages: CmsPage[], pageSlug: string): CmsPage | undefi
       (p.slug.toLowerCase() === clean ||
         p.slugs?.ar?.toLowerCase() === clean ||
         p.slugs?.fr?.toLowerCase() === clean ||
-        p.slugs?.en?.toLowerCase() === clean)
+        p.slugs?.en?.toLowerCase() === clean ||
+        p.slugs?.ru?.toLowerCase() === clean)
   );
 }
 
@@ -48,22 +50,24 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const baseUrl = getPublicBaseUrl();
   const customSeo = page.seo?.[lang];
-  const title = customSeo?.title?.trim() || `${page.title[lang] || page.title.ar} | AVICINNA`;
-  const description = customSeo?.description?.trim() || page.subtitle?.[lang] || page.title[lang];
+  const title = customSeo?.title?.trim() || `${locText(page.title, lang)} | AVICINNA`;
+  const description = customSeo?.description?.trim() || locText(page.subtitle, lang) || locText(page.title, lang);
 
   const arUrl = `${baseUrl}${getLocalizedPath(`/${getPageSlugForLocale(page, 'ar')}`, 'ar')}`;
   const frUrl = `${baseUrl}${getLocalizedPath(`/${getPageSlugForLocale(page, 'fr')}`, 'fr')}`;
   const enUrl = `${baseUrl}${getLocalizedPath(`/${getPageSlugForLocale(page, 'en')}`, 'en')}`;
+  const ruUrl = `${baseUrl}${getLocalizedPath(`/${getPageSlugForLocale(page, 'ru')}`, 'ru')}`;
 
   return {
     title,
     description,
     alternates: {
-      canonical: lang === 'ar' ? arUrl : lang === 'fr' ? frUrl : enUrl,
+      canonical: lang === 'ar' ? arUrl : lang === 'fr' ? frUrl : lang === 'ru' ? ruUrl : enUrl,
       languages: {
         ar: arUrl,
         fr: frUrl,
         en: enUrl,
+        ru: ruUrl,
         'x-default': arUrl,
       },
     },
@@ -92,6 +96,7 @@ export default async function StandaloneCmsPage({ params }: Props) {
           ar: getLocalizedPath(`/${getPageSlugForLocale(page, 'ar')}`, 'ar'),
           fr: getLocalizedPath(`/${getPageSlugForLocale(page, 'fr')}`, 'fr'),
           en: getLocalizedPath(`/${getPageSlugForLocale(page, 'en')}`, 'en'),
+          ru: getLocalizedPath(`/${getPageSlugForLocale(page, 'ru')}`, 'ru'),
         }}
       />
       <CmsPageView initialPage={page} />

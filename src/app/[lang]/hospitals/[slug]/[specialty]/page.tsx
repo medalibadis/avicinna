@@ -13,6 +13,7 @@ import {
   getLocalizedPath,
   getPublicBaseUrl,
   isValidLocale,
+  locText,
 } from '@/lib/i18nRoutes';
 import { RegisterLocaleAlternates } from '@/context/LocaleAlternatesContext';
 import { HospitalSpecialtyView } from '@/components/pages/HospitalSpecialtyView';
@@ -38,15 +39,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: 'Specialty Not Found | AVICINNA', robots: { index: false, follow: false } };
   }
 
-  const hospName = hospital.name[lang] || hospital.name.en || hospital.name.ar;
-  const specLabel =
-    specialtyName?.[lang] || specialtyName?.en || specialtyName?.ar || cleanSpec;
+  const hospName = locText(hospital.name, lang);
+  const specLabel = locText(specialtyName, lang, cleanSpec);
 
   const title =
     lang === 'ar'
       ? `أطباء ${specLabel} في ${hospName} | AVICINNA`
       : lang === 'fr'
       ? `Médecins ${specLabel} à ${hospName} | AVICINNA`
+      : lang === 'ru'
+      ? `Врачи (${specLabel}) — ${hospName} | AVICINNA`
       : `${specLabel} Doctors at ${hospName} | AVICINNA`;
 
   const description =
@@ -54,13 +56,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ? `قائمة الأطباء والاستشاريين المتخصصين في ${specLabel} داخل ${hospName} في إسطنبول (${doctors.length} طبيب).`
       : lang === 'fr'
       ? `Liste des médecins et chirurgiens spécialisés en ${specLabel} à ${hospName} (${doctors.length} praticiens).`
+      : lang === 'ru'
+      ? `Список профильных врачей и хирургов направления «${specLabel}» в клинике ${hospName}, Стамбул (${doctors.length} специалистов).`
       : `Browse board-certified ${specLabel} specialists and surgeons practicing at ${hospName} (${doctors.length} physicians).`;
 
   const pathAr = `${getLocalizedEntityPath('hospitals', hospital, 'ar')}/${encodeURIComponent(cleanSpec)}`;
   const pathFr = `${getLocalizedEntityPath('hospitals', hospital, 'fr')}/${encodeURIComponent(cleanSpec)}`;
   const pathEn = `${getLocalizedEntityPath('hospitals', hospital, 'en')}/${encodeURIComponent(cleanSpec)}`;
+  const pathRu = `${getLocalizedEntityPath('hospitals', hospital, 'ru')}/${encodeURIComponent(cleanSpec)}`;
   const baseUrl = getPublicBaseUrl();
-  const canonicalUrl = `${baseUrl}${lang === 'ar' ? pathAr : lang === 'fr' ? pathFr : pathEn}`;
+  const canonicalUrl = `${baseUrl}${lang === 'ar' ? pathAr : lang === 'fr' ? pathFr : lang === 'ru' ? pathRu : pathEn}`;
 
   return {
     title,
@@ -71,6 +76,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         ar: `${baseUrl}${pathAr}`,
         fr: `${baseUrl}${pathFr}`,
         en: `${baseUrl}${pathEn}`,
+        ru: `${baseUrl}${pathRu}`,
         'x-default': `${baseUrl}${pathAr}`,
       },
     },
@@ -102,13 +108,14 @@ export default async function HospitalSpecialtyPage({ params }: Props) {
   const pathAr = `${getLocalizedEntityPath('hospitals', hospital, 'ar')}/${encodeURIComponent(cleanSpec)}`;
   const pathFr = `${getLocalizedEntityPath('hospitals', hospital, 'fr')}/${encodeURIComponent(cleanSpec)}`;
   const pathEn = `${getLocalizedEntityPath('hospitals', hospital, 'en')}/${encodeURIComponent(cleanSpec)}`;
+  const pathRu = `${getLocalizedEntityPath('hospitals', hospital, 'ru')}/${encodeURIComponent(cleanSpec)}`;
 
   const baseUrl = getPublicBaseUrl();
   const hospUrl = `${baseUrl}${getLocalizedEntityPath('hospitals', hospital, lang)}`;
-  const pageUrl = `${baseUrl}${lang === 'ar' ? pathAr : lang === 'fr' ? pathFr : pathEn}`;
-  const hospName = hospital.name[lang] || hospital.name.en;
-  const resolvedSpecName = specialtyName || { ar: cleanSpec, en: cleanSpec, fr: cleanSpec };
-  const specLabel = resolvedSpecName[lang] || resolvedSpecName.en || cleanSpec;
+  const pageUrl = `${baseUrl}${lang === 'ar' ? pathAr : lang === 'fr' ? pathFr : lang === 'ru' ? pathRu : pathEn}`;
+  const hospName = locText(hospital.name, lang);
+  const resolvedSpecName = specialtyName || { ar: cleanSpec, en: cleanSpec, fr: cleanSpec, ru: cleanSpec };
+  const specLabel = locText(resolvedSpecName, lang, cleanSpec);
 
   const schema = {
     '@context': 'https://schema.org',
@@ -126,13 +133,13 @@ export default async function HospitalSpecialtyPage({ params }: Props) {
           {
             '@type': 'ListItem',
             position: 1,
-            name: lang === 'ar' ? 'الرئيسية' : lang === 'fr' ? 'Accueil' : 'Home',
+            name: lang === 'ar' ? 'الرئيسية' : lang === 'fr' ? 'Accueil' : lang === 'ru' ? 'Главная' : 'Home',
             item: `${baseUrl}${getLocalizedPath('/', lang)}`,
           },
           {
             '@type': 'ListItem',
             position: 2,
-            name: lang === 'ar' ? 'المستشفيات الشريكة' : lang === 'fr' ? 'Hôpitaux' : 'Hospitals',
+            name: lang === 'ar' ? 'المستشفيات الشريكة' : lang === 'fr' ? 'Hôpitaux' : lang === 'ru' ? 'Клиники' : 'Hospitals',
             item: `${baseUrl}${getLocalizedPath('/hospitals', lang)}`,
           },
           {
@@ -156,10 +163,10 @@ export default async function HospitalSpecialtyPage({ params }: Props) {
           position: idx + 1,
           item: {
             '@type': 'Physician',
-            name: doc.name[lang] || doc.name.en,
+            name: locText(doc.name, lang),
             url: `${baseUrl}${getLocalizedEntityPath('doctors', doc, lang)}`,
             ...(doc.image ? { image: doc.image } : {}),
-            medicalSpecialty: doc.specialtyName[lang] || specLabel,
+            medicalSpecialty: locText(doc.specialtyName, lang, specLabel),
             hospitalAffiliation: {
               '@type': 'Hospital',
               name: hospName,
@@ -172,7 +179,7 @@ export default async function HospitalSpecialtyPage({ params }: Props) {
 
   return (
     <>
-      <RegisterLocaleAlternates paths={{ ar: pathAr, fr: pathFr, en: pathEn }} />
+      <RegisterLocaleAlternates paths={{ ar: pathAr, fr: pathFr, en: pathEn, ru: pathRu }} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}

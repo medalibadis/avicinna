@@ -6,34 +6,42 @@ import { usePathname } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
 import { ChevronLeft, ChevronRight, Home } from 'lucide-react';
 
-const ROUTE_LABELS: Record<string, { ar: string; en: string; fr: string }> = {
-  admin: { ar: 'لوحة التحكم', en: 'Dashboard', fr: 'Tableau de bord' },
-  sections: { ar: 'أقسام الموقع', en: 'Site Sections', fr: 'Sections du site' },
-  hospitals: { ar: 'المستشفيات الشريكة', en: 'Hospitals', fr: 'Hôpitaux partenaires' },
-  doctors: { ar: 'الأطباء والجراحون', en: 'Doctors', fr: 'Médecins & Chirurgiens' },
-  treatments: { ar: 'التخصصات والعمليات', en: 'Treatments', fr: 'Traitements & Chirurgies' },
-  stories: { ar: 'قصص المرضى', en: 'Patient Stories', fr: 'Témoignages patients' },
-  blog: { ar: 'المدونة والمقالات', en: 'Blog & Articles', fr: 'Blog & Articles' },
-  inquiries: { ar: 'طلبات الاستشارة', en: 'Leads & Inquiries', fr: 'Demandes reçues' },
-  settings: { ar: 'إعدادات المنصة', en: 'Settings', fr: 'Paramètres' },
+const ROUTE_LABELS: Record<string, { ar: string; en: string; fr: string; ru: string }> = {
+  admin: { ar: 'لوحة التحكم', en: 'Dashboard', fr: 'Tableau de bord', ru: 'Панель управления' },
+  sections: { ar: 'أقسام الموقع', en: 'Site Sections', fr: 'Sections du site', ru: 'Разделы сайта' },
+  hospitals: { ar: 'المستشفيات الشريكة', en: 'Hospitals', fr: 'Hôpitaux partenaires', ru: 'Клиники-партнёры' },
+  doctors: { ar: 'الأطباء والجراحون', en: 'Doctors', fr: 'Médecins & Chirurgiens', ru: 'Врачи и хирурги' },
+  treatments: { ar: 'التخصصات والعمليات', en: 'Treatments', fr: 'Traitements & Chirurgies', ru: 'Лечение и операции' },
+  stories: { ar: 'قصص المرضى', en: 'Patient Stories', fr: 'Témoignages patients', ru: 'Истории пациентов' },
+  blog: { ar: 'المدونة والمقالات', en: 'Blog & Articles', fr: 'Blog & Articles', ru: 'Блог и статьи' },
+  pages: { ar: 'الصفحات القانونية', en: 'Pages & Legal', fr: 'Pages & Mentions', ru: 'Страницы и право' },
+  media: { ar: 'مكتبة الوسائط', en: 'Media Library', fr: 'Médiathèque', ru: 'Медиатека' },
+  redirects: { ar: 'إدارة التحويلات', en: '301 Redirects', fr: 'Redirections 301', ru: 'Редиректы 301' },
+  'social-videos': { ar: 'فيديوهات السوشيال ميديا', en: 'Social Reels', fr: 'Vidéos & Reels', ru: 'Видео и Reels' },
+  inquiries: { ar: 'طلبات الاستشارة', en: 'Leads & Inquiries', fr: 'Demandes reçues', ru: 'Заявки пациентов' },
+  security: { ar: 'الأمان والسجل', en: 'Security & Audit', fr: 'Sécurité & Audit', ru: 'Безопасность' },
+  settings: { ar: 'إعدادات المنصة', en: 'Settings', fr: 'Paramètres', ru: 'Настройки' },
 };
 
 export function AdminBreadcrumbs() {
   const pathname = usePathname();
   const { language, direction } = useLanguage();
-  const langKey = language === 'ar' || language === 'en' || language === 'fr' ? language : 'ar';
+  const langKey =
+    language === 'ar' || language === 'en' || language === 'fr' || language === 'ru' ? language : 'ar';
   const Separator = direction === 'rtl' ? ChevronLeft : ChevronRight;
 
   const homeLabel = {
     ar: 'الرئيسية',
     en: 'Home',
     fr: 'Accueil',
+    ru: 'Главная',
   }[langKey];
 
   const overviewLabel = {
     ar: 'نظرة عامة',
     en: 'Overview',
     fr: 'Aperçu général',
+    ru: 'Обзор',
   }[langKey];
 
   const segments = pathname.split('/').filter(Boolean);

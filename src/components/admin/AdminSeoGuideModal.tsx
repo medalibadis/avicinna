@@ -208,6 +208,61 @@ export function AdminSeoGuideModal({
       snippetStatus: 'Automatisé via Rank Math',
       footerStatus: 'Moteur Rank Math SEO Actif & Calibré à 100%',
     },
+    ru: {
+      badge: 'Гид по медицинскому SEO и топу Google',
+      title: 'Руководство по выходу в топ-1 Google (стандарты Rank Math SEO)',
+      subtitlePrefix: 'Как медицинские статьи выходят на первые позиции Google согласно стандартам E-E-A-T и клинической достоверности',
+      subtitleTag: 'Google Medic & E-E-A-T',
+      rankMathBannerTitle: 'Платформа настроена исключительно по стандартам Rank Math SEO',
+      rankMathBannerDesc: 'SEO-движок на 100% откалиброван по официальным алгоритмам Rank Math SEO и метаданным REST API, обеспечивая полную совместимость и клиническую микроразметку.',
+      tabs: {
+        quickstart: '⚡ Авто-оптимизация',
+        score: '🎯 Оценка (0 - 100)',
+        eeat: '🩺 Стандарты E-E-A-T',
+        snippets: '🌟 Схемы и сниппеты',
+      },
+      closeBtn: 'Закрыть гид',
+      quickstartTitle: 'Как набрать 100/100 баллов SEO за 3 секунды?',
+      quickstartDesc: 'Платформа AVICINNA оснащена модулем ИИ-анализа медицинского SEO, который автоматически подбирает ключевые слова и метатеги по требованиям Rank Math.',
+      step1Title: '1. Напишите заголовок и медицинский текст',
+      step1Desc: 'Заполните заголовок и основные абзацы в редакторе, выбрав нужное направление (онкология, кардиохирургия, трансплантология и т.д.).',
+      step2Title: '2. Нажмите «Авто-оптимизация SEO»',
+      step2Desc: 'Кликните (⚡ Авто-оптимизация SEO). Система выделит ключевой запрос, сформирует заголовок и Meta Description для Google, подняв рейтинг до 90+.',
+      step3Title: '3. Проверьте предпросмотр Google SERP',
+      step3Desc: 'Убедитесь, как статья выглядит на смартфоне и ПК, и доведите индикатор до зелёной зоны Rank Math (80–100 баллов).',
+      scoreCriteriaTitle: 'Официальная шкала оценки Rank Math (100 баллов)',
+      scoreCategory1: 'Базовое SEO (Basic SEO)',
+      scoreCategory1Points: '57 баллов',
+      scoreCategory1Desc: 'Ключевое слово в SEO Title (+36), в URL (+5), объём текста (+8), первые 10% текста (+3), тело статьи (+3) и Meta Description (+2).',
+      scoreCategory2: 'Дополнительное SEO (Additional)',
+      scoreCategory2Points: '26 баллов',
+      scoreCategory2Desc: 'Ключ в подзаголовках H2/H3 (+7), в Alt-тексте фото (+6), плотность 1–2.5% (+5), внутренние и внешние ссылки (+8).',
+      scoreCategory3: 'Читаемость заголовка (Title Readability)',
+      scoreCategory3Points: '6 баллов',
+      scoreCategory3Desc: 'Ключевое слово ближе к началу (+2), сильные медицинские слова (+2), цифры и позитивный тон (+2).',
+      scoreCategory4: 'Читаемость контента (Content Readability)',
+      scoreCategory4Points: '11 баллов',
+      scoreCategory4Desc: 'Оглавление TOC (+3), короткие абзацы (<120 слов) (+4), клинические иллюстрации и фото (+4).',
+      eeatHeaderTitle: 'Что такое Google Medic Update и YMYL?',
+      eeatHeaderDesc: 'Google относит медицинские материалы к категории «Your Money or Your Life» (YMYL) и требует подтверждённой врачебной экспертизы (E-E-A-T).',
+      eeat1Title: '1. Врач-автор и медицинский рецензент',
+      eeat1Desc: 'AVICINNA связывает статью с профилем врача в схеме Schema.org Person, подтверждая клиническую достоверность для Google.',
+      eeat2Title: '2. Привязка к аккредитованной клинике',
+      eeat2Desc: 'Указание клиники-партнёра (Acibadem, Memorial и др.) усиливает организационный авторитет (Medical Organization Authority).',
+      eeat3Title: '3. Обязательный медицинский дисклеймер',
+      eeat3Desc: 'Дисклеймер отображается под статьями, защищая платформу и соответствуя требованиям Google Health.',
+      eeat4Title: '4. Внутренняя перелинковка',
+      eeat4Desc: 'Связывает статьи со страницами направлений и формой консультации, передавая SEO-вес ключевым страницам.',
+      snippetsIntro: 'AVICINNA автоматически генерирует микроразметку JSON-LD, соответствующую требованиям Google для медицинских ресурсов:',
+      snippet1Title: 'Схема медицинского авторства (MedicalWebPage E-E-A-T)',
+      snippet1Desc: 'Связывает публикацию с врачом-автором, рецензентом и датой обновления.',
+      snippet2Title: 'Расширенные ответы в поиске (FAQPage Rich Snippets)',
+      snippet2Desc: 'Передаёт блоки «Вопрос — Ответ» о стоимости и сроках лечения прямо в выдачу Google.',
+      snippet3Title: 'Навигационная цепочка (BreadcrumbList Schema)',
+      snippet3Desc: 'Отображает чистую иерархическую структуру пути вместо длинных технических URL:',
+      snippetStatus: 'Автоматически через Rank Math',
+      footerStatus: 'SEO-движок Rank Math активен и откалиброван на 100%',
+    },
   }[locale] || {
     badge: 'Medical SEO Guide',
     title: 'Google #1 Ranking Guide (Rank Math SEO Exclusive)',
@@ -409,28 +464,36 @@ export function AdminSeoGuideModal({
                 {/* Practical Example Box */}
                 <div className="rounded-2xl border border-slate-200 dark:border-slate-800 p-4 bg-white dark:bg-slate-900 space-y-3">
                   <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">
-                    {locale === 'ar' ? 'نموذج تطبيقي فوري لنتائج التحسين عبر رانك ماث' : 'Real-World Rank Math Output Simulation'}
+                    {locale === 'ar' ? 'نموذج تطبيقي فوري لنتائج التحسين عبر رانك ماث' : locale === 'ru' ? 'Пример результата оптимизации в Rank Math' : 'Real-World Rank Math Output Simulation'}
                   </span>
                   <div className="space-y-1.5 text-xs">
                     <div className="flex items-center gap-2">
-                      <span className="text-slate-400 w-28 shrink-0">{locale === 'ar' ? 'الكلمة المفتاحية:' : 'Focus Keyword:'}</span>
+                      <span className="text-slate-400 w-28 shrink-0">{locale === 'ar' ? 'الكلمة المفتاحية:' : locale === 'ru' ? 'Ключевое слово:' : 'Focus Keyword:'}</span>
                       <span className="font-bold text-teal-600 dark:text-teal-400 bg-teal-500/10 px-2 py-0.5 rounded font-mono">
-                        {locale === 'ar' ? 'زراعة الكلى في تركيا' : locale === 'fr' ? 'Greffe de rein en Turquie' : 'Kidney Transplant in Turkey'}
+                        {locale === 'ar' ? 'زراعة الكلى في تركيا' : locale === 'fr' ? 'Greffe de rein en Turquie' : locale === 'ru' ? 'Пересадка почки в Турции' : 'Kidney Transplant in Turkey'}
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-slate-400 w-28 shrink-0">{locale === 'ar' ? 'عنوان السيو (Rank Math):' : 'SEO Title (Rank Math):'}</span>
+                      <span className="text-slate-400 w-28 shrink-0">{locale === 'ar' ? 'عنوان السيو (Rank Math):' : locale === 'ru' ? 'SEO Title:' : 'SEO Title (Rank Math):'}</span>
                       <span className="font-semibold text-slate-900 dark:text-white">
-                        {locale === 'ar' ? 'زراعة الكلى في تركيا: دليلك الشامل ونسب النجاح | AVICINNA' : locale === 'fr' ? 'Greffe de Rein en Turquie : Guide 2026 & Hôpitaux | AVICINNA' : 'Kidney Transplant in Turkey: 2026 Guide & Clinics | AVICINNA'}
+                        {locale === 'ar'
+                          ? 'زراعة الكلى في تركيا: دليلك الشامل ونسب النجاح | AVICINNA'
+                          : locale === 'fr'
+                          ? 'Greffe de Rein en Turquie : Guide 2026 & Hôpitaux | AVICINNA'
+                          : locale === 'ru'
+                          ? 'Пересадка почки в Турции: гид 2026 и клиники | AVICINNA'
+                          : 'Kidney Transplant in Turkey: 2026 Guide & Clinics | AVICINNA'}
                       </span>
                     </div>
                     <div className="flex items-start gap-2">
-                      <span className="text-slate-400 w-28 shrink-0">{locale === 'ar' ? 'الميتا ديسكريبشن:' : 'Meta Description:'}</span>
+                      <span className="text-slate-400 w-28 shrink-0">{locale === 'ar' ? 'الميتا ديسكريبشن:' : locale === 'ru' ? 'Мета-описание:' : 'Meta Description:'}</span>
                       <span className="text-slate-600 dark:text-slate-300 text-[11px]">
                         {locale === 'ar'
                           ? 'تعرف على تكلفة زراعة الكلى في أفضل مشافي إسطنبول مع استشاريي AVICINNA ونسب نجاح تتجاوز 95%. احصل على استشارة مجانية ودراسة ملفك الآن.'
                           : locale === 'fr'
                           ? 'Découvrez les coûts de greffe rénale dans les meilleurs hôpitaux d’Istanbul avec AVICINNA (>95% de succès). Consultation médicale gratuite.'
+                          : locale === 'ru'
+                          ? 'Узнайте стоимость трансплантации почки в ведущих клиниках Стамбула с AVICINNA. Получите бесплатную медицинскую консультацию уже сейчас.'
                           : 'Discover kidney transplant costs in top Istanbul hospitals with AVICINNA consultants and >95% success rate. Get a free medical review now.'}
                       </span>
                     </div>
@@ -446,30 +509,42 @@ export function AdminSeoGuideModal({
                   <div className="p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-center">
                     <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400">80 - 100</div>
                     <div className="text-xs font-bold text-emerald-800 dark:text-emerald-300 mt-0.5">
-                      {locale === 'ar' ? 'ممتاز (مؤهل لتصدر جوجل #1)' : locale === 'fr' ? 'Excellent (Éligible #1)' : 'Excellent (Rank #1 Ready)'}
+                      {locale === 'ar' ? 'ممتاز (مؤهل لتصدر جوجل #1)' : locale === 'fr' ? 'Excellent (Éligible #1)' : locale === 'ru' ? 'Отлично (Готово к топ-1)' : 'Excellent (Rank #1 Ready)'}
                     </div>
                     <p className="text-[10px] text-emerald-700/80 dark:text-emerald-400/80 mt-1">
-                      {locale === 'ar' ? 'اللون الأخضر في رانك ماث: تطابق كامل لمتطلبات جوجل' : 'Green badge: Full compliance with Google algorithm factors'}
+                      {locale === 'ar'
+                        ? 'اللون الأخضر في رانك ماث: تطابق كامل لمتطلبات جوجل'
+                        : locale === 'ru'
+                        ? 'Зелёный индикатор: полное соответствие требованиям Google'
+                        : 'Green badge: Full compliance with Google algorithm factors'}
                     </p>
                   </div>
 
                   <div className="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-center">
                     <div className="text-2xl font-black text-amber-600 dark:text-amber-400">50 - 79</div>
                     <div className="text-xs font-bold text-amber-800 dark:text-amber-300 mt-0.5">
-                      {locale === 'ar' ? 'جيد (يحتاج لمسات بسيطة)' : locale === 'fr' ? 'Bon (À peaufiner)' : 'Good (Needs minor tweaks)'}
+                      {locale === 'ar' ? 'جيد (يحتاج لمسات بسيطة)' : locale === 'fr' ? 'Bon (À peaufiner)' : locale === 'ru' ? 'Хорошо (Нужны правки)' : 'Good (Needs minor tweaks)'}
                     </div>
                     <p className="text-[10px] text-amber-700/80 dark:text-amber-400/80 mt-1">
-                      {locale === 'ar' ? 'اللون البرتقالي: ينقصه ضبط الكثافة أو طول العنوان' : 'Orange badge: Missing keyword in intro or description length'}
+                      {locale === 'ar'
+                        ? 'اللون البرتقالي: ينقصه ضبط الكثافة أو طول العنوان'
+                        : locale === 'ru'
+                        ? 'Оранжевый индикатор: скорректируйте плотность или длину мета-тегов'
+                        : 'Orange badge: Missing keyword in intro or description length'}
                     </p>
                   </div>
 
                   <div className="p-3.5 rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 text-center">
                     <div className="text-2xl font-black text-rose-600 dark:text-rose-400">0 - 49</div>
                     <div className="text-xs font-bold text-rose-800 dark:text-rose-300 mt-0.5">
-                      {locale === 'ar' ? 'ضعيف (فرصة ظهور منخفضة)' : locale === 'fr' ? 'Faible (Sous-optimisé)' : 'Poor (Low ranking probability)'}
+                      {locale === 'ar' ? 'ضعيف (فرصة ظهور منخفضة)' : locale === 'fr' ? 'Faible (Sous-optimisé)' : locale === 'ru' ? 'Слабо (Нужна доработка)' : 'Poor (Low ranking probability)'}
                     </div>
                     <p className="text-[10px] text-rose-700/80 dark:text-rose-400/80 mt-1">
-                      {locale === 'ar' ? 'اللون الأحمر: غياب الكلمة المفتاحية أو محتوى قصير جداً' : 'Red badge: Missing focus keyword or thin content'}
+                      {locale === 'ar'
+                        ? 'اللون الأحمر: غياب الكلمة المفتاحية أو محتوى قصير جداً'
+                        : locale === 'ru'
+                        ? 'Красный индикатор: отсутствует ключевое слово или слишком короткий текст'
+                        : 'Red badge: Missing focus keyword or thin content'}
                     </p>
                   </div>
                 </div>
@@ -665,7 +740,7 @@ export function AdminSeoGuideModal({
                       <span>{t.snippet3Desc}</span>{' '}
                       <span dir="ltr" className="inline-block mx-1">
                         <code className="text-[11px] font-mono text-sky-600 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/80 px-1.5 py-0.5 rounded border border-sky-200 dark:border-sky-800">
-                          avicinna.com &gt; {locale === 'en' ? 'en' : locale === 'fr' ? 'fr' : 'ar'} &gt; blog &gt; oncology
+                          avicinna.com &gt; {locale} &gt; blog &gt; oncology
                         </code>
                       </span>
                     </p>

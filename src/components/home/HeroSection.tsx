@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
 import { useData } from '@/context/DataContext';
-import { getLocalizedEntityPath, getLocalizedPath } from '@/lib/i18nRoutes';
+import { getLocalizedEntityPath, getLocalizedPath, locText } from '@/lib/i18nRoutes';
 import {
   Search,
   Calendar,
@@ -74,6 +74,23 @@ const heroSearchDict = {
     allHospitalsCount: (n: number) => `${n} centres accrédités`,
     freeConsultationBadge: 'Consultation 100% gratuite sans engagement',
   },
+  ru: {
+    quickSearchBtn: 'Поиск',
+    searchPlaceholder: 'Поиск врача, клиники или медицинской специализации...',
+    searchPlaceholderMobile: 'Врач, клиника, специализация...',
+    doctorsCategory: 'Ведущие врачи и хирурги',
+    hospitalsCategory: 'Аккредитованные клиники-партнёры',
+    treatmentsCategory: 'Направления лечения и операции',
+    viewDoctor: 'Профиль врача',
+    viewHospital: 'О клинике',
+    viewTreatment: 'Подробнее',
+    noResults: 'Ничего не найдено по запросу',
+    noResultsSub: 'Попробуйте ввести имя врача, название клиники или специализацию: кардиология, онкология...',
+    searchAll: 'Все результаты по запросу',
+    allDoctorsCount: (n: number) => `Доступно врачей: ${n}`,
+    allHospitalsCount: (n: number) => `Аккредитованных клиник: ${n}`,
+    freeConsultationBadge: '100% бесплатная консультация без обязательств',
+  },
 };
 
 const mobileHeroText = {
@@ -95,6 +112,12 @@ const mobileHeroText = {
     headlineHighlight: 'Votre Santé',
     subtitle: 'Hôpitaux agréés JCI & consultation gratuite immédiate.',
   },
+  ru: {
+    eyebrow: 'Надёжная медицина в Стамбуле',
+    headlinePart1: 'Лучшие клиники Турции для',
+    headlineHighlight: 'вашего здоровья',
+    subtitle: 'Клиники с аккредитацией JCI и бесплатная консультация врача.',
+  },
 };
 
 export const HeroSection: React.FC = () => {
@@ -102,7 +125,8 @@ export const HeroSection: React.FC = () => {
   const { sections, hospitals, treatments } = useData();
   const router = useRouter();
 
-  const langKey = language === 'ar' || language === 'en' || language === 'fr' ? language : 'ar';
+  const langKey =
+    language === 'ar' || language === 'en' || language === 'fr' || language === 'ru' ? language : 'ar';
   const dict = heroSearchDict[langKey];
   const isRtl = direction === 'rtl';
   const ArrowIcon = isRtl ? ChevronLeft : ChevronRight;
@@ -113,15 +137,15 @@ export const HeroSection: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
 
   const heroData = sections.hero;
-  const eyebrow = heroData.eyebrow[language] || t.hero.eyebrow;
+  const eyebrow = locText(heroData.eyebrow, langKey, t.hero.eyebrow);
 
   // Clean headline fragments and sanitize legacy artifacts
-  const rawPart1 = (heroData.headlinePart1?.[language] ?? t.hero.headlinePart1 ?? '').trim();
-  const rawHighlight = (heroData.headlineHighlight?.[language] ?? t.hero.headlineHighlight ?? '').trim();
+  const rawPart1 = (locText(heroData.headlinePart1, langKey, t.hero.headlinePart1) || '').trim();
+  const rawHighlight = (locText(heroData.headlineHighlight, langKey, t.hero.headlineHighlight) || '').trim();
   const rawPart2 = (
-    heroData.headlinePart2?.[language] !== undefined
-      ? heroData.headlinePart2[language]
-      : (t.hero as any)?.headlinePart2 || ''
+    (heroData.headlinePart2?.[langKey] !== undefined
+      ? heroData.headlinePart2[langKey]
+      : (t.hero as any)?.headlinePart2 ?? locText(heroData.headlinePart2, langKey, '')) || ''
   ).trim();
 
   const cleanPart1 = rawPart1.replace(/\s+pour\s+votre$/i, '').replace(/\s+for\s+your$/i, '').trim();
@@ -135,7 +159,7 @@ export const HeroSection: React.FC = () => {
       ? 'For Your Care'
       : rawHighlight;
 
-  const subtitle = heroData.subtitle[language] || t.hero.subtitle;
+  const subtitle = locText(heroData.subtitle, langKey, t.hero.subtitle);
 
   const mobileEyebrow = (
     heroData.mobileEyebrow?.[language] ||
@@ -223,10 +247,12 @@ export const HeroSection: React.FC = () => {
         hosp.name?.[langKey]?.toLowerCase().includes(q) ||
         hosp.name?.ar?.toLowerCase().includes(q) ||
         hosp.name?.en?.toLowerCase().includes(q) ||
-        hosp.name?.fr?.toLowerCase().includes(q);
+        hosp.name?.fr?.toLowerCase().includes(q) ||
+        hosp.name?.ru?.toLowerCase().includes(q);
       const matchCity =
         hosp.city?.[langKey]?.toLowerCase().includes(q) ||
-        hosp.city?.en?.toLowerCase().includes(q);
+        hosp.city?.en?.toLowerCase().includes(q) ||
+        hosp.city?.ru?.toLowerCase().includes(q);
       return matchName || matchCity;
     }).slice(0, 3);
 
@@ -234,10 +260,13 @@ export const HeroSection: React.FC = () => {
       const matchTitle =
         tr.title?.[langKey]?.toLowerCase().includes(q) ||
         tr.title?.ar?.toLowerCase().includes(q) ||
-        tr.title?.en?.toLowerCase().includes(q);
+        tr.title?.en?.toLowerCase().includes(q) ||
+        tr.title?.fr?.toLowerCase().includes(q) ||
+        tr.title?.ru?.toLowerCase().includes(q);
       const matchDesc =
         tr.shortDescription?.[langKey]?.toLowerCase().includes(q) ||
-        tr.shortDescription?.en?.toLowerCase().includes(q);
+        tr.shortDescription?.en?.toLowerCase().includes(q) ||
+        tr.shortDescription?.ru?.toLowerCase().includes(q);
       return matchTitle || matchDesc;
     }).slice(0, 3);
 
@@ -296,6 +325,8 @@ export const HeroSection: React.FC = () => {
               ? 'مستشفيات أفيسينا المعتمدة في تركيا'
               : language === 'fr'
               ? 'Hôpitaux Partenaires AVICINNA en Turquie'
+              : language === 'ru'
+              ? 'Клиники-партнёры AVICINNA в Турции'
               : 'AVICINNA Partner Hospitals in Turkey'
           }
           loading="eager"
@@ -410,9 +441,9 @@ export const HeroSection: React.FC = () => {
                         </div>
                         <div className="space-y-1 mt-1">
                           {suggestions.matchingDoctors.map((doc) => {
-                            const docName = doc.name?.[langKey] || doc.name?.ar || doc.name?.en || 'Doctor';
-                            const docTitle = doc.title?.[langKey] || doc.title?.en || '';
-                            const docSpec = doc.specialtyName?.[langKey] || doc.specialtyName?.en || '';
+                            const docName = locText(doc.name, langKey, 'Doctor');
+                            const docTitle = locText(doc.title, langKey);
+                            const docSpec = locText(doc.specialtyName, langKey);
                             return (
                               <Link
                                 key={doc.id}
@@ -456,8 +487,8 @@ export const HeroSection: React.FC = () => {
                         </div>
                         <div className="space-y-1 mt-1">
                           {suggestions.matchingHospitals.map((hosp) => {
-                            const hospName = hosp.name?.[langKey] || hosp.name?.ar || hosp.name?.en || 'Hospital';
-                            const city = hosp.city?.[langKey] || hosp.city?.ar || hosp.city?.en || '';
+                            const hospName = locText(hosp.name, langKey, 'Hospital');
+                            const city = locText(hosp.city, langKey);
                             return (
                               <Link
                                 key={hosp.id}
@@ -498,8 +529,8 @@ export const HeroSection: React.FC = () => {
                         </div>
                         <div className="space-y-1 mt-1">
                           {suggestions.matchingTreatments.map((tr) => {
-                            const trTitle = tr.title?.[langKey] || tr.title?.ar || tr.title?.en || 'Treatment';
-                            const trDesc = tr.shortDescription?.[langKey] || tr.shortDescription?.en || '';
+                            const trTitle = locText(tr.title, langKey, 'Treatment');
+                            const trDesc = locText(tr.shortDescription, langKey);
                             return (
                               <Link
                                 key={tr.id}
@@ -566,11 +597,41 @@ export const HeroSection: React.FC = () => {
           {/* Quick-Filter Popular Specialty Chips */}
           <div className="mt-3 flex items-center sm:justify-center gap-1.5 sm:gap-2 overflow-x-auto sm:flex-wrap [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden px-2 sm:px-0 py-1 relative z-10 w-full max-w-full -mx-1 sm:mx-0 scroll-smooth">
             {[
-              language === 'ar' ? 'جراحة الأورام' : language === 'fr' ? 'Oncologie' : 'Oncology',
-              language === 'ar' ? 'جراحة القلب' : language === 'fr' ? 'Chirurgie Cardiaque' : 'Heart Surgery',
-              language === 'ar' ? 'جراحة المخ والأعصاب' : language === 'fr' ? 'Neurochirurgie' : 'Neurosurgery',
-              language === 'ar' ? 'زراعة الأعضاء' : language === 'fr' ? 'Greffe d’Organes' : 'Organ Transplant',
-              language === 'ar' ? 'الروبوت الجراحي Da Vinci' : language === 'fr' ? 'Chirurgie Robotique' : 'Robotic Surgery',
+              language === 'ar'
+                ? 'جراحة الأورام'
+                : language === 'fr'
+                ? 'Oncologie'
+                : language === 'ru'
+                ? 'Онкология'
+                : 'Oncology',
+              language === 'ar'
+                ? 'جراحة القلب'
+                : language === 'fr'
+                ? 'Chirurgie Cardiaque'
+                : language === 'ru'
+                ? 'Кардиохирургия'
+                : 'Heart Surgery',
+              language === 'ar'
+                ? 'جراحة المخ والأعصاب'
+                : language === 'fr'
+                ? 'Neurochirurgie'
+                : language === 'ru'
+                ? 'Нейрохирургия'
+                : 'Neurosurgery',
+              language === 'ar'
+                ? 'زراعة الأعضاء'
+                : language === 'fr'
+                ? 'Greffe d’Organes'
+                : language === 'ru'
+                ? 'Трансплантация органов'
+                : 'Organ Transplant',
+              language === 'ar'
+                ? 'الروبوت الجراحي Da Vinci'
+                : language === 'fr'
+                ? 'Chirurgie Robotique'
+                : language === 'ru'
+                ? 'Роботическая хирургия Da Vinci'
+                : 'Robotic Surgery',
             ].map((chip) => (
               <button
                 key={chip}

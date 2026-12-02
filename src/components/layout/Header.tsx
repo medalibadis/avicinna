@@ -12,6 +12,7 @@ import { useData } from '@/context/DataContext';
 import {
   getLocalizedEntityPath,
   getLocalizedPath,
+  locText,
   stripLocalePrefix,
 } from '@/lib/i18nRoutes';
 
@@ -169,7 +170,7 @@ export const Header: React.FC = () => {
                                   onClick={() => setServicesDropdownOpen(false)}
                                   className="block px-3 py-2 rounded-xl text-xs xl:text-sm font-medium text-[#163B63] dark:text-slate-200 hover:bg-[#EAF6FF] dark:hover:bg-slate-800 hover:text-[#0097FB] dark:hover:text-sky-400 transition-colors whitespace-nowrap"
                                 >
-                                  {item.title[language]}
+                                  {locText(item.title, language)}
                                 </Link>
                               ))}
                             </div>
@@ -241,7 +242,15 @@ export const Header: React.FC = () => {
                 className="hidden md:inline-flex items-center gap-1.5 bg-[#0097FB] hover:bg-[#0082d6] text-white text-xs font-semibold px-3 py-1.5 rounded-full shadow-sm"
               >
                 <Calendar className="w-3.5 h-3.5 flex-shrink-0" />
-                <span>{language === 'fr' ? 'Consultation' : language === 'ar' ? 'استشارة' : 'Consult'}</span>
+                <span>
+                  {language === 'fr'
+                    ? 'Consultation'
+                    : language === 'ar'
+                    ? 'استشارة'
+                    : language === 'ru'
+                    ? 'Консультация'
+                    : 'Consult'}
+                </span>
               </a>
 
               <button
@@ -295,7 +304,13 @@ export const Header: React.FC = () => {
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#163B63] dark:text-slate-300">
                   <Globe className="w-4 h-4 text-[#0097FB]" />
                   <span>
-                    {language === 'ar' ? 'لغة الموقع' : language === 'fr' ? 'Langue' : 'Language'}
+                    {language === 'ar'
+                      ? 'لغة الموقع'
+                      : language === 'fr'
+                      ? 'Langue'
+                      : language === 'ru'
+                      ? 'Язык сайта'
+                      : 'Language'}
                   </span>
                 </span>
                 <LanguageSwitcher isScrolled id="header-mobile-drawer" />

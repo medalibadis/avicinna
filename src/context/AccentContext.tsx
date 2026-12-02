@@ -8,7 +8,7 @@ export type AccentColor = 'ocean' | 'forest' | 'teal' | 'ember';
 
 export interface AccentOption {
   id: AccentColor;
-  label: { ar: string; en: string; fr: string };
+  label: { ar: string; en: string; fr: string; ru: string };
   color: string;
   gradient: string;
 }
@@ -16,25 +16,25 @@ export interface AccentOption {
 export const ACCENT_OPTIONS: AccentOption[] = [
   {
     id: 'ocean',
-    label: { ar: 'أزرق محيطي (كلاسيك)', en: 'Ocean Blue', fr: 'Bleu Océan' },
+    label: { ar: 'أزرق محيطي (كلاسيك)', en: 'Ocean Blue', fr: 'Bleu Océan', ru: 'Океанский синий' },
     color: '#0284C7',
     gradient: 'from-sky-600 to-blue-700',
   },
   {
     id: 'forest',
-    label: { ar: 'أخضر الغابة (فيرنلي)', en: 'Forest Green', fr: 'Vert Forêt' },
+    label: { ar: 'أخضر الغابة (فيرنلي)', en: 'Forest Green', fr: 'Vert Forêt', ru: 'Лесной зелёный' },
     color: '#10B981',
     gradient: 'from-emerald-500 to-teal-700',
   },
   {
     id: 'teal',
-    label: { ar: 'تركواز سريري متقدم', en: 'Clinical Teal', fr: 'Turquoise Clinique' },
+    label: { ar: 'تركواز سريري متقدم', en: 'Clinical Teal', fr: 'Turquoise Clinique', ru: 'Клиническая бирюза' },
     color: '#0D9488',
     gradient: 'from-teal-600 to-cyan-700',
   },
   {
     id: 'ember',
-    label: { ar: 'كهرمان الغسق الدافئ', en: 'Warm Ember', fr: 'Ambre Chaud' },
+    label: { ar: 'كهرمان الغسق الدافئ', en: 'Warm Ember', fr: 'Ambre Chaud', ru: 'Тёплый янтарь' },
     color: '#F59E0B',
     gradient: 'from-amber-500 to-orange-600',
   },
@@ -88,6 +88,8 @@ export function AccentProvider({ children }: { children: React.ReactNode }) {
         ? `Thème accentué défini sur ${opt.label.fr}`
         : htmlLang === 'en'
         ? `Accent set to ${opt.label.en}`
+        : htmlLang === 'ru'
+        ? `Выбран акцент: ${opt.label.ru}`
         : `تم تفعيل سمة: ${opt.label.ar}`;
 
     setToastMessage(msg);

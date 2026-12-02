@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useData } from '@/context/DataContext';
+import { locText } from '@/lib/i18nRoutes';
 import { trackLeadConversion } from '@/components/analytics/TrackingScripts';
 import type { InquiryAttachment } from '@/types/cms';
 import {
@@ -192,6 +193,53 @@ export function ContactView() {
         },
       ],
     },
+    ru: {
+      badge: 'Команда международной координации AVICINNA',
+      title: 'Бесплатная консультация ведущих специалистов Стамбула',
+      subtitle:
+        'Наши врачи-координаторы и переводчики доступны 24/7 для изучения ваших медицинских документов и подготовки индивидуального плана лечения за 24 часа.',
+      formHeading: 'Запрос бесплатной медицинской консультации',
+      formLead: 'Заполните форму ниже — профильный координатор свяжется с вами в ближайшее время.',
+      nameLabel: 'Полное имя *',
+      phoneLabel: 'Телефон / WhatsApp с кодом страны *',
+      emailLabel: 'Электронная почта',
+      countryLabel: 'Страна проживания *',
+      specialtyLabel: 'Требуемая специализация *',
+      notesLabel: 'Описание симптомов / диагноза',
+      notesPlaceholder: 'Опишите симптомы, текущий диагноз или вопросы для врача-консультанта...',
+      fileLabel: 'Прикрепить выписки или снимки (PDF / Изображения — по желанию)',
+      fileHint: 'Нажмите, чтобы прикрепить медицинские файлы (до 20 МБ на файл)',
+      submitBtn: 'Отправить заявку на консультацию',
+      submitting: 'Отправка...',
+      successTitle: 'Ваш запрос успешно получен!',
+      successMsg:
+        'Спасибо за обращение в AVICINNA. Ваш запрос зарегистрирован и передан нашей русскоязычной медицинской команде — мы свяжемся с вами менее чем за 24 часа.',
+      resetBtn: 'Отправить другой запрос',
+      contactInfoHeading: 'Прямые контакты',
+      officeAddress: 'Район Шишли / Левент, Стамбул, Турция',
+      hours: 'Служба поддержки иностранных пациентов: круглосуточно 24/7',
+      whatsappCardTitle: 'Мгновенная связь в WhatsApp',
+      whatsappCardDesc: 'Напишите медицинскому координатору, чтобы отправить выписки и получить быстрый ответ специалиста.',
+      faqHeading: 'Часто задаваемые вопросы',
+      faqs: [
+        {
+          q: 'Как получить план лечения и расчёт стоимости?',
+          a: 'После отправки ваших анализов и снимков наш врачебный консилиум подготавливает официальное предложение с полной сметой в течение 24 часов.',
+        },
+        {
+          q: 'Предоставляется ли медицинский переводчик?',
+          a: 'Да, сертифицированный русскоговорящий медицинский переводчик сопровождает вас на всех консультациях и обследованиях без дополнительной платы.',
+        },
+        {
+          q: 'Как организована встреча в аэропорту Стамбула?',
+          a: 'Наш водитель встречает вас в аэропорту с именной табличкой и доставляет в отель или клинику на индивидуальном транспорте.',
+        },
+        {
+          q: 'Является ли первичная оценка случая бесплатной?',
+          a: 'Да, изучение медицинских документов и второе мнение врача полностью бесплатны и не накладывают финансовых обязательств.',
+        },
+      ],
+    },
   }[language];
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -325,7 +373,15 @@ export function ContactView() {
                         required
                         value={formData.fullName}
                         onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                        placeholder={language === 'ar' ? 'محمد الأحمد' : language === 'fr' ? 'Amine Benali' : 'John Smith'}
+                        placeholder={
+                          language === 'ar'
+                            ? 'محمد الأحمد'
+                            : language === 'fr'
+                            ? 'Amine Benali'
+                            : language === 'ru'
+                            ? 'Александр Иванов'
+                            : 'John Smith'
+                        }
                         className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
                       />
                     </div>
@@ -369,7 +425,15 @@ export function ContactView() {
                         required
                         value={formData.country}
                         onChange={(e) => setFormData({ ...formData, country: e.target.value })}
-                        placeholder={language === 'ar' ? 'الجزائر، تونس، المغرب...' : language === 'fr' ? 'Algérie, Tunisie, Maroc, France...' : 'Algeria, UK, Canada...'}
+                        placeholder={
+                          language === 'ar'
+                            ? 'الجزائر، تونس، المغرب...'
+                            : language === 'fr'
+                            ? 'Algérie, Tunisie, Maroc, France...'
+                            : language === 'ru'
+                            ? 'Россия, Казахстан, Беларусь...'
+                            : 'Algeria, UK, Canada...'
+                        }
                         className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
                       />
                     </div>
@@ -386,7 +450,7 @@ export function ContactView() {
                     >
                       {treatmentsData.map((tItem) => (
                         <option key={tItem.slug} value={tItem.slug} className="dark:bg-slate-900">
-                          {tItem.title[language]}
+                          {locText(tItem.title, language)}
                         </option>
                       ))}
                     </select>
@@ -511,6 +575,8 @@ export function ContactView() {
                     ? 'بيانات وتقارير المرضى مشفرة وفق معايير HIPAA وGDPR.'
                     : language === 'fr'
                     ? 'Données chiffrées selon les normes HIPAA & RGPD.'
+                    : language === 'ru'
+                    ? 'Данные пациентов зашифрованы по стандартам HIPAA и GDPR.'
                     : 'Protected in accordance with HIPAA & GDPR standards.'}
                 </div>
               </div>

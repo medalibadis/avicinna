@@ -2,9 +2,11 @@ import { NextResponse } from 'next/server';
 import { requireApiAuth } from '@/lib/serverAuth';
 import { getCachedTranslation, setCachedTranslation } from '@/lib/cmsStore';
 
+import type { Locale } from '@/types/cms';
+
 export interface TranslationRequest {
-  sourceLang: 'ar' | 'fr' | 'en';
-  targetLangs: ('ar' | 'fr' | 'en')[];
+  sourceLang: Locale;
+  targetLangs: Locale[];
   payload: Record<string, string>;
   domainContext?: 'medical_article' | 'doctor_profile' | 'patient_story';
 }
@@ -14,20 +16,70 @@ declare global {
   var __avicinnaMyMemoryCooldownUntil: number | undefined;
 }
 
-const medicalGlossary: Record<string, { ar: string; fr: string; en: string }> = {
-  oncology: { ar: 'طب الأورام والعلاج المناعي', fr: 'Oncologie Médicale & Immunothérapie', en: 'Medical Oncology & Immunotherapy' },
-  cardiac: { ar: 'جراحة القلب والأوعية الدموية', fr: 'Chirurgie Cardiovasculaire', en: 'Cardiovascular Surgery' },
-  neurosurgery: { ar: 'جراحة المخ والأعصاب وقاع الجمجمة', fr: 'Neurochirurgie & Base du Crâne', en: 'Neurosurgery & Skull Base' },
-  orthopedics: { ar: 'جراحة العظام والمفاصل واستبدالها', fr: 'Chirurgie Orthopédique & Prothèses', en: 'Orthopedic Surgery & Joint Replacement' },
-  hair: { ar: 'زراعة الشعر المتقدمة بتقنية السفير', fr: 'Greffe Capillaire Avancée Saphir', en: 'Advanced Sapphire Hair Transplantation' },
-  dental: { ar: 'طب وتجميل الأسنان وزراعة الفك', fr: 'Dentisterie Esthétique & Implants', en: 'Aesthetic Dentistry & Dental Implants' },
-  jci: { ar: 'معتمد من اللجنة الدولية المشتركة JCI', fr: 'Certifié JCI avec Accréditation Internationale', en: 'JCI-Accredited with International Distinction' },
-  istanbul: { ar: 'إسطنبول، تركيا', fr: 'Istanbul, Turquie', en: 'Istanbul, Turkey' },
-  hospital: { ar: 'مستشفى استشاري معتمد', fr: 'Hôpital de Référence Agréé', en: 'Accredited Referral Hospital' },
-  recovery: { ar: 'رحلة تعافي ناجحة ورعاية ممتازة', fr: 'Parcours de Guérison Réussi et Prise en Charge Exemplaire', en: 'Successful Recovery Journey and Exceptional Care' },
+const medicalGlossary: Record<string, { ar: string; fr: string; en: string; ru: string }> = {
+  oncology: {
+    ar: 'طب الأورام والعلاج المناعي',
+    fr: 'Oncologie Médicale & Immunothérapie',
+    en: 'Medical Oncology & Immunotherapy',
+    ru: 'Медицинская онкология и иммунотерапия',
+  },
+  cardiac: {
+    ar: 'جراحة القلب والأوعية الدموية',
+    fr: 'Chirurgie Cardiovasculaire',
+    en: 'Cardiovascular Surgery',
+    ru: 'Сердечно-сосудистая хирургия',
+  },
+  neurosurgery: {
+    ar: 'جراحة المخ والأعصاب وقاع الجمجمة',
+    fr: 'Neurochirurgie & Base du Crâne',
+    en: 'Neurosurgery & Skull Base',
+    ru: 'Нейрохирургия и хирургия основания черепа',
+  },
+  orthopedics: {
+    ar: 'جراحة العظام والمفاصل واستبدالها',
+    fr: 'Chirurgie Orthopédique & Prothèses',
+    en: 'Orthopedic Surgery & Joint Replacement',
+    ru: 'Ортопедическая хирургия и эндопротезирование суставов',
+  },
+  hair: {
+    ar: 'زراعة الشعر المتقدمة بتقنية السفير',
+    fr: 'Greffe Capillaire Avancée Saphir',
+    en: 'Advanced Sapphire Hair Transplantation',
+    ru: 'Передовая пересадка волос методом Sapphire',
+  },
+  dental: {
+    ar: 'طب وتجميل الأسنان وزراعة الفك',
+    fr: 'Dentisterie Esthétique & Implants',
+    en: 'Aesthetic Dentistry & Dental Implants',
+    ru: 'Эстетическая стоматология и имплантация',
+  },
+  jci: {
+    ar: 'معتمد من اللجنة الدولية المشتركة JCI',
+    fr: 'Certifié JCI avec Accréditation Internationale',
+    en: 'JCI-Accredited with International Distinction',
+    ru: 'Международная аккредитация JCI',
+  },
+  istanbul: {
+    ar: 'إسطنبول، تركيا',
+    fr: 'Istanbul, Turquie',
+    en: 'Istanbul, Turkey',
+    ru: 'Стамбул, Турция',
+  },
+  hospital: {
+    ar: 'مستشفى استشاري معتمد',
+    fr: 'Hôpital de Référence Agréé',
+    en: 'Accredited Referral Hospital',
+    ru: 'Аккредитованная многопрофильная клиника',
+  },
+  recovery: {
+    ar: 'رحلة تعافي ناجحة ورعاية ممتازة',
+    fr: 'Parcours de Guérison Réussi et Prise en Charge Exemplaire',
+    en: 'Successful Recovery Journey and Exceptional Care',
+    ru: 'Успешное восстановление и высококлассный уход',
+  },
 };
 
-function fallbackMedicalTranslate(text: string, source: 'ar' | 'fr' | 'en', target: 'ar' | 'fr' | 'en'): string {
+function fallbackMedicalTranslate(text: string, source: Locale, target: Locale): string {
   if (!text || text.trim() === '') return '';
   if (source === target) return text;
 
@@ -64,19 +116,36 @@ function fallbackMedicalTranslate(text: string, source: 'ar' | 'fr' | 'en', targ
       .replace(/أورام/g, 'Oncology')
       .replace(/قلب/g, 'Cardiac')
       .replace(/سنة خبرة/g, 'years of experience');
+  } else if (target === 'ru') {
+    translated = translated
+      .replace(/Prof\. Dr\./g, 'Проф. д-р')
+      .replace(/أ\. د\./g, 'Проф. д-р')
+      .replace(/د\./g, 'Д-р')
+      .replace(/Hospital/g, 'Клиника')
+      .replace(/Hôpital/g, 'Клиника')
+      .replace(/مستشفى/g, 'Клиника')
+      .replace(/Turkey/g, 'Турция')
+      .replace(/Turquie/g, 'Турция')
+      .replace(/تركيا/g, 'Турция')
+      .replace(/Istanbul/g, 'Стамбул')
+      .replace(/إسطنبول/g, 'Стамбул')
+      .replace(/Surgery/g, 'Хирургия')
+      .replace(/Chirurgie/g, 'Хирургия')
+      .replace(/جراحة/g, 'Хирургия')
+      .replace(/Oncology/g, 'Онкология')
+      .replace(/أورام/g, 'Онкология')
+      .replace(/Cardiac/g, 'Кардиохирургия')
+      .replace(/قلب/g, 'Кардиохирургия');
   } else if (target === 'ar') {
     translated = translated
-      .replace(/Prof\. Dr\./g, 'أ. د.')
-      .replace(/Dr\./g, 'د.')
-      .replace(/Hospital/g, 'مستشفى')
-      .replace(/Hôpital/g, 'مستشفى')
-      .replace(/Turkey/g, 'تركيا')
-      .replace(/Turquie/g, 'تركيا')
-      .replace(/Istanbul/g, 'إسطنبول')
-      .replace(/Surgery/g, 'جراحة')
-      .replace(/Chirurgie/g, 'جراحة')
-      .replace(/Oncology/g, 'أورام')
-      .replace(/Cardiac/g, 'قلب');
+      .replace(/Prof\. Dr\.|Проф\. д-р/g, 'أ. د.')
+      .replace(/Dr\.|Д-р/g, 'د.')
+      .replace(/Hospital|Hôpital|Клиника/g, 'مستشفى')
+      .replace(/Turkey|Turquie|Турция/g, 'تركيا')
+      .replace(/Istanbul|Стамбул/g, 'إسطنبول')
+      .replace(/Surgery|Chirurgie|Хирургия/g, 'جراحة')
+      .replace(/Oncology|Онкология/g, 'أورام')
+      .replace(/Cardiac|Кардиохирургия/g, 'قلب');
   }
 
   return translated;
@@ -84,11 +153,7 @@ function fallbackMedicalTranslate(text: string, source: 'ar' | 'fr' | 'en', targ
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-async function translateViaGoogle(
-  text: string,
-  from: 'ar' | 'fr' | 'en',
-  to: 'ar' | 'fr' | 'en'
-): Promise<string> {
+async function translateViaGoogle(text: string, from: Locale, to: Locale): Promise<string> {
   const cooldownUntil = globalThis.__avicinnaGoogleCooldownUntil || 0;
   if (Date.now() < cooldownUntil) {
     throw new Error('Google translate cooldown active');
@@ -109,11 +174,7 @@ async function translateViaGoogle(
   throw new Error('Invalid translation structure');
 }
 
-async function translateViaMyMemory(
-  text: string,
-  from: 'ar' | 'fr' | 'en',
-  to: 'ar' | 'fr' | 'en'
-): Promise<string> {
+async function translateViaMyMemory(text: string, from: Locale, to: Locale): Promise<string> {
   const cooldownUntil = globalThis.__avicinnaMyMemoryCooldownUntil || 0;
   if (Date.now() < cooldownUntil) {
     throw new Error('MyMemory cooldown active');
@@ -134,11 +195,7 @@ async function translateViaMyMemory(
   throw new Error('No MyMemory translation');
 }
 
-async function cascadeTranslateString(
-  text: string,
-  from: 'ar' | 'fr' | 'en',
-  to: 'ar' | 'fr' | 'en'
-): Promise<string> {
+async function cascadeTranslateString(text: string, from: Locale, to: Locale): Promise<string> {
   if (!text || !text.trim() || from === to) return text;
 
   const cached = getCachedTranslation(`${from}:${text}`, to);
@@ -204,7 +261,7 @@ Translate the provided JSON object from "${sourceLang}" into the following targe
 Rules:
 1. Maintain exact medical accuracy (e.g., JCI accreditation, oncology, robotic surgery, orthopedics).
 2. Preserve all Markdown, HTML tags, line breaks, and formatting exactly as provided.
-3. Return ONLY a valid JSON object keyed by target language code ("ar", "fr", "en"), where each value has the exact same keys as the input payload.`;
+3. Return ONLY a valid JSON object keyed by target language code ("ar", "fr", "en", "ru"), where each value has the exact same keys as the input payload.`;
 
         const response = await fetch('https://api.openai.com/v1/chat/completions', {
           method: 'POST',

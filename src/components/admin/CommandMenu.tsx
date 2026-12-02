@@ -107,6 +107,18 @@ export function CommandMenu({ open, onOpenChange }: CommandMenuProps) {
       undo: 'تراجع',
       cacheRestored: 'تم التراجع عن مسح الكاش.',
     },
+    ru: {
+      placeholder: 'Введите команду или найдите врача, клинику...',
+      navigation: 'Навигация',
+      quickActions: 'Быстрые действия',
+      doctors: 'Врачи и специалисты',
+      hospitals: 'Клиники-партнёры',
+      language: 'Переключение языка',
+      noResults: 'Подходящих команд или записей не найдено.',
+      cacheCleared: 'Кэш очищен. Синхронизация через 5 сек...',
+      undo: 'Отменить',
+      cacheRestored: 'Сброс кэша отменён.',
+    },
   }[language];
 
   if (!open) return null;
@@ -338,9 +350,9 @@ export function CommandMenu({ open, onOpenChange }: CommandMenuProps) {
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <Stethoscope className="h-3.5 w-3.5 text-teal-600 shrink-0" />
-                      <span className="truncate text-xs font-semibold">{doc.name[language] || doc.name.en}</span>
+                      <span className="truncate text-xs font-semibold">{doc.name[language] || doc.name.en || doc.name.ar}</span>
                     </div>
-                    <span className="text-[10px] text-slate-400 shrink-0">{doc.title[language] || doc.title.en}</span>
+                    <span className="text-[10px] text-slate-400 shrink-0">{doc.title[language] || doc.title.en || doc.title.ar}</span>
                   </Command.Item>
                 ))}
               </Command.Group>
@@ -357,9 +369,9 @@ export function CommandMenu({ open, onOpenChange }: CommandMenuProps) {
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <Building2 className="h-3.5 w-3.5 text-sky-600 shrink-0" />
-                      <span className="truncate text-xs font-semibold">{hosp.name[language] || hosp.name.en}</span>
+                      <span className="truncate text-xs font-semibold">{hosp.name[language] || hosp.name.en || hosp.name.ar}</span>
                     </div>
-                    <span className="text-[10px] text-slate-400 shrink-0">{hosp.city[language] || hosp.city.en}</span>
+                    <span className="text-[10px] text-slate-400 shrink-0">{hosp.city[language] || hosp.city.en || hosp.city.ar}</span>
                   </Command.Item>
                 ))}
               </Command.Group>
@@ -396,6 +408,16 @@ export function CommandMenu({ open, onOpenChange }: CommandMenuProps) {
                   <span>العربية (AR)</span>
                 </div>
                 {language === 'ar' && <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />}
+              </Command.Item>
+              <Command.Item
+                onSelect={() => runCommand(() => setLanguage('ru'))}
+                className="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
+              >
+                <div className="flex items-center gap-2">
+                  <Globe className="h-3.5 w-3.5 text-rose-600" />
+                  <span>Русский (RU)</span>
+                </div>
+                {language === 'ru' && <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />}
               </Command.Item>
             </Command.Group>
           </Command.List>

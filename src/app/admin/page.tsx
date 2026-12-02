@@ -125,7 +125,7 @@ const pageDict = {
     cacheActive: 'محدثة ونشطة',
     clearCacheBtn: 'تفريغ الكاش',
     languagesStatus: 'التغطية اللغوية للنظام',
-    languagesValue: 'العربية • English • Français',
+    languagesValue: 'العربية • English • Français • Русский',
     slaTitle: 'مؤشر كفاءة الاستجابة السريرية',
     slaDesc: 'الرد على المريض خلال أول 15 دقيقة يرفع معدل الحجز الفعلي بنسبة 70%.',
   },
@@ -206,7 +206,7 @@ const pageDict = {
     cacheActive: 'Active & Synchronized',
     clearCacheBtn: 'Clear Cache',
     languagesStatus: 'Multilingual Coverage',
-    languagesValue: 'Arabic • English • French',
+    languagesValue: 'Arabic • English • French • Russian',
     slaTitle: 'Clinical Response SLA Standard',
     slaDesc: 'Contacting a patient within the first 15 minutes increases treatment confirmation by 70%.',
   },
@@ -287,9 +287,90 @@ const pageDict = {
     cacheActive: 'Active & Synchronisée',
     clearCacheBtn: 'Vider le cache',
     languagesStatus: 'Couverture Multilingue',
-    languagesValue: 'Arabe • Anglais • Français',
+    languagesValue: 'Arabe • Anglais • Français • Russe',
     slaTitle: 'Indicateur de Réactivité Clinique',
     slaDesc: 'Une prise de contact dans les 15 premières minutes augmente de 70% la confirmation du séjour.',
+  },
+  ru: {
+    welcomeSubtitle: 'Международная медицинская платформа AVICINNA в Турции',
+    welcomeTitle: 'Панель управления и поток пациентов',
+    systemStatus: 'Облачная система подключена и работает стабильно (99.9% Uptime)',
+    quickAddDoctor: 'Добавить врача',
+
+    // Ranges & Views
+    range7d: '7 дней',
+    range30d: '30 дней',
+    range90d: '90 дней',
+    viewTable: 'Таблица',
+    viewKanban: 'Канбан',
+
+    // KPIs
+    kpiBadgeNew: 'Новые',
+    kpiBadgeCompleted: 'Обработано',
+    kpiInquiries: 'Заявки на консультацию',
+    kpiInquiriesSub: 'Мгновенный перевод заявки координатору в WhatsApp',
+    kpiInquiriesNew: (n: number) => `${n} новых заявок ожидают ответа`,
+    kpiInquiriesDone: 'Все входящие заявки обработаны',
+    kpiDoctors: 'Врачи и хирурги',
+    kpiDoctorsSub: 'Сертифицированные врачи-консультанты и хирурги',
+    kpiDoctorsLink: 'Работают в клиниках-партнёрах',
+    kpiHospitals: 'Клиники-партнёры',
+    kpiHospitalsSub: 'Сеть клиник с международной аккредитацией JCI',
+    kpiHospitalsLink: 'Сертификация по стандартам JCI',
+    kpiTreatments: 'Направления и операции',
+    kpiTreatmentsSub: 'Клинические и хирургические отделения',
+    kpiTreatmentsLink: 'Трансплантация, онкология, ортопедия и робот-хирургия',
+
+    // Triage Center
+    triageTitle: 'Центр приёма и сортировки заявок',
+    triageSub: 'Обрабатывайте входящие запросы пациентов и связывайтесь в WhatsApp в 1 клик',
+    tabAll: 'Все заявки',
+    tabNew: 'Новые',
+    tabInReview: 'На проверке',
+    tabContacted: 'Связались',
+    tabScheduled: 'Записан',
+    searchPlaceholder: 'Поиск по имени, телефону или направлению...',
+    noInquiriesTitle: 'Нет заявок, соответствующих фильтру',
+    noInquiriesSub: 'Новые обращения с сайта мгновенно появятся в этом списке.',
+    colId: 'ID заявки',
+    colPatient: 'Пациент',
+    colSpecialty: 'Направление',
+    colStatus: 'Статус',
+    colAction: 'Связаться',
+    whatsappAction: 'WhatsApp',
+    viewAllLeads: 'Открыть полный архив заявок',
+    generalSpecialty: 'Общая консультация',
+    showingCount: (shown: number, total: number) => `Показаны последние ${shown} из ${total} заявок`,
+    cacheSuccessNotice: 'Кэш платформы успешно обновлён',
+
+    // Kanban quick moves
+    cardDetailsBtn: 'Карточка',
+    advanceStatus: 'Продвинуть',
+    moveToInReview: 'На проверку',
+    moveToContacted: 'Связались',
+    moveToScheduled: 'Записан',
+    emptyColumn: 'Нет заявок на этом этапе',
+
+    // Side Column - Quick Actions
+    quickActionsTitle: 'Быстрое управление',
+    quickSections: 'Редактировать тексты главной страницы',
+    quickSectionsDesc: 'Обновление заголовков, раздела «О нас» и счётчиков',
+    quickHospital: 'Добавить клинику-партнёра',
+    quickHospitalDesc: 'Расширить каталог аккредитованных клиник в Стамбуле',
+    quickSettings: 'Настройки платформы и WhatsApp',
+    quickSettingsDesc: 'Обновление горячей линии и параметров сайта',
+
+    // Side Column - System Health
+    telemetryTitle: 'Состояние системы и облако',
+    dbStatus: 'База данных (SQLite / Cloud)',
+    dbConnected: 'Подключена и защищена',
+    cacheStatus: 'Кэш памяти платформы',
+    cacheActive: 'Активен и синхронизирован',
+    clearCacheBtn: 'Сбросить кэш',
+    languagesStatus: 'Поддерживаемые языки',
+    languagesValue: 'Арабский • Английский • Французский • Русский',
+    slaTitle: 'Стандарт скорости ответа (SLA)',
+    slaDesc: 'Ответ пациенту в первые 15 минут повышает подтверждение лечения на 70%.',
   },
 };
 
@@ -305,7 +386,7 @@ export default function AdminOverviewPage() {
   const [statusFilter, setStatusFilter] = useState<'all' | 'new' | 'in_review' | 'contacted' | 'scheduled'>('all');
   const [cacheClearedNotice, setCacheClearedNotice] = useState(false);
 
-  const langKey = language === 'ar' || language === 'en' || language === 'fr' ? language : 'ar';
+  const langKey = language === 'ar' || language === 'en' || language === 'fr' || language === 'ru' ? language : 'ar';
   const d = pageDict[langKey];
   const ArrowIcon = direction === 'rtl' ? ArrowLeft : ArrowRight;
 
@@ -607,6 +688,8 @@ export default function AdminOverviewPage() {
                 ? "Centre d'Admission & Triage : Guide Interactif"
                 : langKey === 'ar'
                 ? 'مركز استقبال ومتابعة المرضى : دليل الاستخدام التفاعلي'
+                : langKey === 'ru'
+                ? 'Центр приёма и сортировки заявок: интерактивный гид'
                 : 'Admission & Patient Triage Center: Interactive Guide'
             }
             steps={
@@ -655,6 +738,30 @@ export default function AdminOverviewPage() {
                       desc: 'حدّث مرحلة المريض بنقرة واحدة من قيد الفحص إلى تم التواصل ثم حجز الموعد النهائي.',
                       targetButtonLabel: 'تحديث المرحلة',
                       actionOutcome: 'تم تحديث مسار المريض وحفظ التعديل سحابياً',
+                      targetSelector: '#tour-command-search',
+                    },
+                  ]
+                : langKey === 'ru'
+                ? [
+                    {
+                      title: 'Переключение вида',
+                      desc: 'Переключайтесь между таблицей и доской Канбан для удобного ведения заявок.',
+                      targetButtonLabel: 'Таблица / Канбан',
+                      actionOutcome: 'Режим отображения заявок изменён',
+                      targetSelector: '#tour-view-toggle',
+                    },
+                    {
+                      title: 'Быстрый контакт в WhatsApp',
+                      desc: 'Нажмите WhatsApp, чтобы открыть чат с пациентом с уже готовым сообщением.',
+                      targetButtonLabel: 'Чат WhatsApp',
+                      actionOutcome: 'Окно переписки открыто',
+                      targetSelector: '#tour-table-search',
+                    },
+                    {
+                      title: 'Смена этапа заявки',
+                      desc: 'Переводите статус в «На проверке», «Связались» или «Записан» в один клик.',
+                      targetButtonLabel: 'Обновить статус',
+                      actionOutcome: 'Статус пациента обновлён в базе',
                       targetSelector: '#tour-command-search',
                     },
                   ]

@@ -10,6 +10,7 @@ import {
   getLocalizedPath,
   getPublicBaseUrl,
   isValidLocale,
+  locText,
 } from '@/lib/i18nRoutes';
 import { RegisterLocaleAlternates } from '@/context/LocaleAlternatesContext';
 import { HospitalDetailView } from '@/components/pages/HospitalDetailView';
@@ -33,18 +34,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const customSeo = hospital.seo?.[lang];
+  const hTitle = locText(hospital.name, lang);
   const fallbackTitle =
     lang === 'ar'
       ? `${hospital.name.ar} | مستشفيات تركيا المعتمدة JCI - أفيسينا`
       : lang === 'fr'
-      ? `${hospital.name.fr || hospital.name.en} | Hôpital Accrédité JCI Turquie - AVICINNA`
-      : `${hospital.name.en} | JCI-Accredited Hospital Turkey - AVICINNA`;
+      ? `${hTitle} | Hôpital Accrédité JCI Turquie - AVICINNA`
+      : lang === 'ru'
+      ? `${hTitle} | Клиника JCI в Турции - AVICINNA`
+      : `${hTitle} | JCI-Accredited Hospital Turkey - AVICINNA`;
   const title = customSeo?.title?.trim() || fallbackTitle;
   const description =
     customSeo?.description?.trim() ||
-    hospital.description[lang] ||
-    hospital.type?.[lang] ||
-    hospital.description.en;
+    locText(hospital.description, lang) ||
+    locText(hospital.type, lang);
   const alternates = buildLanguageAlternates({
     section: 'hospitals',
     entity: hospital,
@@ -63,7 +66,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       url: alternates.canonical as string,
-      images: [{ url: imgUrl, width: 1200, height: 630, alt: hospital.name[lang] }],
+      images: [{ url: imgUrl, width: 1200, height: 630, alt: hTitle }],
       type: 'website',
     },
   };
@@ -85,13 +88,14 @@ export default async function HospitalDetailPage({ params }: Props) {
   const allHospitalSpecialties = Array.from(
     new Set([
       ...(hospital.specialties || []),
-      ...specialtyGroups.map((g) => g.specialtyName[lang] || g.specialtyName.en || g.specialtySlug),
+      ...specialtyGroups.map((g) => locText(g.specialtyName, lang, g.specialtySlug)),
     ])
   );
 
   const baseUrl = getPublicBaseUrl();
   const pageUrl = `${baseUrl}${getLocalizedEntityPath('hospitals', hospital, lang)}`;
   const imgUrl = hospital.image.startsWith('http') ? hospital.image : `${baseUrl}${hospital.image}`;
+  const hospName = locText(hospital.name, lang);
 
   // Notice: ZERO AggregateRating / Review schema
   const schema = {
@@ -100,15 +104,15 @@ export default async function HospitalDetailPage({ params }: Props) {
       {
         '@type': 'Hospital',
         '@id': `${pageUrl}#hospital`,
-        name: hospital.name[lang] || hospital.name.en,
-        alternateName: [hospital.name.ar, hospital.name.en, hospital.name.fr],
-        description: hospital.description[lang] || hospital.description.en,
+        name: hospName,
+        alternateName: [hospital.name.ar, hospital.name.en, hospital.name.fr, hospital.name.ru].filter(Boolean),
+        description: locText(hospital.description, lang),
         image: imgUrl,
         url: pageUrl,
         address: {
           '@type': 'PostalAddress',
-          streetAddress: hospital.address[lang] || hospital.address.en,
-          addressLocality: hospital.city[lang] || hospital.city.en,
+          streetAddress: locText(hospital.address, lang),
+          addressLocality: locText(hospital.city, lang),
           addressCountry: 'TR',
         },
         medicalSpecialty: allHospitalSpecialties,
@@ -119,19 +123,19 @@ export default async function HospitalDetailPage({ params }: Props) {
           {
             '@type': 'ListItem',
             position: 1,
-            name: lang === 'ar' ? 'الرئيسية' : lang === 'fr' ? 'Accueil' : 'Home',
+            name: lang === 'ar' ? 'الرئيسية' : lang === 'fr' ? 'Accueil' : lang === 'ru' ? 'Главная' : 'Home',
             item: `${baseUrl}${getLocalizedPath('/', lang)}`,
           },
           {
             '@type': 'ListItem',
             position: 2,
-            name: lang === 'ar' ? 'المستشفيات الشريكة' : lang === 'fr' ? 'Hôpitaux' : 'Hospitals',
+            name: lang === 'ar' ? 'المستشفيات الشريكة' : lang === 'fr' ? 'Hôpitaux' : lang === 'ru' ? 'Клиники' : 'Hospitals',
             item: `${baseUrl}${getLocalizedPath('/hospitals', lang)}`,
           },
           {
             '@type': 'ListItem',
             position: 3,
-            name: hospital.name[lang] || hospital.name.en,
+            name: hospName,
             item: pageUrl,
           },
         ],
@@ -146,6 +150,7 @@ export default async function HospitalDetailPage({ params }: Props) {
           ar: getLocalizedEntityPath('hospitals', hospital, 'ar'),
           fr: getLocalizedEntityPath('hospitals', hospital, 'fr'),
           en: getLocalizedEntityPath('hospitals', hospital, 'en'),
+          ru: getLocalizedEntityPath('hospitals', hospital, 'ru'),
         }}
       />
       <script

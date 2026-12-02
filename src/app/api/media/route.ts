@@ -185,12 +185,14 @@ export async function POST(req: Request) {
         ar: String(formData.get('altAr') || singleAlt || baseFallback).trim(),
         en: String(formData.get('altEn') || singleAlt || baseFallback).trim(),
         fr: String(formData.get('altFr') || singleAlt || baseFallback).trim(),
+        ru: String(formData.get('altRu') || singleAlt || baseFallback).trim(),
       };
 
       const caption: LocalizedString = {
         ar: String(formData.get('captionAr') || ''),
         en: String(formData.get('captionEn') || ''),
         fr: String(formData.get('captionFr') || ''),
+        ru: String(formData.get('captionRu') || ''),
       };
 
       const folder = String(formData.get('folder') || 'general').replace(/[^a-z0-9-_]/gi, '-');
@@ -254,13 +256,15 @@ export async function POST(req: Request) {
               ar: body.alt.ar || fallbackAlt,
               en: body.alt.en || fallbackAlt,
               fr: body.alt.fr || fallbackAlt,
+              ru: body.alt.ru || fallbackAlt,
             }
-          : { ar: fallbackAlt, en: fallbackAlt, fr: fallbackAlt };
+          : { ar: fallbackAlt, en: fallbackAlt, fr: fallbackAlt, ru: fallbackAlt };
 
       const captionObj: LocalizedString = {
         ar: body.caption?.ar || '',
         en: body.caption?.en || '',
         fr: body.caption?.fr || '',
+        ru: body.caption?.ru || '',
       };
 
       const item = await saveImageBytes(
@@ -295,12 +299,14 @@ export async function POST(req: Request) {
               ar: alt.ar || fallbackAlt,
               en: alt.en || fallbackAlt,
               fr: alt.fr || fallbackAlt,
+              ru: alt.ru || fallbackAlt,
             }
-          : { ar: fallbackAlt, en: fallbackAlt, fr: fallbackAlt },
+          : { ar: fallbackAlt, en: fallbackAlt, fr: fallbackAlt, ru: fallbackAlt },
       caption: {
         ar: caption?.ar || '',
         en: caption?.en || '',
         fr: caption?.fr || '',
+        ru: caption?.ru || '',
       },
       folder: folder || 'general',
       uploadedBy: auth.session.username,

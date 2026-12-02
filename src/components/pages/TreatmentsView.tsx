@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { useLanguage } from '@/context/LanguageContext';
 import { useData } from '@/context/DataContext';
-import { getLocalizedEntityPath, getLocalizedPath } from '@/lib/i18nRoutes';
+import { getLocalizedEntityPath, getLocalizedPath, locText, locList } from '@/lib/i18nRoutes';
 import {
   HeartPulse,
   Brain,
@@ -96,15 +96,33 @@ export function TreatmentsView() {
       ],
       noResults: 'Aucune spécialité ne correspond à votre recherche.',
     },
+    ru: {
+      badge: 'Аккредитованные медицинские специализации',
+      title: 'Ведущие направления лечения и хирургии в Стамбуле',
+      subtitle:
+        'Прямой доступ к высокотехнологичным хирургическим отделениям турецких клиник с аккредитацией JCI, оснащённых роботизированными системами и междисциплинарными консилиумами.',
+      searchPlaceholder: 'Поиск по специализации или процедуре (онкология, кардиология, ортопедия)...',
+      viewDetails: 'Подробнее и процедуры',
+      bookConsultation: 'Бесплатная оценка',
+      keyProcedures: 'Основные направления:',
+      whyTurkeyTitle: 'Почему пациенты выбирают лечение в Турции',
+      whyTurkeyItems: [
+        'Гибридные операционные и роботизированные системы Da Vinci и MAKO',
+        'Опытные сертифицированные специалисты в клиниках с аккредитацией JCI',
+        'Прозрачная письменная смета и чёткий индивидуальный план лечения',
+        'Полное языковое сопровождение, размещение в отелях и трансфер из аэропорта',
+      ],
+      noResults: 'По вашему запросу специализации не найдены.',
+    },
   }[language];
 
   const filteredTreatments = treatments.filter((item) => {
     const q = searchQuery.toLowerCase().trim();
     if (!q) return true;
     return (
-      item.title[language].toLowerCase().includes(q) ||
-      item.shortDescription[language].toLowerCase().includes(q) ||
-      item.procedures[language].some((p) => p.name.toLowerCase().includes(q))
+      locText(item.title, language).toLowerCase().includes(q) ||
+      locText(item.shortDescription, language).toLowerCase().includes(q) ||
+      locList(item.procedures, language).some((p) => p.name.toLowerCase().includes(q))
     );
   });
 
@@ -159,11 +177,11 @@ export function TreatmentsView() {
                   <Link
                     href={treatmentHref}
                     className="relative h-56 overflow-hidden bg-slate-100 dark:bg-slate-800 block cursor-pointer"
-                    aria-label={item.title[language]}
+                    aria-label={locText(item.title, language)}
                   >
                     <img
                       src={item.image}
-                      alt={item.title[language]}
+                      alt={locText(item.title, language)}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
@@ -171,7 +189,7 @@ export function TreatmentsView() {
                       <IconComponent className="w-5 h-5" />
                     </div>
                     <div className="absolute bottom-4 left-4 right-4 text-white">
-                      <h2 className="text-xl font-bold leading-snug">{item.title[language]}</h2>
+                      <h2 className="text-xl font-bold leading-snug">{locText(item.title, language)}</h2>
                     </div>
                   </Link>
 
@@ -179,7 +197,7 @@ export function TreatmentsView() {
                     <div>
                       <Link href={treatmentHref} className="block cursor-pointer">
                         <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-3">
-                          {item.shortDescription[language]}
+                          {locText(item.shortDescription, language)}
                         </p>
                       </Link>
                       <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
@@ -187,7 +205,7 @@ export function TreatmentsView() {
                           {content.keyProcedures}
                         </div>
                         <div className="space-y-1.5">
-                          {item.procedures[language].slice(0, 2).map((proc, pIdx) => (
+                          {locList(item.procedures, language).slice(0, 2).map((proc, pIdx) => (
                             <div key={pIdx} className="text-xs text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                               <CheckCircle2 className="w-3.5 h-3.5 text-sky-500 flex-shrink-0" />
                               <span className="truncate">{proc.name}</span>

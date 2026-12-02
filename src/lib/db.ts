@@ -317,25 +317,32 @@ function buildDoctorSearchText(d: Doctor): string {
     d.name?.ar || '',
     d.name?.en || '',
     d.name?.fr || '',
+    d.name?.ru || '',
     d.title?.ar || '',
     d.title?.en || '',
     d.title?.fr || '',
+    d.title?.ru || '',
     d.specialtyName?.ar || '',
     d.specialtyName?.en || '',
     d.specialtyName?.fr || '',
+    d.specialtyName?.ru || '',
     d.hospital?.ar || '',
     d.hospital?.en || '',
     d.hospital?.fr || '',
+    d.hospital?.ru || '',
     d.biography?.ar || '',
     d.biography?.en || '',
     d.biography?.fr || '',
+    d.biography?.ru || '',
     ...(d.languages || []),
     ...(d.areasOfExpertise?.ar || []),
     ...(d.areasOfExpertise?.en || []),
     ...(d.areasOfExpertise?.fr || []),
+    ...(d.areasOfExpertise?.ru || []),
     ...(d.procedures?.ar || []),
     ...(d.procedures?.en || []),
     ...(d.procedures?.fr || []),
+    ...(d.procedures?.ru || []),
   ];
   return normalizeSearchText(parts.join(' '));
 }
@@ -349,11 +356,15 @@ function normalizeSlugKey(slug?: string): string {
   return (slug || '').trim().toLowerCase();
 }
 
-function ensureLocalizedSlugs(slug: string, slugs?: LocalizedSlugs): { ar: string; en: string; fr: string } {
+function ensureLocalizedSlugs(
+  slug: string,
+  slugs?: LocalizedSlugs
+): { ar: string; en: string; fr: string; ru: string } {
   return {
     ar: normalizeSlugKey(slugs?.ar || slug),
     en: normalizeSlugKey(slugs?.en || slug),
     fr: normalizeSlugKey(slugs?.fr || slug),
+    ru: normalizeSlugKey(slugs?.ru || slug),
   };
 }
 
@@ -413,17 +424,21 @@ function createSchema(db: SqliteDatabase) {
       slug_ar TEXT NOT NULL DEFAULT '',
       slug_en TEXT NOT NULL DEFAULT '',
       slug_fr TEXT NOT NULL DEFAULT '',
+      slug_ru TEXT NOT NULL DEFAULT '',
       specialty_slug TEXT NOT NULL DEFAULT '',
       specialty_ar TEXT NOT NULL DEFAULT '',
       specialty_en TEXT NOT NULL DEFAULT '',
       specialty_fr TEXT NOT NULL DEFAULT '',
+      specialty_ru TEXT NOT NULL DEFAULT '',
       hospital_id TEXT NOT NULL DEFAULT '',
       hospital_ar TEXT NOT NULL DEFAULT '',
       hospital_en TEXT NOT NULL DEFAULT '',
       hospital_fr TEXT NOT NULL DEFAULT '',
+      hospital_ru TEXT NOT NULL DEFAULT '',
       name_ar TEXT NOT NULL DEFAULT '',
       name_en TEXT NOT NULL DEFAULT '',
       name_fr TEXT NOT NULL DEFAULT '',
+      name_ru TEXT NOT NULL DEFAULT '',
       image TEXT NOT NULL DEFAULT '',
       has_image INTEGER NOT NULL DEFAULT 0,
       is_hidden INTEGER NOT NULL DEFAULT 0,
@@ -454,6 +469,7 @@ function createSchema(db: SqliteDatabase) {
       slug_ar TEXT NOT NULL DEFAULT '',
       slug_en TEXT NOT NULL DEFAULT '',
       slug_fr TEXT NOT NULL DEFAULT '',
+      slug_ru TEXT NOT NULL DEFAULT '',
       city_category TEXT NOT NULL DEFAULT '',
       featured INTEGER NOT NULL DEFAULT 0,
       sort_order INTEGER NOT NULL DEFAULT 0,
@@ -469,6 +485,7 @@ function createSchema(db: SqliteDatabase) {
       slug_ar TEXT NOT NULL DEFAULT '',
       slug_en TEXT NOT NULL DEFAULT '',
       slug_fr TEXT NOT NULL DEFAULT '',
+      slug_ru TEXT NOT NULL DEFAULT '',
       featured INTEGER NOT NULL DEFAULT 0,
       sort_order INTEGER NOT NULL DEFAULT 0,
       updated_at TEXT NOT NULL,
@@ -482,6 +499,7 @@ function createSchema(db: SqliteDatabase) {
       slug_ar TEXT NOT NULL DEFAULT '',
       slug_en TEXT NOT NULL DEFAULT '',
       slug_fr TEXT NOT NULL DEFAULT '',
+      slug_ru TEXT NOT NULL DEFAULT '',
       source_hospital_id TEXT NOT NULL DEFAULT '',
       source_link TEXT NOT NULL DEFAULT '',
       treatment_slug TEXT NOT NULL DEFAULT '',
@@ -498,6 +516,7 @@ function createSchema(db: SqliteDatabase) {
       slug_ar TEXT NOT NULL DEFAULT '',
       slug_en TEXT NOT NULL DEFAULT '',
       slug_fr TEXT NOT NULL DEFAULT '',
+      slug_ru TEXT NOT NULL DEFAULT '',
       category_slug TEXT NOT NULL DEFAULT '',
       featured INTEGER NOT NULL DEFAULT 0,
       published_date TEXT NOT NULL DEFAULT '',
@@ -513,6 +532,7 @@ function createSchema(db: SqliteDatabase) {
       slug_ar TEXT NOT NULL DEFAULT '',
       slug_en TEXT NOT NULL DEFAULT '',
       slug_fr TEXT NOT NULL DEFAULT '',
+      slug_ru TEXT NOT NULL DEFAULT '',
       status TEXT NOT NULL DEFAULT 'published',
       sort_order INTEGER NOT NULL DEFAULT 0,
       updated_at TEXT NOT NULL,
@@ -589,6 +609,20 @@ function createSchema(db: SqliteDatabase) {
       created_at TEXT NOT NULL
     );
   `);
+
+  const addColIfMissing = (table: string, col: string) => {
+    const cols = db.prepare(`PRAGMA table_info(${table})`).all();
+    if (!cols.some((c) => String(c.name) === col)) {
+      db.exec(`ALTER TABLE ${table} ADD COLUMN ${col} TEXT NOT NULL DEFAULT ''`);
+    }
+  };
+  for (const col of ['slug_ru', 'specialty_ru', 'hospital_ru', 'name_ru']) {
+    addColIfMissing('doctors', col);
+  }
+  db.exec('CREATE INDEX IF NOT EXISTS idx_doctors_slug_ru ON doctors(slug_ru);');
+  for (const table of ['hospitals', 'treatments', 'patient_stories', 'articles', 'pages']) {
+    addColIfMissing(table, 'slug_ru');
+  }
 }
 
 function upsertDoctorRow(db: SqliteDatabase, d: Doctor, sortOrder: number) {
@@ -601,30 +635,34 @@ function upsertDoctorRow(db: SqliteDatabase, d: Doctor, sortOrder: number) {
   };
   const stmt = db.prepare(`
     INSERT INTO doctors (
-      id, slug, slug_ar, slug_en, slug_fr,
-      specialty_slug, specialty_ar, specialty_en, specialty_fr,
-      hospital_id, hospital_ar, hospital_en, hospital_fr,
-      name_ar, name_en, name_fr,
+      id, slug, slug_ar, slug_en, slug_fr, slug_ru,
+      specialty_slug, specialty_ar, specialty_en, specialty_fr, specialty_ru,
+      hospital_id, hospital_ar, hospital_en, hospital_fr, hospital_ru,
+      name_ar, name_en, name_fr, name_ru,
       image, has_image, is_hidden,
       experience_years, surgeries_count, publications_count, rating, review_count,
       search_text, sort_order, updated_at, data_json
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(id) DO UPDATE SET
       slug = excluded.slug,
       slug_ar = excluded.slug_ar,
       slug_en = excluded.slug_en,
       slug_fr = excluded.slug_fr,
+      slug_ru = excluded.slug_ru,
       specialty_slug = excluded.specialty_slug,
       specialty_ar = excluded.specialty_ar,
       specialty_en = excluded.specialty_en,
       specialty_fr = excluded.specialty_fr,
+      specialty_ru = excluded.specialty_ru,
       hospital_id = excluded.hospital_id,
       hospital_ar = excluded.hospital_ar,
       hospital_en = excluded.hospital_en,
       hospital_fr = excluded.hospital_fr,
+      hospital_ru = excluded.hospital_ru,
       name_ar = excluded.name_ar,
       name_en = excluded.name_en,
       name_fr = excluded.name_fr,
+      name_ru = excluded.name_ru,
       image = excluded.image,
       has_image = excluded.has_image,
       is_hidden = excluded.is_hidden,
@@ -645,17 +683,21 @@ function upsertDoctorRow(db: SqliteDatabase, d: Doctor, sortOrder: number) {
     slugs.ar,
     slugs.en,
     slugs.fr,
+    slugs.ru,
     normalizeSlugKey(cleanDoc.specialtySlug),
     cleanDoc.specialtyName?.ar || '',
     cleanDoc.specialtyName?.en || '',
     cleanDoc.specialtyName?.fr || '',
+    cleanDoc.specialtyName?.ru || '',
     (cleanDoc.hospitalId || '').trim(),
     cleanDoc.hospital?.ar || '',
     cleanDoc.hospital?.en || '',
     cleanDoc.hospital?.fr || '',
+    cleanDoc.hospital?.ru || '',
     cleanDoc.name?.ar || '',
     cleanDoc.name?.en || '',
     cleanDoc.name?.fr || '',
+    cleanDoc.name?.ru || '',
     cleanDoc.image || '',
     cleanDoc.image && cleanDoc.image.trim().length > 0 ? 1 : 0,
     cleanDoc.isHidden ? 1 : 0,
@@ -692,8 +734,8 @@ function replaceSections(db: SqliteDatabase, sections: SiteSectionsData) {
 function replaceHospitals(db: SqliteDatabase, hospitals: HospitalPartner[]) {
   db.exec('DELETE FROM hospitals');
   const stmt = db.prepare(`
-    INSERT INTO hospitals (id, slug, slug_ar, slug_en, slug_fr, city_category, featured, sort_order, updated_at, data_json)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO hospitals (id, slug, slug_ar, slug_en, slug_fr, slug_ru, city_category, featured, sort_order, updated_at, data_json)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
   hospitals.forEach((h, i) => {
     const slugs = ensureLocalizedSlugs(h.slug || h.id, h.slugs);
@@ -704,6 +746,7 @@ function replaceHospitals(db: SqliteDatabase, hospitals: HospitalPartner[]) {
       slugs.ar,
       slugs.en,
       slugs.fr,
+      slugs.ru,
       h.cityCategory || '',
       h.featured ? 1 : 0,
       i,
@@ -716,8 +759,8 @@ function replaceHospitals(db: SqliteDatabase, hospitals: HospitalPartner[]) {
 function replaceTreatments(db: SqliteDatabase, treatments: Treatment[]) {
   db.exec('DELETE FROM treatments');
   const stmt = db.prepare(`
-    INSERT INTO treatments (id, slug, slug_ar, slug_en, slug_fr, featured, sort_order, updated_at, data_json)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO treatments (id, slug, slug_ar, slug_en, slug_fr, slug_ru, featured, sort_order, updated_at, data_json)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
   treatments.forEach((t, i) => {
     const slugs = ensureLocalizedSlugs(t.slug, t.slugs);
@@ -728,6 +771,7 @@ function replaceTreatments(db: SqliteDatabase, treatments: Treatment[]) {
       slugs.ar,
       slugs.en,
       slugs.fr,
+      slugs.ru,
       t.featured ? 1 : 0,
       i,
       updatedAt,
@@ -740,10 +784,10 @@ function replaceStories(db: SqliteDatabase, stories: PatientStory[]) {
   db.exec('DELETE FROM patient_stories');
   const stmt = db.prepare(`
     INSERT INTO patient_stories (
-      id, slug, slug_ar, slug_en, slug_fr,
+      id, slug, slug_ar, slug_en, slug_fr, slug_ru,
       source_hospital_id, source_link, treatment_slug, doctor_ids_json,
       sort_order, updated_at, data_json
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
   stories.forEach((s, i) => {
     const slugs = ensureLocalizedSlugs(s.slug, s.slugs);
@@ -755,6 +799,7 @@ function replaceStories(db: SqliteDatabase, stories: PatientStory[]) {
       slugs.ar,
       slugs.en,
       slugs.fr,
+      slugs.ru,
       s.sourceHospitalId || '',
       s.sourceLink || '',
       s.treatmentSlug || '',
@@ -770,9 +815,9 @@ function replaceArticles(db: SqliteDatabase, articles: Article[]) {
   db.exec('DELETE FROM articles');
   const stmt = db.prepare(`
     INSERT INTO articles (
-      id, slug, slug_ar, slug_en, slug_fr,
+      id, slug, slug_ar, slug_en, slug_fr, slug_ru,
       category_slug, featured, published_date, sort_order, updated_at, data_json
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
   articles.forEach((a, i) => {
     const slugs = ensureLocalizedSlugs(a.slug, a.slugs);
@@ -785,6 +830,7 @@ function replaceArticles(db: SqliteDatabase, articles: Article[]) {
       slugs.ar,
       slugs.en,
       slugs.fr,
+      slugs.ru,
       a.categorySlug || '',
       (a as Article & { featured?: boolean }).featured ? 1 : 0,
       a.publishedDate || '',
@@ -798,8 +844,8 @@ function replaceArticles(db: SqliteDatabase, articles: Article[]) {
 function replacePages(db: SqliteDatabase, pages: CmsPage[]) {
   db.exec('DELETE FROM pages');
   const stmt = db.prepare(`
-    INSERT INTO pages (id, slug, slug_ar, slug_en, slug_fr, status, sort_order, updated_at, data_json)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO pages (id, slug, slug_ar, slug_en, slug_fr, slug_ru, status, sort_order, updated_at, data_json)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
   pages.forEach((p, i) => {
     const slugs = ensureLocalizedSlugs(p.slug, p.slugs);
@@ -810,6 +856,7 @@ function replacePages(db: SqliteDatabase, pages: CmsPage[]) {
       slugs.ar,
       slugs.en,
       slugs.fr,
+      slugs.ru,
       p.status || 'published',
       i,
       updatedAt,
@@ -1452,6 +1499,7 @@ export function getDoctorFacets(options?: {
         MAX(specialty_ar) AS ar,
         MAX(specialty_en) AS en,
         MAX(specialty_fr) AS fr,
+        MAX(specialty_ru) AS ru,
         COUNT(*) AS cnt
        FROM doctors
        ${visWhere}
@@ -1467,6 +1515,7 @@ export function getDoctorFacets(options?: {
         MAX(hospital_ar) AS ar,
         MAX(hospital_en) AS en,
         MAX(hospital_fr) AS fr,
+        MAX(hospital_ru) AS ru,
         COUNT(*) AS cnt
        FROM doctors
        ${visWhere}
@@ -1486,6 +1535,7 @@ export function getDoctorFacets(options?: {
         ar: String(r.ar || r.slug),
         en: String(r.en || r.slug),
         fr: String(r.fr || r.slug),
+        ru: String(r.ru || r.en || r.slug),
       },
       count: Number(r.cnt || 0),
     }));
@@ -1503,6 +1553,7 @@ export function getDoctorFacets(options?: {
               ar: String(r.ar || id),
               en: String(r.en || id),
               fr: String(r.fr || id),
+              ru: String(r.ru || r.en || id),
             },
         count: Number(r.cnt || 0),
       };
@@ -1526,10 +1577,10 @@ export function getDoctorBySlugOrId(slugOrId: string): Doctor | null {
   const row = db
     .prepare(
       `SELECT data_json FROM doctors
-       WHERE id = ? OR LOWER(slug) = ? OR LOWER(slug_ar) = ? OR LOWER(slug_en) = ? OR LOWER(slug_fr) = ?
+       WHERE id = ? OR LOWER(slug) = ? OR LOWER(slug_ar) = ? OR LOWER(slug_en) = ? OR LOWER(slug_fr) = ? OR LOWER(slug_ru) = ?
        LIMIT 1`
     )
-    .get(clean, lower, lower, lower, lower);
+    .get(clean, lower, lower, lower, lower, lower);
   if (!row || typeof row.data_json !== 'string') return null;
   return JSON.parse(row.data_json) as Doctor;
 }
@@ -1685,9 +1736,9 @@ export function getHospitalSpecialtyDoctors(
 
   const trRow = db
     .prepare(
-      'SELECT data_json FROM treatments WHERE LOWER(slug) = ? OR LOWER(slug_en) = ? OR LOWER(slug_fr) = ? OR LOWER(slug_ar) = ? LIMIT 1'
+      'SELECT data_json FROM treatments WHERE LOWER(slug) = ? OR LOWER(slug_en) = ? OR LOWER(slug_fr) = ? OR LOWER(slug_ar) = ? OR LOWER(slug_ru) = ? LIMIT 1'
     )
-    .get(cleanSpec, cleanSpec, cleanSpec, cleanSpec);
+    .get(cleanSpec, cleanSpec, cleanSpec, cleanSpec, cleanSpec);
   if (trRow && typeof trRow.data_json === 'string') {
     const tr = JSON.parse(trRow.data_json) as Treatment;
     return { doctors: [], specialtyName: tr.title };
@@ -1787,7 +1838,7 @@ export function getDoctorsForSpecialtyOrHospital(options: {
 export function getSitemapEntities() {
   const db = getDb();
   const doctors = db
-    .prepare('SELECT id, slug, slug_ar, slug_en, slug_fr, updated_at, is_hidden FROM doctors ORDER BY sort_order ASC')
+    .prepare('SELECT id, slug, slug_ar, slug_en, slug_fr, slug_ru, updated_at, is_hidden FROM doctors ORDER BY sort_order ASC')
     .all()
     .map((r) => ({
       id: String(r.id),
@@ -1796,6 +1847,7 @@ export function getSitemapEntities() {
         ar: String(r.slug_ar || r.slug),
         en: String(r.slug_en || r.slug),
         fr: String(r.slug_fr || r.slug),
+        ru: String(r.slug_ru || r.slug),
       },
       updatedAt: String(r.updated_at || DEFAULT_ENTITY_UPDATED_AT),
       isHidden: Boolean(r.is_hidden),

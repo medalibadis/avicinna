@@ -66,6 +66,22 @@ const uploadDict = {
     tooLarge: 'L’image est trop volumineuse (maximum 20 Mo)',
     failed: 'Échec du téléversement de l’image',
   },
+  ru: {
+    uploadFromDevice: 'Загрузить файл',
+    directUrl: 'Прямая ссылка',
+    processing: 'Обработка и загрузка изображения...',
+    dropPrompt: 'Нажмите, чтобы выбрать изображение, или перетащите его сюда',
+    supportedFormats: 'Поддерживаются JPG, PNG, WebP (макс. 20 МБ)',
+    urlPlaceholder: 'https://... прямая ссылка на изображение',
+    altLabel: 'Альтернативный текст (Alt Text - SEO)',
+    altPlaceholder: 'Напр.: Имя врача, специальность и клиника',
+    success: 'Изображение успешно загружено',
+    localImage: 'Загруженный локальный файл',
+    remove: 'Удалить изображение',
+    invalidFile: 'Выберите корректный файл изображения (JPG, PNG, WebP)',
+    tooLarge: 'Файл слишком большой (максимум 20 МБ)',
+    failed: 'Не удалось загрузить изображение',
+  },
 };
 
 export function ImageUploadField({
@@ -79,7 +95,7 @@ export function ImageUploadField({
   onAltChange,
 }: ImageUploadFieldProps) {
   const { language } = useLanguage();
-  const langKey = language === 'fr' || language === 'en' || language === 'ar' ? language : 'ar';
+  const langKey = language === 'fr' || language === 'en' || language === 'ar' || language === 'ru' ? language : 'ar';
   const t = uploadDict[langKey];
 
   const [isUploading, setIsUploading] = useState(false);

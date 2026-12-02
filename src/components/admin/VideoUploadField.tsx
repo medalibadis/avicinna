@@ -67,6 +67,23 @@ const videoDict = {
     tooLarge: 'Fichier trop volumineux (Max 50 Mo). Lien YouTube recommandé.',
     failed: 'Échec du téléversement de la vidéo',
   },
+  ru: {
+    videoLinkBtn: 'Ссылка на видео (YouTube / Vimeo)',
+    videoUploadBtn: 'Загрузить видео с устройства',
+    emptyNotice: '(Необязательно — без видео)',
+    videoTitleLabel: 'Название или тема видео (необязательно):',
+    videoTitlePlaceholder: 'Напр.: Обзор малоинвазивной хирургии',
+    urlPlaceholder: 'https://www.youtube.com/watch?v=... или прямая ссылка MP4',
+    urlHelper: 'Поддерживаются ссылки YouTube, Shorts, Vimeo и прямые файлы MP4.',
+    uploadProcessing: 'Обработка и загрузка видео...',
+    uploadPrompt: 'Нажмите для выбора видеофайла или перетащите сюда',
+    supportedFormats: 'Форматы MP4, WebM (макс. 50 МБ)',
+    previewTitle: 'Предпросмотр видеоплеера:',
+    clearVideo: 'Удалить видео',
+    invalidFile: 'Выберите корректный видеофайл (MP4, WebM)',
+    tooLarge: 'Видео слишком большое (макс. 50 МБ). Рекомендуется ссылка YouTube.',
+    failed: 'Не удалось загрузить видеофайл',
+  },
 };
 
 export function formatVideoEmbedUrl(url: string): string {
@@ -95,7 +112,7 @@ export function VideoUploadField({
   helperText,
 }: VideoUploadFieldProps) {
   const { language } = useLanguage();
-  const langKey = language === 'fr' || language === 'en' || language === 'ar' ? language : 'ar';
+  const langKey = language === 'fr' || language === 'en' || language === 'ar' || language === 'ru' ? language : 'ar';
   const t = videoDict[langKey];
 
   const [isUploading, setIsUploading] = useState(false);
@@ -119,7 +136,15 @@ export function VideoUploadField({
       const resultUrl = await uploadImageFile(file, 'videos');
       if (resultUrl) {
         onVideoUrlChange(resultUrl);
-        toast.success(langKey === 'ar' ? 'تم اختيار ورفع الفيديو بنجاح!' : 'Video uploaded successfully!');
+        toast.success(
+          langKey === 'ar'
+            ? 'تم اختيار ورفع الفيديو بنجاح!'
+            : langKey === 'ru'
+            ? 'Видео успешно загружено!'
+            : langKey === 'fr'
+            ? 'Vidéo importée avec succès !'
+            : 'Video uploaded successfully!'
+        );
       }
     } catch (err) {
       console.error('Failed to upload video:', err);

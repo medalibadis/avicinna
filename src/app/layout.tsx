@@ -9,7 +9,7 @@ import type { Locale } from '@/types/cms';
 
 const inter = Inter({
   variable: '--font-inter',
-  subsets: ['latin'],
+  subsets: ['latin', 'cyrillic'],
   display: 'swap',
 });
 

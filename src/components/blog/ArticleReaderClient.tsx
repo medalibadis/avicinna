@@ -4,7 +4,8 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
 import { useData } from '@/context/DataContext';
-import { getLocalizedEntityPath, getLocalizedPath } from '@/lib/i18nRoutes';
+import { getLocalizedEntityPath, getLocalizedPath, locText, locList } from '@/lib/i18nRoutes';
+import type { Locale } from '@/types/cms';
 import {
   Clock,
   User,
@@ -21,7 +22,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import { CopyArticleButton } from '@/components/blog/ArticleInteractive';
 
-type Lang = 'ar' | 'en' | 'fr';
+type Lang = Locale;
 
 interface ArticleReaderClientProps {
   article: any;
@@ -97,6 +98,29 @@ const readerDict = {
       'Avertissement médical : Ces informations sont destinées à l’information générale et ne se substituent aucunement à une consultation médicale spécialisée.',
     certifiedSource: 'Contenu Médical Certifié',
   },
+  ru: {
+    jciVerified: 'Проверено врачами-экспертами',
+    readTime: 'мин чтения',
+    publishedOn: 'Опубликовано:',
+    updatedOn: 'Обновлено:',
+    writtenBy: 'Автор:',
+    reviewedBy: 'Медицинский редактор:',
+    shareBtn: 'Поделиться статьёй',
+    shareCopied: 'Ссылка скопирована!',
+    takeawaysTitle: 'Ключевые медицинские выводы',
+    takeaway1: 'Достоверная медицинская информация в соответствии с международными стандартами JCI.',
+    takeaway2: 'Прозрачное сравнение протоколов лечения и стандартов ведущих клиник Турции.',
+    takeaway3: 'Бесплатное второе медицинское мнение от сертифицированных профессоров в Стамбуле.',
+    consultationCtaTitle: 'Нужна консультация профильного врача по этому заболеванию?',
+    consultationCtaSub:
+      'Отправьте медицинские выписки на рассмотрение нашего консилиума и получите план лечения в течение 24 часов.',
+    consultationBtn: 'Бесплатный разбор случая',
+    whatsappBtn: 'Консультация в WhatsApp',
+    translatePillLabel: 'Читать статью на другом языке:',
+    disclaimer:
+      'Медицинский отказ от ответственности: материалы носят информационный характер и не заменяют очной или дистанционной консультации врача.',
+    certifiedSource: 'Сертифицированный медицинский контент',
+  },
 };
 
 export function ArticleReaderClient({
@@ -111,7 +135,8 @@ export function ArticleReaderClient({
   const { language } = useLanguage();
   const { settings, sections } = useData();
   const routeLang = (forcedLang || language || 'ar') as Lang;
-  const currentLang: Lang = routeLang === 'fr' || routeLang === 'en' ? routeLang : 'ar';
+  const currentLang: Lang =
+    routeLang === 'fr' || routeLang === 'en' || routeLang === 'ru' ? routeLang : 'ar';
 
   const [activeArticleLang, setActiveArticleLang] = useState<Lang>(currentLang);
   const [isCrossfading, setIsCrossfading] = useState(false);
@@ -135,6 +160,7 @@ export function ArticleReaderClient({
   }, []);
 
   const containsArabic = (text?: string): boolean => Boolean(text && /[\u0600-\u06FF]/.test(text));
+  const containsCyrillic = (text?: string): boolean => Boolean(text && /[\u0400-\u04FF]/.test(text));
 
   const [translations, setTranslations] = useState<
     Record<
@@ -152,10 +178,13 @@ export function ArticleReaderClient({
     const arHtml: string = article.htmlContentMap?.ar || article.htmlContent || '';
     const enHtml: string = article.htmlContentMap?.en || '';
     const frHtml: string = article.htmlContentMap?.fr || '';
+    const ruHtml: string = article.htmlContentMap?.ru || '';
     const rawEnTitle = article.title?.en;
     const rawFrTitle = article.title?.fr;
+    const rawRuTitle = article.title?.ru;
     const hasRealEn = Boolean(enHtml || (rawEnTitle && !containsArabic(rawEnTitle)));
     const hasRealFr = Boolean(frHtml || (rawFrTitle && !containsArabic(rawFrTitle)));
+    const hasRealRu = Boolean(ruHtml || (rawRuTitle && containsCyrillic(rawRuTitle)));
 
     return {
       ar: {
@@ -185,6 +214,18 @@ export function ArticleReaderClient({
             paragraphs:
               article.content?.fr ||
               (article.paragraphs && !containsArabic(article.paragraphs[0]) ? article.paragraphs : arParagraphs),
+          }
+        : null,
+      ru: hasRealRu
+        ? {
+            title: rawRuTitle || article.title?.en || article.title?.ar || '',
+            excerpt: article.excerpt?.ru || '',
+            category: article.categoryName?.ru || 'Медицинская статья',
+            html: ruHtml,
+            paragraphs:
+              article.content?.ru && article.content.ru.length > 0
+                ? article.content.ru
+                : article.content?.en || arParagraphs,
           }
         : null,
     };
@@ -231,7 +272,13 @@ export function ArticleReaderClient({
             [targetLang]: {
               title: tData.title || srcTitle,
               excerpt: tData.excerpt || srcExcerpt,
-              category: tData.category || (targetLang === 'fr' ? 'Article Médical' : 'Medical Article'),
+              category:
+                tData.category ||
+                (targetLang === 'fr'
+                  ? 'Article Médical'
+                  : targetLang === 'ru'
+                  ? 'Медицинская статья'
+                  : 'Medical Article'),
               html: looksLikeHtml ? translatedBody : '',
               paragraphs: looksLikeHtml
                 ? []
@@ -264,44 +311,38 @@ export function ArticleReaderClient({
   const t = readerDict[activeArticleLang] || readerDict.ar;
   const activeContent = translations[activeArticleLang];
 
-  const localizedTitle = activeContent?.title || article.title?.[activeArticleLang] || article.title?.ar || '';
-  const localizedExcerpt = activeContent?.excerpt || article.excerpt?.[activeArticleLang] || article.excerpt?.ar || '';
+  const localizedTitle = activeContent?.title || locText(article.title, activeArticleLang);
+  const localizedExcerpt = activeContent?.excerpt || locText(article.excerpt, activeArticleLang);
   const localizedCategory =
-    activeContent?.category || article.categoryName?.[activeArticleLang] || article.categoryName?.ar || '';
+    activeContent?.category || locText(article.categoryName, activeArticleLang);
 
   const localizedAuthorName =
-    linkedAuthorDoctor?.name?.[activeArticleLang] ||
-    article.author?.name?.[activeArticleLang] ||
-    article.author?.name?.ar ||
-    '';
+    locText(linkedAuthorDoctor?.name, activeArticleLang) ||
+    locText(article.author?.name, activeArticleLang);
   const localizedAuthorRole =
-    linkedAuthorDoctor?.title?.[activeArticleLang] ||
-    article.author?.role?.[activeArticleLang] ||
-    article.author?.role?.ar ||
-    '';
+    locText(linkedAuthorDoctor?.title, activeArticleLang) ||
+    locText(article.author?.role, activeArticleLang);
 
   const reviewerDoctor = linkedReviewerDoctor;
   const reviewerName =
-    reviewerDoctor?.name?.[activeArticleLang] ||
-    article.medicalReviewer?.name?.[activeArticleLang] ||
-    article.medicalReviewer?.name?.ar ||
-    '';
+    locText(reviewerDoctor?.name, activeArticleLang) ||
+    locText(article.medicalReviewer?.name, activeArticleLang);
   const reviewerRole =
-    reviewerDoctor?.title?.[activeArticleLang] ||
-    article.medicalReviewer?.role?.[activeArticleLang] ||
-    article.medicalReviewer?.role?.ar ||
-    '';
+    locText(reviewerDoctor?.title, activeArticleLang) ||
+    locText(article.medicalReviewer?.role, activeArticleLang);
 
   const localizedHospital =
-    article.sourceHospital?.[activeArticleLang] || article.sourceHospital?.ar || 'AVICINNA Partner Hospital';
+    locText(article.sourceHospital, activeArticleLang, 'AVICINNA Partner Hospital');
 
   const richHtml =
     activeContent?.html ||
-    article.htmlContentMap?.[activeArticleLang] ||
-    (activeArticleLang === 'ar' ? article.htmlContent : '');
+    locText(article.htmlContentMap, activeArticleLang) ||
+    article.htmlContent ||
+    '';
 
+  const contentList = locList(article.content, activeArticleLang);
   const localizedParagraphs: string[] =
-    activeContent?.paragraphs || article.content?.[activeArticleLang] || article.paragraphs || [];
+    activeContent?.paragraphs || (contentList.length > 0 ? contentList : article.paragraphs || []);
 
   const displayUpdatedDate = article.updatedDate || article.publishedDate;
 
@@ -314,6 +355,8 @@ export function ArticleReaderClient({
   const whatsappMessage = encodeURIComponent(
     activeArticleLang === 'fr'
       ? `Bonjour AVICINNA, je souhaite obtenir des informations médicales sur l'article : "${localizedTitle}"`
+      : activeArticleLang === 'ru'
+      ? `Здравствуйте, AVICINNA! Я хотел(а) бы получить медицинскую информацию по статье: "${localizedTitle}"`
       : activeArticleLang === 'en'
       ? `Hello AVICINNA, I would like to inquire about the medical treatment discussed in: "${localizedTitle}"`
       : `السلام عليكم، أود الاستفسار والحصول على استشارة طبية متخصصة بخصوص: "${localizedTitle}"`
@@ -348,7 +391,7 @@ export function ArticleReaderClient({
             <span className="text-xs font-bold text-slate-700 dark:text-slate-200">{t.translatePillLabel}</span>
           </div>
           <div dir="ltr" className="relative inline-flex items-center rounded-full border border-slate-200 dark:border-slate-700 bg-slate-100/90 dark:bg-slate-900/90 p-1 shadow-2xs">
-            {(['fr', 'ar', 'en'] as Lang[]).map((lang) => {
+            {(['fr', 'ar', 'en', 'ru'] as Lang[]).map((lang) => {
               const isSelected = activeArticleLang === lang;
               return (
                 <button
@@ -374,6 +417,8 @@ export function ArticleReaderClient({
             <span>
               {activeArticleLang === 'fr'
                 ? 'Traduction médicale en cours...'
+                : activeArticleLang === 'ru'
+                ? 'Выполняется медицинский перевод...'
                 : 'Clinical translation in progress...'}
             </span>
           </div>

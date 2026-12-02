@@ -10,6 +10,7 @@ import {
   getLocalizedPath,
   getPublicBaseUrl,
   isValidLocale,
+  locText,
 } from '@/lib/i18nRoutes';
 import { RegisterLocaleAlternates } from '@/context/LocaleAlternatesContext';
 import { TreatmentDetailView } from '@/components/pages/TreatmentDetailView';
@@ -34,15 +35,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const customSeo = treatment.seo?.[lang];
+  const trTitle = locText(treatment.title, lang);
   const fallbackTitle =
     lang === 'ar'
       ? `${treatment.title.ar} في تركيا | أفيسينا للرعاية الطبية`
       : lang === 'fr'
-      ? `${treatment.title.fr || treatment.title.en} en Turquie | AVICINNA Istanbul`
-      : `${treatment.title.en} in Turkey | AVICINNA Accredited Hospitals`;
+      ? `${trTitle} en Turquie | AVICINNA Istanbul`
+      : lang === 'ru'
+      ? `${trTitle} в Турции | Клиники JCI - AVICINNA`
+      : `${trTitle} in Turkey | AVICINNA Accredited Hospitals`;
   const title = customSeo?.title?.trim() || fallbackTitle;
   const description =
-    customSeo?.description?.trim() || treatment.shortDescription[lang] || treatment.shortDescription.en;
+    customSeo?.description?.trim() || locText(treatment.shortDescription, lang);
   const alternates = buildLanguageAlternates({
     section: 'treatments',
     entity: treatment,
@@ -58,7 +62,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       url: alternates.canonical as string,
-      images: [{ url: treatment.image, width: 1200, height: 630, alt: treatment.title[lang] }],
+      images: [{ url: treatment.image, width: 1200, height: 630, alt: trTitle }],
       type: 'website',
     },
   };
@@ -87,10 +91,10 @@ export default async function TreatmentDetailPage({ params }: Props) {
           '@type': 'FAQPage',
           mainEntity: treatment.faqs.map((faq) => ({
             '@type': 'Question',
-            name: faq.question[lang] || faq.question.en,
+            name: locText(faq.question, lang),
             acceptedAnswer: {
               '@type': 'Answer',
-              text: faq.answer[lang] || faq.answer.en,
+              text: locText(faq.answer, lang),
             },
           })),
         }
@@ -101,12 +105,12 @@ export default async function TreatmentDetailPage({ params }: Props) {
     '@graph': [
       {
         '@type': 'MedicalProcedure',
-        name: treatment.title[lang] || treatment.title.en,
-        description: treatment.shortDescription[lang] || treatment.shortDescription.en,
+        name: locText(treatment.title, lang),
+        description: locText(treatment.shortDescription, lang),
         image: treatment.image,
         url: pageUrl,
         procedureType: 'https://schema.org/SurgicalProcedure',
-        howPerformed: treatment.fullOverview[lang] || treatment.fullOverview.en,
+        howPerformed: locText(treatment.fullOverview, lang),
       },
       {
         '@type': 'BreadcrumbList',
@@ -114,19 +118,19 @@ export default async function TreatmentDetailPage({ params }: Props) {
           {
             '@type': 'ListItem',
             position: 1,
-            name: lang === 'ar' ? 'الرئيسية' : lang === 'fr' ? 'Accueil' : 'Home',
+            name: lang === 'ar' ? 'الرئيسية' : lang === 'fr' ? 'Accueil' : lang === 'ru' ? 'Главная' : 'Home',
             item: `${baseUrl}${getLocalizedPath('/', lang)}`,
           },
           {
             '@type': 'ListItem',
             position: 2,
-            name: lang === 'ar' ? 'التخصصات الطبية' : lang === 'fr' ? 'Traitements' : 'Treatments',
+            name: lang === 'ar' ? 'التخصصات الطبية' : lang === 'fr' ? 'Traitements' : lang === 'ru' ? 'Специализации' : 'Treatments',
             item: `${baseUrl}${getLocalizedPath('/treatments', lang)}`,
           },
           {
             '@type': 'ListItem',
             position: 3,
-            name: treatment.title[lang] || treatment.title.en,
+            name: locText(treatment.title, lang),
             item: pageUrl,
           },
         ],
@@ -147,6 +151,7 @@ export default async function TreatmentDetailPage({ params }: Props) {
           ar: getLocalizedEntityPath('treatments', treatment, 'ar'),
           fr: getLocalizedEntityPath('treatments', treatment, 'fr'),
           en: getLocalizedEntityPath('treatments', treatment, 'en'),
+          ru: getLocalizedEntityPath('treatments', treatment, 'ru'),
         }}
       />
       {faqSchema && (

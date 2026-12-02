@@ -26,10 +26,10 @@ const emptyPageTemplate = (): CmsPage => {
   return {
     id: `page-${Date.now()}`,
     slug: '',
-    slugs: { ar: '', fr: '', en: '' },
-    title: { ar: '', fr: '', en: '' },
-    subtitle: { ar: '', fr: '', en: '' },
-    contentHtml: { ar: '', fr: '', en: '' },
+    slugs: { ar: '', fr: '', en: '', ru: '' },
+    title: { ar: '', fr: '', en: '', ru: '' },
+    subtitle: { ar: '', fr: '', en: '', ru: '' },
+    contentHtml: { ar: '', fr: '', en: '', ru: '' },
     seo: {},
     status: 'published',
     isSystem: false,
@@ -63,7 +63,7 @@ export default function AdminPagesPage() {
     if (!editingPage) return;
     const cleanSlug =
       editingPage.slug.trim() ||
-      editingPage.title.en
+      (editingPage.title.en || editingPage.title.ru || '')
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/(^-|-$)/g, '') ||
@@ -76,27 +76,32 @@ export default function AdminPagesPage() {
         ar: editingPage.slugs?.ar?.trim() || cleanSlug,
         fr: editingPage.slugs?.fr?.trim() || cleanSlug,
         en: editingPage.slugs?.en?.trim() || cleanSlug,
+        ru: editingPage.slugs?.ru?.trim() || cleanSlug,
       },
       updatedAt: new Date().toISOString(),
     };
 
     if (isNew) {
       await addPage(toSave);
-      toast.success('Page created and published');
+      toast.success(language === 'ru' ? 'Страница создана и опубликована' : 'Page created and published');
     } else {
       await updatePage(toSave);
-      toast.success('Page updated');
+      toast.success(language === 'ru' ? 'Страница обновлена' : 'Page updated');
     }
     setEditingPage(null);
   };
 
   const handleDelete = async (pg: CmsPage) => {
     if (pg.isSystem) {
-      toast.error('System legal pages (Privacy & Terms) cannot be deleted, only edited.');
+      toast.error(
+        language === 'ru'
+          ? 'Системные юридические страницы (Privacy и Terms) можно только редактировать.'
+          : 'System legal pages (Privacy & Terms) cannot be deleted, only edited.'
+      );
       return;
     }
     await deletePage(pg.id);
-    toast.success('Page removed');
+    toast.success(language === 'ru' ? 'Страница удалена' : 'Page removed');
   };
 
   return (
@@ -110,14 +115,18 @@ export default function AdminPagesPage() {
                 ? 'إدارة الصفحات المستقلة والقانونية'
                 : language === 'fr'
                 ? 'Pages Statiques & Mentions Légales'
+                : language === 'ru'
+                ? 'Статические и юридические страницы'
                 : 'Standalone Pages & Legal Module'}
             </span>
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
             {language === 'ar'
-              ? 'إدارة صفحات سياسة الخصوصية والشروط والأحكام وإنشاء صفحات مستقلة جديدة باللغات الثلاث.'
+              ? 'إدارة صفحات سياسة الخصوصية والشروط والأحكام وإنشاء صفحات مستقلة جديدة باللغات الأربع.'
               : language === 'fr'
-              ? 'Gérez /privacy, /terms et créez des pages éditoriales trilingues.'
+              ? 'Gérez /privacy, /terms et créez des pages éditoriales multilingues.'
+              : language === 'ru'
+              ? 'Управляйте /privacy, /terms и создавайте отдельные страницы на AR/FR/EN/RU.'
               : 'Manage Privacy Policy (/privacy), Terms of Service (/terms), and create standalone multilingual pages.'}
           </p>
         </div>
@@ -128,7 +137,7 @@ export default function AdminPagesPage() {
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0097FB] hover:bg-[#0082d6] text-white font-bold text-xs sm:text-sm shadow-md cursor-pointer shrink-0"
         >
           <Plus className="w-4 h-4" />
-          <span>{language === 'ar' ? 'إنشاء صفحة جديدة' : language === 'fr' ? 'Nouvelle Page' : 'Create New Page'}</span>
+          <span>{language === 'ar' ? 'إنشاء صفحة جديدة' : language === 'fr' ? 'Nouvelle Page' : language === 'ru' ? 'Создать страницу' : 'Create New Page'}</span>
         </button>
       </div>
 
@@ -168,7 +177,7 @@ export default function AdminPagesPage() {
               </div>
 
               <div className="flex flex-wrap gap-1.5 text-[10px]" dir="ltr">
-                {(['ar', 'fr', 'en'] as Locale[]).map((l) => (
+                {(['ar', 'fr', 'en', 'ru'] as Locale[]).map((l) => (
                   <a
                     key={l}
                     href={getLocalizedPath(`/${pg.slugs?.[l] || pg.slug}`, l)}
@@ -191,7 +200,7 @@ export default function AdminPagesPage() {
                 className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-sky-50 dark:bg-sky-950/40 hover:bg-sky-600 text-sky-700 dark:text-sky-300 hover:text-white font-bold text-xs transition-colors cursor-pointer"
               >
                 <Edit3 className="w-3.5 h-3.5" />
-                <span>{language === 'ar' ? 'تعديل' : language === 'fr' ? 'Modifier' : 'Edit Page'}</span>
+                <span>{language === 'ar' ? 'تعديل' : language === 'fr' ? 'Modifier' : language === 'ru' ? 'Редактировать' : 'Edit Page'}</span>
               </button>
               {!pg.isSystem && (
                 <button
@@ -224,8 +233,10 @@ export default function AdminPagesPage() {
                         ? 'إنشاء صفحة مستقلة جديدة'
                         : language === 'fr'
                         ? 'Créer une page statique'
+                        : language === 'ru'
+                        ? 'Создать статическую страницу'
                         : 'Create Standalone Page'
-                      : `${language === 'ar' ? 'تعديل الصفحة:' : language === 'fr' ? 'Modifier la page :' : 'Edit Page:'} ${editingPage.slug}`}
+                      : `${language === 'ar' ? 'تعديل الصفحة:' : language === 'fr' ? 'Modifier la page :' : language === 'ru' ? 'Редактировать страницу:' : 'Edit Page:'} ${editingPage.slug}`}
                   </span>
                 </h3>
                 <button type="button" onClick={() => setEditingPage(null)} className="text-slate-400 hover:text-slate-700">
@@ -237,7 +248,7 @@ export default function AdminPagesPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
                   <div>
                     <label className="block font-bold mb-1">
-                      {language === 'ar' ? 'الرابط الأساسي (Slug) *' : language === 'fr' ? 'Slug de base *' : 'Base Slug *'}
+                      {language === 'ar' ? 'الرابط الأساسي (Slug) *' : language === 'fr' ? 'Slug de base *' : language === 'ru' ? 'Базовый Slug *' : 'Base Slug *'}
                     </label>
                     <input
                       type="text"
@@ -257,7 +268,7 @@ export default function AdminPagesPage() {
                   </div>
                   <div>
                     <label className="block font-bold mb-1">
-                      {language === 'ar' ? 'حالة النشر' : language === 'fr' ? 'Statut' : 'Status'}
+                      {language === 'ar' ? 'حالة النشر' : language === 'fr' ? 'Statut' : language === 'ru' ? 'Статус' : 'Status'}
                     </label>
                     <select
                       value={editingPage.status}
@@ -266,8 +277,8 @@ export default function AdminPagesPage() {
                       }
                       className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
                     >
-                      <option value="published">{language === 'ar' ? 'منشور (مباشر)' : language === 'fr' ? 'Publié (En ligne)' : 'Published (Live)'}</option>
-                      <option value="draft">{language === 'ar' ? 'مسودة (مخفي)' : language === 'fr' ? 'Brouillon (Masqué)' : 'Draft (Hidden)'}</option>
+                      <option value="published">{language === 'ar' ? 'منشور (مباشر)' : language === 'fr' ? 'Publié (En ligne)' : language === 'ru' ? 'Опубликовано' : 'Published (Live)'}</option>
+                      <option value="draft">{language === 'ar' ? 'مسودة (مخفي)' : language === 'fr' ? 'Brouillon (Masqué)' : language === 'ru' ? 'Черновик (скрыта)' : 'Draft (Hidden)'}</option>
                     </select>
                   </div>
                   <div className="flex items-end pb-2">
@@ -279,15 +290,15 @@ export default function AdminPagesPage() {
                         className="rounded border-slate-300"
                       />
                       <span>
-                        {language === 'ar' ? 'عرض الرابط في التذييل' : language === 'fr' ? 'Afficher dans le pied de page' : 'Show Link in Footer'}
+                        {language === 'ar' ? 'عرض الرابط في التذييل' : language === 'fr' ? 'Afficher dans le pied de page' : language === 'ru' ? 'Показывать в футере' : 'Show Link in Footer'}
                       </span>
                     </label>
                   </div>
                 </div>
 
                 {/* Language Editor Switcher */}
-                <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
-                  {(['ar', 'fr', 'en'] as Locale[]).map((l) => (
+                <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
+                  {(['ar', 'fr', 'en', 'ru'] as Locale[]).map((l) => (
                     <button
                       key={l}
                       type="button"
@@ -298,7 +309,7 @@ export default function AdminPagesPage() {
                           : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                       }`}
                     >
-                      {l === 'ar' ? 'العربية (AR)' : l === 'fr' ? 'Français (FR)' : 'English (EN)'}
+                      {l === 'ar' ? 'العربية (AR)' : l === 'fr' ? 'Français (FR)' : l === 'ru' ? 'Русский (RU)' : 'English (EN)'}
                     </button>
                   ))}
                 </div>
@@ -306,7 +317,7 @@ export default function AdminPagesPage() {
                 <div className="space-y-4">
                   <div>
                     <label className="block text-xs font-bold mb-1">
-                      {language === 'ar' ? 'عنوان الصفحة' : language === 'fr' ? 'Titre de la page' : 'Page Title'} ({contentLang.toUpperCase()})
+                      {language === 'ar' ? 'عنوان الصفحة' : language === 'fr' ? 'Titre de la page' : language === 'ru' ? 'Заголовок страницы' : 'Page Title'} ({contentLang.toUpperCase()})
                     </label>
                     <input
                       type="text"
@@ -325,7 +336,7 @@ export default function AdminPagesPage() {
 
                   <div>
                     <label className="block text-xs font-bold mb-1">
-                      {language === 'ar' ? 'العنوان الفرعي' : language === 'fr' ? 'Sous-titre' : 'Subtitle'} ({contentLang.toUpperCase()})
+                      {language === 'ar' ? 'العنوان الفرعي' : language === 'fr' ? 'Sous-titre' : language === 'ru' ? 'Подзаголовок' : 'Subtitle'} ({contentLang.toUpperCase()})
                     </label>
                     <input
                       type="text"
@@ -338,6 +349,7 @@ export default function AdminPagesPage() {
                             ar: editingPage.subtitle?.ar || '',
                             fr: editingPage.subtitle?.fr || '',
                             en: editingPage.subtitle?.en || '',
+                            ru: editingPage.subtitle?.ru || '',
                             [contentLang]: e.target.value,
                           },
                         })
@@ -347,7 +359,7 @@ export default function AdminPagesPage() {
                   </div>
 
                   <RichTextEditor
-                    label={`${language === 'ar' ? 'محتوى الصفحة' : language === 'fr' ? 'Contenu de la page' : 'Page Content'} (${contentLang.toUpperCase()})`}
+                    label={`${language === 'ar' ? 'محتوى الصفحة' : language === 'fr' ? 'Contenu de la page' : language === 'ru' ? 'Содержимое страницы' : 'Page Content'} (${contentLang.toUpperCase()})`}
                     lang={contentLang}
                     dir={contentLang === 'ar' ? 'rtl' : 'ltr'}
                     value={editingPage.contentHtml[contentLang] || ''}
@@ -379,14 +391,14 @@ export default function AdminPagesPage() {
                   onClick={() => setEditingPage(null)}
                   className="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold cursor-pointer"
                 >
-                  {language === 'ar' ? 'إلغاء' : language === 'fr' ? 'Annuler' : 'Cancel'}
+                  {language === 'ar' ? 'إلغاء' : language === 'fr' ? 'Annuler' : language === 'ru' ? 'Отмена' : 'Cancel'}
                 </button>
                 <button
                   type="submit"
                   className="px-6 py-2.5 rounded-xl bg-[#0097FB] hover:bg-[#0082d6] text-white text-xs font-bold flex items-center gap-2 cursor-pointer"
                 >
                   <Save className="w-4 h-4" />
-                  <span>{language === 'ar' ? 'حفظ الصفحة' : language === 'fr' ? 'Enregistrer' : 'Save Page'}</span>
+                  <span>{language === 'ar' ? 'حفظ الصفحة' : language === 'fr' ? 'Enregistrer' : language === 'ru' ? 'Сохранить страницу' : 'Save Page'}</span>
                 </button>
               </div>
             </form>

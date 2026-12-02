@@ -21,6 +21,11 @@ const metaByLang: Record<Locale, { title: string; description: string }> = {
     description:
       'Explore authentic recovery stories from international patients treated across Istanbul’s top JCI-accredited hospitals.',
   },
+  ru: {
+    title: 'Истории пациентов и опыт лечения в Турции | AVICINNA',
+    description:
+      'Реальные отзывы и истории выздоровления иностранных пациентов, прошедших лечение и операции в клиниках Стамбула с AVICINNA.',
+  },
 };
 
 export async function generateMetadata({

@@ -37,7 +37,7 @@ import { ImageUploadField } from '@/components/admin/ImageUploadField';
 import { useConfirmDialog } from '@/context/ConfirmDialogContext';
 import { toast } from 'sonner';
 
-type Lang = 'ar' | 'en' | 'fr';
+type Lang = 'ar' | 'en' | 'fr' | 'ru';
 
 const adminDict = {
   ar: {
@@ -72,10 +72,13 @@ const adminDict = {
     titleArLabel: 'عنوان الفيديو (بالعربية) *',
     titleEnLabel: 'عنوان الفيديو (بالإنجليزية)',
     titleFrLabel: 'عنوان الفيديو (بالفرنسية)',
+    titleRuLabel: 'عنوان الفيديو (بالروسية)',
     subtitleArLabel: 'وصف قصير / اقتباس (بالعربية)',
     subtitleEnLabel: 'وصف قصير / اقتباس (بالإنجليزية)',
+    subtitleRuLabel: 'وصف قصير / اقتباس (بالروسية)',
     categoryArLabel: 'التصنيف الطبي (مثال: تجارب المرضى، زراعة الشعر)',
     categoryEnLabel: 'التصنيف (بالإنجليزية)',
+    categoryRuLabel: 'التصنيف (بالروسية)',
     platformLabel: 'المنصة',
     handleLabel: 'معرّف الحساب (مثال: @avicinna_medical)',
     authorUrlLabel: 'رابط الحساب على المنصة',
@@ -118,10 +121,13 @@ const adminDict = {
     titleArLabel: 'Video Title (Arabic) *',
     titleEnLabel: 'Video Title (English)',
     titleFrLabel: 'Video Title (French)',
+    titleRuLabel: 'Video Title (Russian)',
     subtitleArLabel: 'Short Subtitle / Quote (Arabic)',
     subtitleEnLabel: 'Short Subtitle / Quote (English)',
+    subtitleRuLabel: 'Short Subtitle / Quote (Russian)',
     categoryArLabel: 'Category (e.g., Patient Stories, Hair Transplant)',
     categoryEnLabel: 'Category (English)',
+    categoryRuLabel: 'Category (Russian)',
     platformLabel: 'Platform',
     handleLabel: 'Account Handle (e.g. @avicinna_medical)',
     authorUrlLabel: 'Account Profile URL',
@@ -164,10 +170,13 @@ const adminDict = {
     titleArLabel: 'Titre de la Vidéo (Arabe) *',
     titleEnLabel: 'Titre de la Vidéo (Anglais)',
     titleFrLabel: 'Titre de la Vidéo (Français)',
+    titleRuLabel: 'Titre de la Vidéo (Russe)',
     subtitleArLabel: 'Court Sous-titre / Citation (Arabe)',
     subtitleEnLabel: 'Court Sous-titre / Citation (Anglais)',
+    subtitleRuLabel: 'Court Sous-titre / Citation (Russe)',
     categoryArLabel: 'Catégorie Médicale',
     categoryEnLabel: 'Catégorie (Anglais)',
+    categoryRuLabel: 'Catégorie (Russe)',
     platformLabel: 'Plateforme',
     handleLabel: 'Nom du Compte (Ex: @avicinna_medical)',
     authorUrlLabel: 'Lien vers le Profil',
@@ -178,11 +187,60 @@ const adminDict = {
     btnCancel: 'Annuler',
     previewTitle: 'Aperçu du Lecteur Vidéo :',
   },
+  ru: {
+    badge: 'Видео и Reels в соцсетях',
+    title: 'Управление видео и Reels',
+    subtitle: 'Добавляйте и настраивайте Reels из Instagram, Shorts с YouTube или загруженные видео для главной страницы.',
+    btnAdd: 'Добавить видео',
+    searchPlaceholder: 'Поиск по названию, платформе или категории...',
+    totalVideos: 'Всего видео',
+    activeVideos: 'Активно на главной',
+    instagramChannel: 'Официальный Instagram',
+    filterAll: 'Все платформы',
+    filterInstagram: 'Instagram (Reels)',
+    filterYouTube: 'YouTube (Shorts)',
+    filterUpload: 'Загруженные файлы',
+    btnEdit: 'Изменить',
+    btnDelete: 'Удалить',
+    deleteConfirm: (title: string) => `Удалить видео «${title}»?`,
+    modalAddTitle: 'Добавить новое видео',
+    modalEditTitle: 'Редактировать видео',
+    modalSubtitle: 'Укажите внешнюю ссылку (Instagram / YouTube) или загрузите видеофайл напрямую.',
+    sourceTypeTabLink: 'Внешняя ссылка (Instagram / YouTube / Facebook)',
+    sourceTypeTabUpload: 'Загрузка файла (MP4 / WebM)',
+    urlLabel: 'Ссылка на видео *',
+    urlPlaceholder: 'Напр.: https://www.instagram.com/reel/DfVJRI2uM34/ или ссылка YouTube',
+    urlHelper: 'Поддерживаются Instagram Reels, YouTube Shorts, Facebook и прямые ссылки MP4.',
+    uploadLabel: 'Загрузить видео с устройства *',
+    uploadPrompt: 'Нажмите для выбора видео или перетащите файл сюда',
+    uploadFormats: 'Форматы MP4, WebM, MOV (макс. 50 МБ)',
+    uploadingFile: 'Обработка видеофайла...',
+    thumbnailLabel: 'Обложка / превью видео (Thumbnail)',
+    titleArLabel: 'Название видео (Арабский) *',
+    titleEnLabel: 'Название видео (Английский)',
+    titleFrLabel: 'Название видео (Французский)',
+    titleRuLabel: 'Название видео (Русский)',
+    subtitleArLabel: 'Короткий подзаголовок / цитата (Арабский)',
+    subtitleEnLabel: 'Короткий подзаголовок / цитата (Английский)',
+    subtitleRuLabel: 'Короткий подзаголовок / цитата (Русский)',
+    categoryArLabel: 'Медицинская категория (Арабский)',
+    categoryEnLabel: 'Категория (Английский)',
+    categoryRuLabel: 'Категория (Русский)',
+    platformLabel: 'Платформа',
+    handleLabel: 'Аккаунт (напр.: @avicinna_medical)',
+    authorUrlLabel: 'Ссылка на профиль',
+    viewsLabel: 'Просмотры (напр.: 45.2K)',
+    durationLabel: 'Длительность (напр.: 0:58)',
+    statusActiveLabel: 'Опубликовать на главной странице сразу',
+    btnSave: 'Сохранить видео',
+    btnCancel: 'Отмена',
+    previewTitle: 'Предпросмотр плеера:',
+  },
 };
 
 export default function SocialVideosAdminPage() {
   const { language, direction } = useLanguage();
-  const langKey: Lang = language === 'fr' || language === 'en' || language === 'ar' ? language : 'ar';
+  const langKey: Lang = language === 'fr' || language === 'en' || language === 'ar' || language === 'ru' ? language : 'ar';
   const t = adminDict[langKey];
   const isRtl = direction === 'rtl';
 
@@ -204,10 +262,13 @@ export default function SocialVideosAdminPage() {
   const [titleAr, setTitleAr] = useState('');
   const [titleEn, setTitleEn] = useState('');
   const [titleFr, setTitleFr] = useState('');
+  const [titleRu, setTitleRu] = useState('');
   const [subtitleAr, setSubtitleAr] = useState('');
   const [subtitleEn, setSubtitleEn] = useState('');
+  const [subtitleRu, setSubtitleRu] = useState('');
   const [categoryAr, setCategoryAr] = useState('تجارب المرضى');
   const [categoryEn, setCategoryEn] = useState('Patient Stories');
+  const [categoryRu, setCategoryRu] = useState('Истории пациентов');
   const [authorHandle, setAuthorHandle] = useState('@avicinna_medical');
   const [authorUrl, setAuthorUrl] = useState('https://www.instagram.com/avicinna_medical');
   const [views, setViews] = useState('35.0K');
@@ -269,10 +330,13 @@ export default function SocialVideosAdminPage() {
     setTitleAr('');
     setTitleEn('');
     setTitleFr('');
+    setTitleRu('');
     setSubtitleAr('');
     setSubtitleEn('');
+    setSubtitleRu('');
     setCategoryAr('تجارب المرضى');
     setCategoryEn('Patient Stories');
+    setCategoryRu('Истории пациентов');
     setAuthorHandle('@avicinna_medical');
     setAuthorUrl('https://www.instagram.com/avicinna_medical');
     setViews('42.0K');
@@ -290,10 +354,13 @@ export default function SocialVideosAdminPage() {
     setTitleAr(video.title?.ar || '');
     setTitleEn(video.title?.en || '');
     setTitleFr(video.title?.fr || '');
+    setTitleRu(video.title?.ru || '');
     setSubtitleAr(video.subtitle?.ar || '');
     setSubtitleEn(video.subtitle?.en || '');
+    setSubtitleRu(video.subtitle?.ru || '');
     setCategoryAr(video.category?.ar || 'تجارب المرضى');
     setCategoryEn(video.category?.en || 'Patient Stories');
+    setCategoryRu(video.category?.ru || 'Истории пациентов');
     setAuthorHandle(video.authorHandle || '@avicinna_medical');
     setAuthorUrl(video.authorUrl || 'https://www.instagram.com/avicinna_medical');
     setViews(video.views || '35.0K');
@@ -319,12 +386,14 @@ export default function SocialVideosAdminPage() {
       title: {
         ar: titleAr.trim(),
         en: titleEn.trim() || titleAr.trim(),
-        fr: titleFr.trim() || titleAr.trim(),
+        fr: titleFr.trim() || titleEn.trim() || titleAr.trim(),
+        ru: titleRu.trim() || titleEn.trim() || titleAr.trim(),
       },
       subtitle: {
         ar: subtitleAr.trim(),
         en: subtitleEn.trim() || subtitleAr.trim(),
-        fr: subtitleAr.trim(),
+        fr: subtitleEn.trim() || subtitleAr.trim(),
+        ru: subtitleRu.trim() || subtitleEn.trim() || subtitleAr.trim(),
       },
       platform,
       videoUrl: videoUrl.trim(),
@@ -338,6 +407,7 @@ export default function SocialVideosAdminPage() {
         ar: categoryAr.trim() || 'تجارب المرضى',
         en: categoryEn.trim() || 'Patient Stories',
         fr: categoryEn.trim() || 'Témoignages',
+        ru: categoryRu.trim() || 'Истории пациентов',
       },
       rating: 5,
       isActive,
@@ -346,11 +416,23 @@ export default function SocialVideosAdminPage() {
 
     if (editingVideo) {
       await updateSocialVideo(payload);
-      toast.success(langKey === 'ar' ? 'تم تحديث مقطع الفيديو بنجاح!' : 'Video updated successfully!');
+      toast.success(
+        langKey === 'ar'
+          ? 'تم تحديث مقطع الفيديو بنجاح!'
+          : langKey === 'ru'
+          ? 'Видео успешно обновлено!'
+          : 'Video updated successfully!'
+      );
     } else {
       await addSocialVideo(payload);
       confetti({ particleCount: 50, spread: 60, origin: { y: 0.8 } });
-      toast.success(langKey === 'ar' ? 'تمت إضافة مقطع الفيديو ونشره بالواجهة بنجاح!' : 'Video added and published successfully!');
+      toast.success(
+        langKey === 'ar'
+          ? 'تمت إضافة مقطع الفيديو ونشره بالواجهة بنجاح!'
+          : langKey === 'ru'
+          ? 'Видео добавлено и опубликовано!'
+          : 'Video added and published successfully!'
+      );
     }
 
     setIsModalOpen(false);
@@ -358,16 +440,16 @@ export default function SocialVideosAdminPage() {
 
   const handleDeleteVideo = async (video: SocialVideo) => {
     const ok = await confirm({
-      title: langKey === 'ar' ? 'تأكيد حذف الفيديو' : 'Confirm Video Deletion',
-      message: t.deleteConfirm(video.title[langKey] || video.title.ar),
-      confirmText: langKey === 'ar' ? 'حذف نهائي' : 'Delete',
-      cancelText: langKey === 'ar' ? 'إلغاء' : 'Cancel',
+      title: langKey === 'ar' ? 'تأكيد حذف الفيديو' : langKey === 'ru' ? 'Подтвердить удаление видео' : 'Confirm Video Deletion',
+      message: t.deleteConfirm(video.title[langKey] || video.title.en || video.title.ar),
+      confirmText: langKey === 'ar' ? 'حذف نهائي' : langKey === 'ru' ? 'Удалить' : 'Delete',
+      cancelText: langKey === 'ar' ? 'إلغاء' : langKey === 'ru' ? 'Отмена' : 'Cancel',
       variant: 'danger',
     });
 
     if (ok) {
       await deleteSocialVideo(video.id);
-      toast.success(langKey === 'ar' ? 'تم حذف مقطع الفيديو' : 'Video deleted successfully');
+      toast.success(langKey === 'ar' ? 'تم حذف مقطع الفيديو' : langKey === 'ru' ? 'Видео удалено' : 'Video deleted successfully');
     }
   };
 
@@ -376,8 +458,8 @@ export default function SocialVideosAdminPage() {
     await updateSocialVideo(updated);
     toast.success(
       updated.isActive
-        ? (langKey === 'ar' ? 'تم تفعيل ظهور المقطع في الواجهة الرئيسية' : 'Video activated on homepage')
-        : (langKey === 'ar' ? 'تم إخفاء المقطع من الواجهة الرئيسية' : 'Video hidden from homepage')
+        ? (langKey === 'ar' ? 'تم تفعيل ظهور المقطع في الواجهة الرئيسية' : langKey === 'ru' ? 'Видео опубликовано на главной' : 'Video activated on homepage')
+        : (langKey === 'ar' ? 'تم إخفاء المقطع من الواجهة الرئيسية' : langKey === 'ru' ? 'Видео скрыто с главной' : 'Video hidden from homepage')
     );
   };
 
@@ -386,7 +468,9 @@ export default function SocialVideosAdminPage() {
     const matchesQuery =
       (v.title.ar && v.title.ar.includes(searchQuery)) ||
       (v.title.en && v.title.en.toLowerCase().includes(searchQuery.toLowerCase())) ||
+      (v.title.ru && v.title.ru.toLowerCase().includes(searchQuery.toLowerCase())) ||
       (v.category?.ar && v.category.ar.includes(searchQuery)) ||
+      (v.category?.ru && v.category.ru.toLowerCase().includes(searchQuery.toLowerCase())) ||
       (v.authorHandle && v.authorHandle.toLowerCase().includes(searchQuery.toLowerCase()));
 
     if (!matchesQuery) return false;
@@ -517,7 +601,7 @@ export default function SocialVideosAdminPage() {
                 {/* Top Badges */}
                 <div className="absolute top-2.5 inset-x-2.5 flex items-center justify-between">
                   <span className="px-2.5 py-1 rounded-full bg-slate-950/75 backdrop-blur-md text-[10px] font-bold text-white border border-white/10">
-                    {video.category?.[langKey] || video.category?.ar || 'Reel'}
+                    {video.category?.[langKey] || video.category?.en || video.category?.ar || 'Reel'}
                   </span>
 
                   <span className="px-2 py-0.5 rounded-full bg-slate-950/75 backdrop-blur-md text-[10px] font-bold text-pink-400 border border-white/10">
@@ -547,7 +631,7 @@ export default function SocialVideosAdminPage() {
                   onClick={() => handleOpenEditModal(video)}
                   className="font-extrabold text-sm text-slate-900 dark:text-white line-clamp-2 leading-snug cursor-pointer hover:text-sky-600 transition-colors"
                 >
-                  {video.title[langKey] || video.title.ar}
+                  {video.title[langKey] || video.title.en || video.title.ar}
                 </h3>
                 <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 line-clamp-1">
                   {video.authorHandle}
@@ -568,7 +652,11 @@ export default function SocialVideosAdminPage() {
                   title={video.isActive ? 'انقر للإخفاء من الواجهة' : 'انقر للنشر في الواجهة'}
                 >
                   {video.isActive ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-                  <span>{video.isActive ? (langKey === 'ar' ? 'منشور' : 'Live') : (langKey === 'ar' ? 'مخفي' : 'Hidden')}</span>
+                  <span>
+                    {video.isActive
+                      ? (langKey === 'ar' ? 'منشور' : langKey === 'ru' ? 'Опубликовано' : 'Live')
+                      : (langKey === 'ar' ? 'مخفي' : langKey === 'ru' ? 'Скрыто' : 'Hidden')}
+                  </span>
                 </button>
 
                 <div className="flex items-center gap-1.5">
@@ -724,7 +812,7 @@ export default function SocialVideosAdminPage() {
                 </div>
 
                 {/* Video Titles */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                       {t.titleArLabel}
@@ -750,10 +838,22 @@ export default function SocialVideosAdminPage() {
                       className="w-full px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
                     />
                   </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                      {t.titleRuLabel}
+                    </label>
+                    <input
+                      type="text"
+                      value={titleRu}
+                      onChange={(e) => setTitleRu(e.target.value)}
+                      placeholder="Напр.: История успеха пациента"
+                      className="w-full px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+                    />
+                  </div>
                 </div>
 
                 {/* Subtitles / Quotes */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                       {t.subtitleArLabel}
@@ -768,13 +868,25 @@ export default function SocialVideosAdminPage() {
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                      {t.categoryArLabel}
+                      {t.subtitleRuLabel}
                     </label>
                     <input
                       type="text"
-                      value={categoryAr}
-                      onChange={(e) => setCategoryAr(e.target.value)}
-                      placeholder="تجارب المرضى / زراعة الأسنان..."
+                      value={subtitleRu}
+                      onChange={(e) => setSubtitleRu(e.target.value)}
+                      placeholder="Полное сопровождение с момента прилёта..."
+                      className="w-full px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                      {t.categoryRuLabel}
+                    </label>
+                    <input
+                      type="text"
+                      value={categoryRu}
+                      onChange={(e) => setCategoryRu(e.target.value)}
+                      placeholder="Истории пациентов / Стоматология..."
                       className="w-full px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
                     />
                   </div>

@@ -3,17 +3,18 @@
  * Ensures strict zero-string leakage of Arabic into French/English layouts.
  */
 
-export type Locale = 'ar' | 'fr' | 'en';
+export type Locale = 'ar' | 'fr' | 'en' | 'ru';
 
 export interface LocalizedString {
   ar?: string;
   fr?: string;
   en?: string;
+  ru?: string;
 }
 
 /**
  * Resolves a localized field strictly for the target locale.
- * If the target language is missing, it falls back to English (for French/English views)
+ * If the target language is missing, it falls back to English (for French/English/Russian views)
  * rather than raw Arabic, and falls back to a clean localized placeholder if empty.
  */
 export function getLocalizedField(
@@ -24,17 +25,20 @@ export function getLocalizedField(
 ): string {
   if (!source) return fallbackText || '';
 
-  // 1. Direct object localized property: source[fieldPath] = { ar: '...', fr: '...', en: '...' }
+  // 1. Direct object localized property: source[fieldPath] = { ar: '...', fr: '...', en: '...', ru: '...' }
   const targetObj = fieldPath ? source[fieldPath] : source;
   if (targetObj && typeof targetObj === 'object') {
     if (targetObj[locale] && typeof targetObj[locale] === 'string' && targetObj[locale].trim().length > 0) {
       return targetObj[locale].trim();
     }
 
-    // In FR mode, prefer EN over AR if FR is missing
-    if (locale === 'fr') {
+    // In FR or RU mode, prefer EN over AR if target is missing
+    if (locale === 'fr' || locale === 'ru') {
       if (targetObj.en && typeof targetObj.en === 'string' && targetObj.en.trim().length > 0) {
         return targetObj.en.trim();
+      }
+      if (targetObj.fr && typeof targetObj.fr === 'string' && targetObj.fr.trim().length > 0) {
+        return targetObj.fr.trim();
       }
     }
 
@@ -62,6 +66,7 @@ export function getLocalizedField(
   // 3. Fallback text or generic clean placeholder
   if (fallbackText) return fallbackText;
 
+  if (locale === 'ru') return 'Не указано';
   if (locale === 'fr') return 'Non spécifié';
   if (locale === 'en') return 'Not specified';
   return 'غير محدد';
@@ -75,13 +80,13 @@ export function getLocalizedStatus(
   locale: Locale
 ): { label: string; color: string } {
   const map: Record<string, Record<Locale, string>> = {
-    new: { ar: 'جديد', en: 'New', fr: 'Nouveau' },
-    in_review: { ar: 'قيد المراجعة', en: 'In Review', fr: 'En examen' },
-    contacted: { ar: 'تم التواصل', en: 'Contacted', fr: 'Contacté' },
-    scheduled: { ar: 'تم الحجز', en: 'Scheduled', fr: 'Rendez-vous' },
-    completed: { ar: 'مكتمل', en: 'Completed', fr: 'Complété' },
-    published: { ar: 'منشور', en: 'Published', fr: 'Publié' },
-    draft: { ar: 'مسودة', en: 'Draft', fr: 'Brouillon' },
+    new: { ar: 'جديد', en: 'New', fr: 'Nouveau', ru: 'Новая' },
+    in_review: { ar: 'قيد المراجعة', en: 'In Review', fr: 'En examen', ru: 'На рассмотрении' },
+    contacted: { ar: 'تم التواصل', en: 'Contacted', fr: 'Contacté', ru: 'Связались' },
+    scheduled: { ar: 'تم الحجز', en: 'Scheduled', fr: 'Rendez-vous', ru: 'Запланировано' },
+    completed: { ar: 'مكتمل', en: 'Completed', fr: 'Complété', ru: 'Завершено' },
+    published: { ar: 'منشور', en: 'Published', fr: 'Publié', ru: 'Опубликовано' },
+    draft: { ar: 'مسودة', en: 'Draft', fr: 'Brouillon', ru: 'Черновик' },
   };
 
   const colors: Record<string, string> = {

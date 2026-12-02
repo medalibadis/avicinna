@@ -13,6 +13,7 @@ import {
   getLocalizedPath,
   getPublicBaseUrl,
   isValidLocale,
+  locText,
 } from '@/lib/i18nRoutes';
 import { RegisterLocaleAlternates } from '@/context/LocaleAlternatesContext';
 import { DoctorDetailView } from '@/components/pages/DoctorDetailView';
@@ -36,18 +37,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const customSeo = doctor.seo?.[lang];
-  const docName = doctor.name[lang] || doctor.name.en || doctor.name.ar;
-  const specName = doctor.specialtyName[lang] || doctor.specialtyName.en || doctor.specialtyName.ar;
-  const hospName = doctor.hospital[lang] || doctor.hospital.en || doctor.hospital.ar;
+  const docName = locText(doctor.name, lang);
+  const specName = locText(doctor.specialtyName, lang);
+  const hospName = locText(doctor.hospital, lang);
 
   const fallbackTitle =
     lang === 'ar'
-      ? `${doctor.name.ar} | ${doctor.specialtyName.ar} في تركيا - أفيسينا`
+      ? `${docName} | ${specName} في تركيا - أفيسينا`
       : lang === 'fr'
-      ? `${doctor.name.fr || doctor.name.en} | ${doctor.specialtyName.fr || doctor.specialtyName.en} à Istanbul`
-      : `${doctor.name.en} | ${doctor.specialtyName.en} in Istanbul - AVICINNA`;
+      ? `${docName} | ${specName} à Istanbul`
+      : lang === 'ru'
+      ? `${docName} | ${specName} в Стамбуле - AVICINNA`
+      : `${docName} | ${specName} in Istanbul - AVICINNA`;
   const title = customSeo?.title?.trim() || fallbackTitle;
-  const fallbackDesc = `${doctor.title[lang] || doctor.title.en} — ${hospName}.`;
+  const fallbackDesc = `${locText(doctor.title, lang)} — ${hospName}.`;
   const description = customSeo?.description?.trim() || fallbackDesc;
   const alternates = buildLanguageAlternates({
     section: 'doctors',
@@ -104,18 +107,16 @@ export default async function DoctorDetailPage({ params }: Props) {
       {
         '@type': 'Physician',
         '@id': `${pageUrl}#physician`,
-        name: doctor.name[lang] || doctor.name.en,
-        ...(doctor.title[lang] || doctor.title.en
-          ? { jobTitle: doctor.title[lang] || doctor.title.en }
-          : {}),
-        medicalSpecialty: doctor.specialtyName[lang] || doctor.specialtyName.en,
+        name: locText(doctor.name, lang),
+        ...(locText(doctor.title, lang) ? { jobTitle: locText(doctor.title, lang) } : {}),
+        medicalSpecialty: locText(doctor.specialtyName, lang),
         ...(doctor.image ? { image: doctor.image } : {}),
         url: pageUrl,
-        ...(doctor.hospital[lang] || doctor.hospital.en
+        ...(locText(doctor.hospital, lang)
           ? {
               hospitalAffiliation: {
                 '@type': 'Hospital',
-                name: doctor.hospital[lang] || doctor.hospital.en,
+                name: locText(doctor.hospital, lang),
                 ...(hospUrl ? { url: hospUrl } : {}),
               },
             }
@@ -128,19 +129,19 @@ export default async function DoctorDetailPage({ params }: Props) {
           {
             '@type': 'ListItem',
             position: 1,
-            name: lang === 'ar' ? 'الرئيسية' : lang === 'fr' ? 'Accueil' : 'Home',
+            name: lang === 'ar' ? 'الرئيسية' : lang === 'fr' ? 'Accueil' : lang === 'ru' ? 'Главная' : 'Home',
             item: `${baseUrl}${getLocalizedPath('/', lang)}`,
           },
           {
             '@type': 'ListItem',
             position: 2,
-            name: lang === 'ar' ? 'الأطباء والجراحون' : lang === 'fr' ? 'Médecins' : 'Doctors',
+            name: lang === 'ar' ? 'الأطباء والجراحون' : lang === 'fr' ? 'Médecins' : lang === 'ru' ? 'Врачи' : 'Doctors',
             item: `${baseUrl}${getLocalizedPath('/doctors', lang)}`,
           },
           {
             '@type': 'ListItem',
             position: 3,
-            name: doctor.name[lang] || doctor.name.en,
+            name: locText(doctor.name, lang),
             item: pageUrl,
           },
         ],
@@ -155,6 +156,7 @@ export default async function DoctorDetailPage({ params }: Props) {
           ar: getLocalizedEntityPath('doctors', doctor, 'ar'),
           fr: getLocalizedEntityPath('doctors', doctor, 'fr'),
           en: getLocalizedEntityPath('doctors', doctor, 'en'),
+          ru: getLocalizedEntityPath('doctors', doctor, 'ru'),
         }}
       />
       <script

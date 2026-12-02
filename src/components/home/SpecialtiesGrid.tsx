@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
 import { useData } from '@/context/DataContext';
-import { getLocalizedEntityPath, getLocalizedPath } from '@/lib/i18nRoutes';
+import { getLocalizedEntityPath, getLocalizedPath, locText } from '@/lib/i18nRoutes';
 import { ArrowRight, ArrowLeft } from 'lucide-react';
 
 export const SpecialtiesGrid: React.FC = () => {
@@ -43,7 +43,7 @@ export const SpecialtiesGrid: React.FC = () => {
               >
                 <img
                   src={treatment.image}
-                  alt={treatment.title[language]}
+                  alt={locText(treatment.title, language)}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                   loading={idx < 3 ? 'eager' : 'lazy'}
                 />
@@ -54,17 +54,23 @@ export const SpecialtiesGrid: React.FC = () => {
                     AVICINNA CLINICAL
                   </span>
                   <h3 className="text-sm sm:text-lg lg:text-xl font-bold mb-1.5 text-white leading-snug group-hover:text-[#00BFFF] transition-colors line-clamp-2">
-                    {treatment.title[language]}
+                    {locText(treatment.title, language)}
                   </h3>
                   <div className="hidden sm:block mb-3">
                     <p className="line-clamp-2 text-xs text-slate-200/85 leading-relaxed">
-                      {treatment.shortDescription[language]}
+                      {locText(treatment.shortDescription, language)}
                     </p>
                   </div>
                   <div className="rounded-xl sm:rounded-2xl bg-white/12 backdrop-blur-md border border-white/15 px-2.5 py-1.5 sm:p-2.5">
                     <div className="flex items-center justify-between text-[10.5px] sm:text-[11px] font-semibold text-slate-200 gap-1">
                       <span className="hidden sm:inline text-emerald-300 font-bold">
-                        {language === 'ar' ? 'اعتماد JCI' : language === 'fr' ? 'Certifié JCI' : 'JCI Accredited'}
+                        {language === 'ar'
+                          ? 'اعتماد JCI'
+                          : language === 'fr'
+                          ? 'Certifié JCI'
+                          : language === 'ru'
+                          ? 'Аккредитация JCI'
+                          : 'JCI Accredited'}
                       </span>
                       <span className="text-sky-300 font-bold flex items-center gap-1 ms-auto sm:ms-0">
                         <span className="truncate">{t.specialties.viewDetails}</span>

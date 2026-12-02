@@ -127,6 +127,38 @@ const LOGIN_I18N = {
     complianceBadge: 'Architecture conforme aux normes HIPAA et ISO/IEC 27001',
     authRequired: 'Zone Restreinte : Accès strictement réservé aux membres de la direction AVICINNA.',
   },
+  ru: {
+    portalBadge: 'Защищённый контур • Административный портал',
+    portalTitle: 'Центральная панель управления',
+    portalSubtitle: 'Многофакторная аутентификация международной медицинской платформы AVICINNA',
+    adminIdLabel: 'Логин администратора',
+    adminIdPlaceholder: 'Введите логин администратора',
+    passwordLabel: 'Мастер-пароль',
+    passwordPlaceholder: '••••••••••••',
+    pinLabel: 'Код 2FA из приложения (6 цифр)',
+    pinPlaceholder: '000000',
+    pinHint: 'Введите 6-значный код из Google Authenticator или Authy',
+    signInButton: 'Безопасный вход',
+    signingIn: 'Проверка данных и шифрование сессии...',
+    successMessage: 'Проверка безопасности пройдена. Открытие панели управления...',
+    backToHome: 'На главную сайта',
+    encryptedBadge: 'Шифрование AES-256 GCM',
+    threatMitigation: 'Активная защита от подбора паролей',
+    attemptsLeft: (n: number) => `Осталось попыток до блокировки: ${n}`,
+    lockedTitle: 'Доступ к порталу временно ограничен!',
+    lockedDesc: 'Обнаружены многократные неудачные попытки входа. Этот IP-адрес временно заблокирован.',
+    cooldownIn: 'Снятие блокировки через:',
+    telemetryTitle: 'Центр управления медицинской платформой',
+    telemetryDesc: 'Единый административный центр для управления сетью аккредитованных клиник JCI в Турции, профилями ведущих хирургов и международными заявками пациентов.',
+    stat1Title: 'Сеть аккредитованных клиник',
+    stat1Desc: '14 ведущих медицинских центров (JCI)',
+    stat2Title: 'Протокол Zero-Trust',
+    stat2Desc: 'Многофакторная защита сессии',
+    stat3Title: 'Доступность системы',
+    stat3Desc: '99.99% стабильной работы',
+    complianceBadge: 'Архитектура соответствует стандартам HIPAA и ISO/IEC 27001',
+    authRequired: 'Закрытая зона: доступ разрешён только уполномоченным сотрудникам AVICINNA.',
+  },
 };
 
 function LoginForm() {
@@ -199,7 +231,16 @@ function LoginForm() {
         if (typeof data.remainingAttempts === 'number') {
           setRemainingAttempts(data.remainingAttempts);
         }
-        throw new Error(data.error || (language === 'ar' ? 'فشل تسجيل الدخول' : 'Authentication failed'));
+        throw new Error(
+          data.error ||
+            (language === 'ar'
+              ? 'فشل تسجيل الدخول'
+              : language === 'fr'
+              ? 'Échec de l’authentification'
+              : language === 'ru'
+              ? 'Ошибка входа в систему'
+              : 'Authentication failed')
+        );
       }
 
       setSuccess(true);
@@ -208,7 +249,16 @@ function LoginForm() {
         router.refresh();
       }, 400);
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : (language === 'ar' ? 'حدث خطأ أثناء تسجيل الدخول' : 'An error occurred during authentication');
+      const message =
+        err instanceof Error
+          ? err.message
+          : language === 'ar'
+          ? 'حدث خطأ أثناء تسجيل الدخول'
+          : language === 'fr'
+          ? 'Une erreur est survenue lors de la connexion'
+          : language === 'ru'
+          ? 'Произошла ошибка при аутентификации'
+          : 'An error occurred during authentication';
       setError(message);
     } finally {
       setLoading(false);
@@ -243,7 +293,7 @@ function LoginForm() {
 
           {/* Language Selector */}
           <div className="flex items-center p-1 rounded-full bg-slate-900/80 border border-slate-800 backdrop-blur-xl shadow-md">
-            {(['ar', 'en', 'fr'] as Language[]).map((lng) => (
+            {(['ar', 'en', 'fr', 'ru'] as Language[]).map((lng) => (
               <button
                 key={lng}
                 type="button"
@@ -552,7 +602,13 @@ function LoginForm() {
                       }}
                       className="text-[11px] text-sky-400 hover:underline shrink-0 cursor-pointer"
                     >
-                      {language === 'ar' ? 'تغيير الحساب' : language === 'fr' ? 'Changer' : 'Switch account'}
+                      {language === 'ar'
+                        ? 'تغيير الحساب'
+                        : language === 'fr'
+                        ? 'Changer'
+                        : language === 'ru'
+                        ? 'Сменить'
+                        : 'Switch account'}
                     </button>
                   </div>
                 </div>

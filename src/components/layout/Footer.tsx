@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
 import { Logo } from '@/components/common/Logo';
 import { useData } from '@/context/DataContext';
-import { getLocalizedEntityPath, getLocalizedPath } from '@/lib/i18nRoutes';
+import { getLocalizedEntityPath, getLocalizedPath, locText } from '@/lib/i18nRoutes';
 import { Phone, Mail, MapPin, Clock, ShieldCheck, Lock } from 'lucide-react';
 
 export const Footer: React.FC = () => {
@@ -17,6 +17,7 @@ export const Footer: React.FC = () => {
       ar: 'إسطنبول، ليفنت / أتاشهير، الجمهورية التركية',
       en: 'Istanbul (Levent & Atasehir), Republic of Turkey',
       fr: 'Istanbul (Levent & Atasehir), République de Turquie',
+      ru: 'Стамбул (Левент и Аташехир), Турецкая Республика',
     },
     phone: settings?.contact?.phone || sections.finalCta.phone || '+90 544 282 27 69',
     email: settings?.contact?.email || 'contact@avicinna-health.com',
@@ -24,6 +25,7 @@ export const Footer: React.FC = () => {
       ar: 'التنسيق والاستشارات الطبية متاح 24 ساعة / 7 أيام',
       en: '24/7 International Patient Coordination',
       fr: 'Coordination internationale disponible 24h/24 et 7j/7',
+      ru: 'Международная координация пациентов 24/7',
     },
   };
 
@@ -60,7 +62,7 @@ export const Footer: React.FC = () => {
                     className="text-slate-300/80 hover:text-[#00BFFF] transition-colors flex items-center gap-1.5"
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-[#0097FB]"></span>
-                    <span>{item.title[language]}</span>
+                    <span>{locText(item.title, language)}</span>
                   </Link>
                 </li>
               ))}
@@ -135,7 +137,7 @@ export const Footer: React.FC = () => {
             <div className="space-y-3.5 text-sm text-slate-300/80">
               <div className="flex items-start gap-3">
                 <MapPin className="w-5 h-5 text-[#00BFFF] flex-shrink-0 mt-0.5" />
-                <span>{contactInfo.address[language]}</span>
+                <span>{locText(contactInfo.address, language)}</span>
               </div>
               <div className="flex items-center gap-3">
                 <Phone className="w-5 h-5 text-[#00BFFF] flex-shrink-0" />
@@ -158,7 +160,7 @@ export const Footer: React.FC = () => {
               </div>
               <div className="flex items-center gap-3 text-xs text-emerald-400 pt-1">
                 <Clock className="w-4 h-4 flex-shrink-0" />
-                <span>{contactInfo.workingHours[language]}</span>
+                <span>{locText(contactInfo.workingHours, language)}</span>
               </div>
             </div>
           </div>

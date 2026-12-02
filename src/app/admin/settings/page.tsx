@@ -83,7 +83,7 @@ const settingsDict = {
       feature2Desc: 'تسليط ضوء سريري مباشر بدون تقطيع على الأزرار المستهدفة مع مؤشر حركي يوجه المستخدم خطوة بخطوة.',
       feature3Title: 'نصائح الأقسام التوجيهية المدمجة',
       feature3Desc: 'بطاقات توجيهية استرشادية مدمجة داخل صفحات الأطباء والمستشفيات والطلبات لتسهيل إدارة المحتوى.',
-      statusNoticeActive: 'النظام نشط: تظهر الجولة الإرشادية لجميع المدراء مع دعم كامل للمزامنة واللغات الثلاث (AR • FR • EN).',
+      statusNoticeActive: 'النظام نشط: تظهر الجولة الإرشادية لجميع المدراء مع دعم كامل للمزامنة واللغات الأربع (AR • FR • EN • RU).',
       statusNoticeDisabled: 'النظام معطّل: تم إخفاء زر الترويسة وخطوات الإرشاد بالكامل دون التأثير على عمل أقسام الموقع أو الأطباء.',
     },
     appearance: {
@@ -199,7 +199,7 @@ const settingsDict = {
       feature2Desc: 'Highlights targeted controls with an animated clinical pulse beacon and zero-clipping spotlight precision.',
       feature3Title: 'In-Page Contextual Advice Cards',
       feature3Desc: 'Helpful guidance banners embedded directly into Doctors, Hospitals, and Inquiries management views.',
-      statusNoticeActive: 'Active: Guidance tour is available for all administrators with full trilingual support (AR • FR • EN).',
+      statusNoticeActive: 'Active: Guidance tour is available for all administrators with full 4-language support (AR • FR • EN • RU).',
       statusNoticeDisabled: 'Disabled: Navbar assistant and spotlight tours are completely hidden without affecting data or site sections.',
     },
     appearance: {
@@ -315,7 +315,7 @@ const settingsDict = {
       feature2Desc: 'Met en lumière les boutons cibles grâce à un halo fluide sans aucun débordement de mise en page.',
       feature3Title: 'Conseils Contextuels dans les Sections',
       feature3Desc: 'Bannières d’aide pratique intégrées aux pages Médecins, Hôpitaux et Demandes pour assister l’équipe.',
-      statusNoticeActive: 'Actif : La visite guidée est disponible pour tous les administrateurs en 3 langues (AR • FR • EN).',
+      statusNoticeActive: 'Actif : La visite guidée est disponible pour tous les administrateurs en 4 langues (AR • FR • EN • RU).',
       statusNoticeDisabled: 'Désactivé : L’assistant d’en-tête et les visites sont masqués sans impacter la gestion des données.',
     },
     appearance: {
@@ -392,6 +392,122 @@ const settingsDict = {
       cookieTitle: 'Session Chiffrée HTTP-Only',
       cookieDesc: 'Cookie d’authentification chiffré et protégé contre les attaques de script XSS.',
       auditBadge: 'Tous les audits de sécurité validés',
+    },
+  },
+  ru: {
+    badge: 'Центр настроек и управления',
+    pageTitle: 'Настройки платформы и системы',
+    pageSubtitle: 'Управление официальными контактами, каналами WhatsApp, базой данных и отображением разделов.',
+    saveBtn: 'Сохранить изменения',
+    saveSuccess: 'Все настройки платформы успешно сохранены!',
+    tabs: {
+      general: 'Бренд и контакты',
+      guide: 'Интерактивный гид',
+      appearance: 'Оформление и цвета',
+      whatsapp: 'WhatsApp и каналы',
+      tracking: 'Аналитика (GA4 / Meta)',
+      notifications: 'Уведомления о заявках',
+      database: 'База и синхронизация',
+      sections: 'Видимость разделов',
+      security: 'Безопасность и доступ',
+    },
+    guideSetting: {
+      title: 'Интерактивный гид по панели администратора',
+      badge: 'Система обучения и подсказок UX',
+      sub: 'Централизованное включение или скрытие интерактивных подсказок и туров по разделам панели.',
+      active: 'Интерактивный гид включён для всех администраторов',
+      inactive: 'Интерактивный гид отключён и скрыт',
+      enableBtn: 'Включить гид',
+      disableBtn: 'Отключить гид',
+      activatedToast: 'Интерактивный гид включён!',
+      deactivatedToast: 'Интерактивный гид отключён!',
+      testDriveBtn: 'Запустить интерактивный тур',
+      resetTourBtn: 'Сбросить прогресс тура',
+      resetTourToast: 'Прогресс обучающего тура сброшен для всех администраторов!',
+      featuresTitle: 'Возможности интерактивного гида',
+      feature1Title: 'Кнопка в шапке и горячая клавиша',
+      feature1Desc: 'Отображает кнопку «Гид по панели ?» в верхнем меню и активирует запуск по клавише (?).',
+      feature2Title: 'Подсветка и анимированный указатель',
+      feature2Desc: 'Плавно подсвечивает нужные кнопки и элементы управления без смещения вёрстки.',
+      feature3Title: 'Контекстные подсказки в разделах',
+      feature3Desc: 'Интерактивные карточки-инструкции на страницах врачей, клиник и заявок.',
+      statusNoticeActive: 'Активен: обучающий тур доступен всем администраторам с поддержкой AR • FR • EN • RU.',
+      statusNoticeDisabled: 'Отключён: кнопка гида и подсказки скрыты без влияния на работу сайта.',
+    },
+    appearance: {
+      title: 'Цветовые акценты интерфейса (Fernly)',
+      sub: 'Выберите основной акцентный цвет для всей админ-панели AVICINNA (в дневной и ночной темах).',
+      activeLabel: 'Активный цвет',
+      previewTitle: 'Предпросмотр элементов интерфейса',
+      sampleButton: 'Основная кнопка',
+      sampleBadge: 'Клинический бейдж',
+      sampleLead: 'Новая заявка #AV-884',
+    },
+    general: {
+      title: 'Бренд и реквизиты клиники',
+      sub: 'Официальное название и контакты в шапке и поисковых системах с автопереводом.',
+      brandName: 'Официальное название бренда',
+      contactEmail: 'Официальный Email',
+      workingHours: 'Часы работы медицинского отдела',
+      address: 'Адрес офиса в Стамбуле',
+    },
+    whatsapp: {
+      title: 'WhatsApp и каналы быстрой связи',
+      sub: 'Номер горячей линии для плавающей кнопки и шаблоны автоматических приветствий.',
+      numberLabel: 'Международный номер WhatsApp (только цифры, напр. 905442822769)',
+      testBtn: 'Проверить чат',
+      phoneFormatted: 'Отображаемый номер телефона для пациентов',
+      templatesTitle: 'Шаблоны приветствия при обращении',
+      templateAr: 'Шаблон на арабском',
+      templateEn: 'Шаблон на английском',
+      templateFr: 'Шаблон на французском',
+    },
+    database: {
+      title: 'Состояние базы данных и кэша',
+      sub: 'Мониторинг базы данных, синхронизация и управление локальным кэшем.',
+      cloudConnected: 'База данных подключена и работает в реальном времени',
+      cloudLocal: 'Автономный режим (локальное хранилище)',
+      cloudConnectedSub: 'Врачи, клиники и заявки сохраняются мгновенно.',
+      cloudLocalSub: 'Данные надёжно сохраняются системой.',
+      syncNow: 'Синхронизировать',
+      syncing: 'Синхронизация...',
+      backupDesc: 'Резервная копия позволяет выгрузить все данные CMS в формате JSON.',
+      exportBackup: 'Экспорт JSON-бэкапа',
+      resetCache: 'Очистить кэш',
+      confirmReset: 'Очистить локальный кэш и загрузить данные заново из базы?',
+    },
+    sections: {
+      title: 'Управление видимостью разделов главной',
+      sub: 'Мгновенно включайте или скрывайте любой блок главной страницы.',
+      hero: 'Первый экран (Hero)',
+      heroSub: 'Главный заголовок, поиск и фоновое изображение',
+      statistics: 'Счётчики и статистика',
+      statisticsSub: 'Показатели работы и число клиник',
+      specialties: 'Сетка направлений',
+      specialtiesSub: 'Доступные медицинские и хирургические профили',
+      hospitals: 'Клиники-партнёры',
+      hospitalsSub: 'Сеть клиник с аккредитацией JCI',
+      doctors: 'Врачи и хирурги',
+      doctorsSub: 'Ведущие консультанты и профессора',
+      consultationCta: 'Форма онлайн-консультации',
+      consultationCtaSub: 'Приём медицинских документов и обращений',
+      patientStories: 'Истории пациентов',
+      patientStoriesSub: 'Реальные кейсы и отзывы о лечении',
+      blog: 'Медицинский блог и статьи',
+      blogSub: 'Экспертные статьи и SEO-материалы',
+      whatsappFloating: 'Плавающая кнопка WhatsApp',
+      whatsappFloatingSub: 'Интерактивная кнопка связи в углу экрана',
+    },
+    security: {
+      title: 'Безопасность и защита сессий',
+      sub: 'Протоколы защиты панели управления и предотвращения несанкционированного доступа.',
+      bruteForceTitle: 'Защита от перебора паролей (Brute-Force)',
+      bruteForceDesc: 'Ограничение до 5 попыток входа с автоматической блокировкой IP на 15 минут.',
+      pinTitle: '2FA TOTP Authenticator и роли команды (RBAC)',
+      pinDesc: 'Двухфакторная проверка RFC 6238 через приложение и разграничение ролей (Admin / Editor / Coordinator).',
+      cookieTitle: 'Шифрованные HTTP-Only сессии',
+      cookieDesc: 'Защищённый серверный cookie с блокировкой доступа из JavaScript против XSS.',
+      auditBadge: 'Все проверки безопасности пройдены',
     },
   },
 };
@@ -514,6 +630,8 @@ export default function AdminSettingsPage() {
             ? 'Test de notification exécuté'
             : locale === 'en'
             ? 'Notification test executed'
+            : locale === 'ru'
+            ? 'Тест уведомлений выполнен'
             : 'تم تنفيذ اختبار الإشعارات الفورية'
         );
       } else {
@@ -594,18 +712,21 @@ export default function AdminSettingsPage() {
     en: settings.brandName || 'AVICINNA',
     ar: settings.brandArabic || 'أفيسينا للرعاية الطبية الدولية',
     fr: settings.brandName || 'AVICINNA',
+    ru: settings.brandName || 'AVICINNA',
   };
 
   const workingHoursObj: LocalizedString = {
     ar: settings.contact.workingHours?.ar || 'التنسيق والاستشارات الطبية متاح 24 ساعة / 7 أيام',
     en: settings.contact.workingHours?.en || 'Medical Coordination & Inquiries Available 24/7',
     fr: settings.contact.workingHours?.fr || 'Coordination Médicale & Téléconsultations 24h/24, 7j/7',
+    ru: settings.contact.workingHours?.ru || 'Медицинская координация и консультации 24/7',
   };
 
   const addressObj: LocalizedString = {
     ar: settings.contact.address?.ar || 'إسطنبول، ليفنت / أتاشهير، الجمهورية التركية',
     en: settings.contact.address?.en || 'Istanbul, Levent & Ataşehir Healthcare District, Turkey',
     fr: settings.contact.address?.fr || 'Istanbul, Quartier Médical de Levent & Ataşehir, Turquie',
+    ru: settings.contact.address?.ru || 'Стамбул, медицинские центры Левент и Аташехир, Турция',
   };
 
   return (
@@ -925,7 +1046,7 @@ export default function AdminSettingsPage() {
                       <Keyboard className="w-4 h-4" />
                     </div>
                     <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
-                      {locale === 'ar' ? 'اختصار ؟' : locale === 'fr' ? 'Raccourci ?' : 'Shortcut ?'}
+                      {locale === 'ar' ? 'اختصار ؟' : locale === 'fr' ? 'Raccourci ?' : locale === 'ru' ? 'Клавиша ?' : 'Shortcut ?'}
                     </span>
                   </div>
                   <h4 className="text-xs font-bold text-slate-900 dark:text-white">
@@ -943,7 +1064,7 @@ export default function AdminSettingsPage() {
                       <Target className="w-4 h-4" />
                     </div>
                     <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-300">
-                      {locale === 'ar' ? 'تركيز ضوئي' : locale === 'fr' ? 'Spotlight 0 Débordement' : 'Zero-Clipping'}
+                      {locale === 'ar' ? 'تركيز ضوئي' : locale === 'fr' ? 'Spotlight 0 Débordement' : locale === 'ru' ? 'Без обрезания' : 'Zero-Clipping'}
                     </span>
                   </div>
                   <h4 className="text-xs font-bold text-slate-900 dark:text-white">
@@ -961,7 +1082,7 @@ export default function AdminSettingsPage() {
                       <Layers className="w-4 h-4" />
                     </div>
                     <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300">
-                      {locale === 'ar' ? 'نصائح الصفحات' : locale === 'fr' ? 'Bannières Pages' : 'Page Tips'}
+                      {locale === 'ar' ? 'نصائح الصفحات' : locale === 'fr' ? 'Bannières Pages' : locale === 'ru' ? 'Подсказки' : 'Page Tips'}
                     </span>
                   </div>
                   <h4 className="text-xs font-bold text-slate-900 dark:text-white">
@@ -1251,12 +1372,12 @@ export default function AdminSettingsPage() {
             {/* Counts Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-2">
               {[
-                { label: locale === 'ar' ? 'الأطباء' : locale === 'fr' ? 'Médecins' : 'Doctors', count: doctorCount },
-                { label: locale === 'ar' ? 'المستشفيات' : locale === 'fr' ? 'Hôpitaux' : 'Hospitals', count: hospitals.length },
-                { label: locale === 'ar' ? 'التخصصات' : locale === 'fr' ? 'Spécialités' : 'Specialties', count: treatments.length },
-                { label: locale === 'ar' ? 'المقالات' : locale === 'fr' ? 'Articles' : 'Articles', count: articles.length },
-                { label: locale === 'ar' ? 'القصص' : locale === 'fr' ? 'Témoignages' : 'Stories', count: stories.length },
-                { label: locale === 'ar' ? 'الطلبات' : locale === 'fr' ? 'Demandes' : 'Inquiries', count: inquiries.length },
+                { label: locale === 'ar' ? 'الأطباء' : locale === 'fr' ? 'Médecins' : locale === 'ru' ? 'Врачи' : 'Doctors', count: doctorCount },
+                { label: locale === 'ar' ? 'المستشفيات' : locale === 'fr' ? 'Hôpitaux' : locale === 'ru' ? 'Клиники' : 'Hospitals', count: hospitals.length },
+                { label: locale === 'ar' ? 'التخصصات' : locale === 'fr' ? 'Spécialités' : locale === 'ru' ? 'Направления' : 'Specialties', count: treatments.length },
+                { label: locale === 'ar' ? 'المقالات' : locale === 'fr' ? 'Articles' : locale === 'ru' ? 'Статьи' : 'Articles', count: articles.length },
+                { label: locale === 'ar' ? 'القصص' : locale === 'fr' ? 'Témoignages' : locale === 'ru' ? 'Истории' : 'Stories', count: stories.length },
+                { label: locale === 'ar' ? 'الطلبات' : locale === 'fr' ? 'Demandes' : locale === 'ru' ? 'Заявки' : 'Inquiries', count: inquiries.length },
               ].map((c, i) => (
                 <div key={i} className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 text-center">
                   <div className="text-xl font-black text-slate-900 dark:text-white tabular-nums">{c.count}</div>
@@ -1286,15 +1407,15 @@ export default function AdminSettingsPage() {
                   type="button"
                   onClick={async () => {
                     const ok = await confirm({
-                      title: locale === 'ar' ? 'إعادة تعيين وضبط الكاش المحلي' : 'Reset Local Cache',
+                      title: locale === 'ar' ? 'إعادة تعيين وضبط الكاش المحلي' : locale === 'ru' ? 'Сбросить локальный кэш' : 'Reset Local Cache',
                       message: d.database.confirmReset,
                       variant: 'warning',
                       icon: 'refresh',
-                      confirmText: locale === 'ar' ? 'نعم، أعد الضبط' : 'Reset Cache',
+                      confirmText: locale === 'ar' ? 'نعم، أعد الضبط' : locale === 'ru' ? 'Сбросить кэш' : 'Reset Cache',
                     });
                     if (ok) {
                       clearLocalCache();
-                      toast.success(locale === 'ar' ? 'تمت إعادة ضبط وتطهير الكاش بنجاح' : 'Local cache purged successfully.');
+                      toast.success(locale === 'ar' ? 'تمت إعادة ضبط وتطهير الكاش بنجاح' : locale === 'ru' ? 'Локальный кэш очищен.' : 'Local cache purged successfully.');
                     }
                   }}
                   className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-xs font-bold transition-all cursor-pointer"
@@ -1381,6 +1502,8 @@ export default function AdminSettingsPage() {
                     ? 'Google Analytics 4 (GA4), Meta Pixel & Conversions API'
                     : locale === 'en'
                     ? 'Google Analytics 4 (GA4), Meta Pixel & Conversions API (CAPI)'
+                    : locale === 'ru'
+                    ? 'Google Analytics 4 (GA4), Meta Pixel и Conversions API'
                     : 'إعدادات التتبع والتحليل (GA4 + Meta Pixel + CAPI)'}
                 </span>
               </h2>
@@ -1388,8 +1511,10 @@ export default function AdminSettingsPage() {
                 {locale === 'fr'
                   ? 'Suit automatiquement les conversions de formulaires (Lead / generate_lead) et les clics WhatsApp.'
                   : locale === 'en'
-                  ? 'Automatically tracks form submissions (generate_lead / Lead) and WhatsApp clicks across all 3 languages.'
-                  : 'يتتبع إرسالات الاستمارات (Lead) ونقرات واتساب تلقائياً في اللغات الثلاث ويرسلها لخوادم Meta.'}
+                  ? 'Automatically tracks form submissions (generate_lead / Lead) and WhatsApp clicks across all 4 languages.'
+                  : locale === 'ru'
+                  ? 'Автоматически отслеживает отправку заявок (generate_lead / Lead) и клики по WhatsApp во всех 4 языковых версиях.'
+                  : 'يتتبع إرسالات الاستمارات (Lead) ونقرات واتساب تلقائياً في اللغات الأربع ويرسلها لخوادم Meta.'}
               </p>
             </div>
 
@@ -1406,7 +1531,7 @@ export default function AdminSettingsPage() {
                 className="w-4 h-4 accent-sky-600 cursor-pointer"
               />
               <span className="text-xs font-bold text-slate-800 dark:text-white">
-                {locale === 'fr' ? 'Activer le suivi' : locale === 'en' ? 'Enable Tracking' : 'تفعيل التتبع'}
+                {locale === 'fr' ? 'Activer le suivi' : locale === 'en' ? 'Enable Tracking' : locale === 'ru' ? 'Включить отслеживание' : 'تفعيل التتبع'}
               </span>
             </label>
           </div>
@@ -1495,6 +1620,8 @@ export default function AdminSettingsPage() {
                 ? 'Événements actifs : generate_lead / Lead (soumission formulaire) + whatsapp_click / Contact (clic bouton ou lien WhatsApp) avec déduplication event_id.'
                 : locale === 'en'
                 ? 'Tracked events: generate_lead / Lead (consultation forms) + whatsapp_click / Contact (WhatsApp buttons/links) with server-side CAPI deduplication.'
+                : locale === 'ru'
+                ? 'События: generate_lead / Lead (отправка форм) + whatsapp_click / Contact (клики по WhatsApp) с серверной дедупликацией event_id.'
                 : 'الأحداث المفعّلة: إرسال الاستمارات (generate_lead / Lead) ونقرات واتساب (whatsapp_click / Contact) مع مطابقة event_id.'}
             </span>
             <button
@@ -1521,14 +1648,18 @@ export default function AdminSettingsPage() {
                     ? 'Alertes Instantanées des Nouveaux Leads (Email + Telegram + WhatsApp)'
                     : locale === 'en'
                     ? 'Instant Lead Alerts (Email + Telegram + WhatsApp)'
+                    : locale === 'ru'
+                    ? 'Мгновенные уведомления о заявках (Email + Telegram + WhatsApp)'
                     : 'الإشعارات الفورية للطلبات الجديدة (البريد + تيليجرام + واتساب)'}
                 </span>
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                 {locale === 'fr'
-                  ? 'Envoie une alerte immédiate dès qu’un patient soumet une demande en AR, FR ou EN.'
+                  ? 'Envoie une alerte immédiate dès qu’un patient soumet une demande en AR, FR, EN ou RU.'
                   : locale === 'en'
-                  ? 'Dispatches immediate alerts whenever a consultation form is submitted in Arabic, French, or English.'
+                  ? 'Dispatches immediate alerts whenever a consultation form is submitted in Arabic, French, English, or Russian.'
+                  : locale === 'ru'
+                  ? 'Мгновенно отправляет уведомление, как только пациент оставляет заявку на AR, FR, EN или RU.'
                   : 'إرسال تنبيه فوري للمنسقين عند وصول أي استشارة طبية جديدة بأي لغة.'}
               </p>
             </div>
@@ -1541,7 +1672,7 @@ export default function AdminSettingsPage() {
             >
               {isTestingNotify ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
               <span>
-                {locale === 'fr' ? 'Tester les Alertes' : locale === 'en' ? 'Send Test Notification' : 'إرسال إشعار تجريبي'}
+                {locale === 'fr' ? 'Tester les Alertes' : locale === 'en' ? 'Send Test Notification' : locale === 'ru' ? 'Отправить тест' : 'إرسال إشعار تجريبي'}
               </span>
             </button>
           </div>
@@ -1850,6 +1981,8 @@ export default function AdminSettingsPage() {
                     ? 'Gérer Utilisateurs, 2FA TOTP & Journal d’Activité'
                     : locale === 'en'
                     ? 'Manage Team Accounts, Password, 2FA & Activity Log'
+                    : locale === 'ru'
+                    ? 'Управление командой, паролем, 2FA и журналом аудита'
                     : 'إدارة حسابات الفريق، تغيير كلمة المرور، 2FA، وسجل النشاط'}
                 </span>
               </Link>

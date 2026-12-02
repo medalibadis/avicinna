@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
 import { useData } from '@/context/DataContext';
 import { articleCategories } from '@/data/articles';
-import { getLocalizedEntityPath, getLocalizedPath } from '@/lib/i18nRoutes';
+import { getLocalizedEntityPath, getLocalizedPath, locText } from '@/lib/i18nRoutes';
 import { Clock, Building, ArrowRight, ArrowLeft } from 'lucide-react';
 
 export const MedicalBlogPreview: React.FC = () => {
@@ -95,7 +95,7 @@ export const MedicalBlogPreview: React.FC = () => {
                     : 'bg-white dark:bg-slate-900 text-[#163B63] dark:text-slate-200 hover:bg-[#EAF6FF] dark:hover:bg-slate-800 border border-slate-200/60 dark:border-slate-800'
                 }`}
               >
-                {cat.name[language]}
+                {locText(cat.name, language)}
               </button>
             );
           })}
@@ -121,16 +121,16 @@ export const MedicalBlogPreview: React.FC = () => {
                   <Link
                     href={articleHref}
                     className="block relative h-56 overflow-hidden bg-slate-100 dark:bg-slate-800 cursor-pointer"
-                    aria-label={article.title[language]}
+                    aria-label={locText(article.title, language)}
                   >
                     <img
                       src={article.image}
-                      alt={article.title[language]}
+                      alt={locText(article.title, language)}
                       loading="lazy"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute top-3 right-3 bg-[#0097FB] text-white text-[11px] font-bold px-3 py-1 rounded-full shadow-md pointer-events-none">
-                      {article.categoryName[language]}
+                      {locText(article.categoryName, language)}
                     </div>
                   </Link>
 
@@ -139,7 +139,7 @@ export const MedicalBlogPreview: React.FC = () => {
                       <div className="flex items-center justify-between text-xs text-slate-400 mb-3">
                         <span className="flex items-center gap-1 truncate max-w-[180px]">
                           <Building className="w-3.5 h-3.5 text-[#0097FB] flex-shrink-0" />
-                          <span className="truncate">{article.sourceHospital[language]}</span>
+                          <span className="truncate">{locText(article.sourceHospital, language)}</span>
                         </span>
                         <span className="flex items-center gap-1 flex-shrink-0">
                           <Clock className="w-3.5 h-3.5" />
@@ -151,10 +151,10 @@ export const MedicalBlogPreview: React.FC = () => {
 
                       <Link href={articleHref} className="block cursor-pointer">
                         <h3 className="text-base sm:text-lg font-bold text-[#032654] dark:text-white mb-2 leading-snug group-hover:text-[#0097FB] transition-colors">
-                          {article.title[language]}
+                          {locText(article.title, language)}
                         </h3>
                         <p className="text-xs sm:text-sm text-[#64748B] dark:text-slate-400 leading-relaxed line-clamp-3">
-                          {article.excerpt[language]}
+                          {locText(article.excerpt, language)}
                         </p>
                       </Link>
                     </div>

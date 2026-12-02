@@ -114,6 +114,32 @@ const rteDict = {
     insertImage: 'Insert Image',
     groups: { Treatment: 'Treatment', Doctor: 'Doctor', Hospital: 'Hospital', Article: 'Article', Page: 'Page' } as Record<string, string>,
   },
+  ru: {
+    paragraph: 'Обычный текст',
+    link: 'Ссылка',
+    table: 'Таблица',
+    image: 'Изображение',
+    visual: 'Визуальный',
+    html: 'HTML',
+    linkModalTitle: 'Вставить внутреннюю или внешнюю ссылку',
+    anchorPh: 'Текст ссылки (напр.: Кардиохирургия в Стамбуле)',
+    urlPh: 'URL (напр.: /ru/treatments/cardiac-surgery или https://...)',
+    searchPh: 'Поиск лечения, врачей, клиник...',
+    cancel: 'Отмена',
+    insertLink: 'Вставить ссылку',
+    tableModalTitle: 'Вставить таблицу',
+    rows: 'Строки',
+    cols: 'Столбцы',
+    insertTable: 'Вставить таблицу',
+    imageModalTitle: 'Вставить изображение с Alt Text',
+    uploadMedia: 'Загрузить в медиатеку',
+    pickMedia: 'Или выберите из медиатеки:',
+    imgUrlPh: 'URL изображения',
+    imgAltPh: 'SEO Alt Text (важно для доступности и поиска)',
+    imgCaptionPh: 'Подпись под фото (необязательно)',
+    insertImage: 'Вставить фото',
+    groups: { Treatment: 'Лечение', Doctor: 'Врач', Hospital: 'Клиника', Article: 'Статья', Page: 'Страница' } as Record<string, string>,
+  },
 };
 
 export function RichTextEditor({
@@ -127,7 +153,7 @@ export function RichTextEditor({
 }: RichTextEditorProps) {
   const { treatments, hospitals, articles, pages, media, setMedia } = useData();
   const { language, direction } = useLanguage();
-  const uiLang = language === 'fr' || language === 'en' ? language : 'ar';
+  const uiLang = language === 'fr' || language === 'en' || language === 'ru' ? language : 'ar';
   const t = rteDict[uiLang];
   const editorRef = useRef<HTMLDivElement>(null);
   const [sourceMode, setSourceMode] = useState(false);
@@ -268,8 +294,8 @@ export function RichTextEditor({
   const handleInsertTable = () => {
     const rCount = Math.max(1, Math.min(12, tableRows));
     const cCount = Math.max(1, Math.min(8, tableCols));
-    const headerPrefix = lang === 'ar' ? 'العنوان' : lang === 'fr' ? 'En-tête' : 'Header';
-    const dataText = lang === 'ar' ? 'بيانات' : lang === 'fr' ? 'Donnée' : 'Data';
+    const headerPrefix = lang === 'ar' ? 'العنوان' : lang === 'fr' ? 'En-tête' : lang === 'ru' ? 'Заголовок' : 'Header';
+    const dataText = lang === 'ar' ? 'بيانات' : lang === 'fr' ? 'Donnée' : lang === 'ru' ? 'Данные' : 'Data';
     let headerCells = '';
     for (let c = 0; c < cCount; c++) {
       headerCells += `<th>${headerPrefix} ${c + 1}</th>`;
@@ -297,6 +323,7 @@ export function RichTextEditor({
       fd.append('altAr', imgAlt || file.name);
       fd.append('altEn', imgAlt || file.name);
       fd.append('altFr', imgAlt || file.name);
+      fd.append('altRu', imgAlt || file.name);
       fd.append('folder', 'articles');
       const res = await fetch('/api/media', { method: 'POST', body: fd });
       const data = await res.json();

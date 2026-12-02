@@ -48,7 +48,7 @@ import { slugifyText } from '@/lib/i18nRoutes';
 import type { LocalizedSeo, LocalizedSlugs } from '@/types/cms';
 import { useConfirmDialog } from '@/context/ConfirmDialogContext';
 
-const DEFAULT_LANGUAGES_MAP: Record<'ar' | 'en' | 'fr', string[]> = {
+const DEFAULT_LANGUAGES_MAP: Record<'ar' | 'en' | 'fr' | 'ru', string[]> = {
   ar: [
     'العربية',
     'العربية (مترجم)',
@@ -78,6 +78,16 @@ const DEFAULT_LANGUAGES_MAP: Record<'ar' | 'en' | 'fr', string[]> = {
     'Français (avec interprète)',
     'Allemand',
     'Russe',
+  ],
+  ru: [
+    'Арабский',
+    'Арабский (с переводчиком)',
+    'Английский',
+    'Турецкий',
+    'Французский',
+    'Французский (с переводчиком)',
+    'Немецкий',
+    'Русский',
   ],
 };
 
@@ -351,12 +361,99 @@ const doctorsDict = {
     cancelBtn: 'Annuler',
     stepIndicator: (step: number) => `Étape ${step} sur 6`,
   },
+  ru: {
+    badge: 'Реестр аккредитованных врачей',
+    pageTitle: 'Врачи и хирурги',
+    pageSubtitle: 'Полное управление профилями врачей: карьера, операции, дипломы, членства, языки и медиа.',
+    btnAddDoctor: 'Добавить нового врача',
+    searchPlaceholder: 'Поиск по имени врача, клинике или специальности...',
+    allSpecialties: 'Все специальности',
+    statDoctors: 'Аккредитованных врачей',
+    statExperience: 'Средний стаж',
+    statSurgeries: 'Операций проведено',
+    statSpecialties: 'Специализации',
+    experienceYears: (y: number) => `+${y} лет опыта`,
+    surgeriesCount: (s: number) => `+${s} операций`,
+    publicationsCount: (p: number) => `+${p} публ.`,
+    rating: 'Рейтинг',
+    hasVideo: 'Видео',
+    noVideo: 'Без видео',
+    btnPreview: 'Открыть профиль',
+    btnEdit: 'Редактировать',
+    btnDelete: 'Удалить',
+    deleteConfirm: (name: string) => `Вы уверены, что хотите навсегда удалить профиль врача: ${name}?`,
+    deletedToast: (name: string) => `Профиль врача ${name} удалён.`,
+    savedToast: (name: string) => `Профиль врача ${name} успешно сохранён!`,
+    addedToast: (name: string) => `Врач ${name} добавлен в базу данных!`,
+    noResultsTitle: 'Подходящие врачи не найдены',
+    noResultsSub: 'Попробуйте другое имя или измените фильтр специальности.',
+    modalAddTitle: 'Добавить врача-консультанта',
+    modalEditTitle: (name: string) => `Редактировать профиль: ${name}`,
+    modalSubtitle: 'Студия управления медицинским профилем, резюме и SEO.',
+    tabBasic: '1. Основное и клиника',
+    tabBio: '2. Биография',
+    tabCareer: '3. Карьера',
+    tabExpertise: '4. Специализация и операции',
+    tabEducation: '5. Образование и технологии',
+    tabVideo: '6. Видео',
+    fieldNameAr: 'Имя (араб.) *',
+    fieldNameEn: 'Имя (англ.) *',
+    fieldNameFr: 'Имя (франц.) *',
+    fieldTitleAr: 'Должность (араб.) *',
+    fieldTitleEn: 'Должность (англ.) *',
+    fieldTitleFr: 'Должность (франц.) *',
+    fieldSpecialty: 'Медицинская специальность *',
+    fieldHospital: 'Клиника-партнёр *',
+    metricsTitle: 'Клинические показатели врача',
+    expField: 'Лет опыта',
+    ratingField: 'Рейтинг (из 5)',
+    reviewsField: 'Отзывы',
+    surgeriesField: 'Операций',
+    pubsField: 'Публикаций',
+    fieldLanguages: 'Языки приёма и консультаций',
+    fieldCustomLangPlaceholder: 'Или введите язык и нажмите добавить...',
+    btnAddCustomLang: 'Добавить язык',
+    fieldImage: 'Официальное фото врача *',
+    fieldImageHelper: 'Загрузите портрет в высоком разрешении или вставьте прямую ссылку.',
+    fieldBioAr: 'Подробная биография (араб.) *',
+    fieldBioEn: 'Подробная биография (англ.) *',
+    fieldBioFr: 'Подробная биография (франц.) *',
+    careerHeader: 'Этапы карьеры и должности',
+    careerSub: 'Добавляйте периоды работы, должности и клиники.',
+    btnAddCareer: '+ Добавить этап карьеры',
+    careerEmpty: 'Этапы карьеры пока не добавлены',
+    careerStation: (n: number) => `Этап #${n}`,
+    fieldPeriod: 'Период:',
+    fieldRoleAr: 'Должность (араб.):',
+    fieldRoleEn: 'Должность (англ.):',
+    fieldInstAr: 'Клиника/учреждение (араб.):',
+    fieldInstEn: 'Клиника/учреждение (англ.):',
+    expertiseTitle: 'Клинические подспециализации',
+    expertisePlaceholder: 'Напр.: Коронарное шунтирование, протезирование клапана TAVI...',
+    proceduresTitle: 'Проводимые операции и вмешательства',
+    proceduresPlaceholder: 'Напр.: Малоинвазивное АКШ, пластика митрального клапана...',
+    btnAddTag: '+ Добавить',
+    eduTitle: 'Дипломы, учёные степени и стажировки',
+    eduPlaceholder: 'Напр.: Европейский совет по хирургии, стажировка...',
+    membershipsTitle: 'Членство в медицинских ассоциациях',
+    membershipsPlaceholder: 'Напр.: EACTS, Турецкое медицинское общество...',
+    techTitle: 'Применяемые технологии и оборудование',
+    techPlaceholder: 'Напр.: Робот Da Vinci Xi, МРТ 3 Тесла...',
+    videoNoteTitle: 'Примечание к видео:',
+    videoNoteDesc: 'Видео не обязательно. Если поле пустое, плеер на странице врача не отображается.',
+    fieldVideoUpload: 'Видео с врачом',
+    fieldVideoHelper: 'Вставьте ссылку на YouTube или загрузите видеофайл.',
+    fieldVideoTitleEn: 'Название видео (англ., необязательно):',
+    saveBtn: 'Сохранить профиль врача',
+    cancelBtn: 'Отмена',
+    stepIndicator: (step: number) => `Шаг ${step} из 6`,
+  },
 };
 
 function DoctorsContent() {
   const { treatments, hospitals, addDoctor, updateDoctor, deleteDoctor } = useData();
   const { language, direction } = useLanguage();
-  const langKey = language === 'ar' || language === 'en' || language === 'fr' ? language : 'ar';
+  const langKey = language === 'ar' || language === 'en' || language === 'fr' || language === 'ru' ? language : 'ar';
   const d = doctorsDict[langKey];
   const searchParams = useSearchParams();
   const targetDoctorId = searchParams?.get('edit') || searchParams?.get('id');
@@ -374,8 +471,8 @@ function DoctorsContent() {
   const [isLoadingPage, setIsLoadingPage] = useState(true);
   const [isBulkUpdating, setIsBulkUpdating] = useState(false);
   const [facets, setFacets] = useState<{
-    specialties: Array<{ slug: string; name: { ar: string; en: string; fr: string }; count: number }>;
-    hospitals: Array<{ id: string; name: { ar: string; en: string; fr: string }; count: number }>;
+    specialties: Array<{ slug: string; name: { ar: string; en: string; fr: string; ru?: string }; count: number }>;
+    hospitals: Array<{ id: string; name: { ar: string; en: string; fr: string; ru?: string }; count: number }>;
     totalVisible: number;
     totalHidden: number;
     totalAll: number;
@@ -393,16 +490,18 @@ function DoctorsContent() {
   const [editingDoctor, setEditingDoctor] = useState<Doctor | null>(null);
   const [activeTab, setActiveTab] = useState<'basic' | 'bio' | 'career' | 'expertise' | 'education' | 'video' | 'seo'>('basic');
   const [notification, setNotification] = useState<string | null>(null);
-  const [slugs, setSlugs] = useState<LocalizedSlugs>({ ar: '', fr: '', en: '' });
-  const [seo, setSeo] = useState<LocalizedSeo>({ ar: {}, fr: {}, en: {} });
+  const [slugs, setSlugs] = useState<LocalizedSlugs>({ ar: '', fr: '', en: '', ru: '' });
+  const [seo, setSeo] = useState<LocalizedSeo>({ ar: {}, fr: {}, en: {}, ru: {} });
 
   // Form State (clean empty defaults when adding a new doctor)
   const [nameAr, setNameAr] = useState('');
   const [nameEn, setNameEn] = useState('');
   const [nameFr, setNameFr] = useState('');
+  const [nameRu, setNameRu] = useState('');
   const [titleAr, setTitleAr] = useState('');
   const [titleEn, setTitleEn] = useState('');
   const [titleFr, setTitleFr] = useState('');
+  const [titleRu, setTitleRu] = useState('');
   const [specialtySlug, setSpecialtySlug] = useState('');
   const [hospitalId, setHospitalId] = useState('');
   const [hospitalAr, setHospitalAr] = useState('');
@@ -420,6 +519,7 @@ function DoctorsContent() {
   const [bioAr, setBioAr] = useState('');
   const [bioEn, setBioEn] = useState('');
   const [bioFr, setBioFr] = useState('');
+  const [bioRu, setBioRu] = useState('');
 
   // Tab 3: Career History Timeline
   const [careerList, setCareerList] = useState<EditableCareerItem[]>([]);
@@ -491,7 +591,7 @@ function DoctorsContent() {
   }, [fetchDoctorsPage]);
 
   const allSpecialtyOptions = React.useMemo(() => {
-    const map = new Map<string, { slug: string; name: { ar: string; en: string; fr: string }; count: number }>();
+    const map = new Map<string, { slug: string; name: { ar: string; en: string; fr: string; ru?: string }; count: number }>();
     for (const tr of treatments) {
       map.set(tr.slug, { slug: tr.slug, name: tr.title, count: 0 });
     }
@@ -519,9 +619,11 @@ function DoctorsContent() {
     setNameAr('');
     setNameEn('');
     setNameFr('');
+    setNameRu('');
     setTitleAr('');
     setTitleEn('');
     setTitleFr('');
+    setTitleRu('');
 
     setSpecialtySlug(treatments[0]?.slug || '');
     setHospitalId('');
@@ -540,6 +642,7 @@ function DoctorsContent() {
     setBioAr('');
     setBioEn('');
     setBioFr('');
+    setBioRu('');
 
     setCareerList([]);
     setExpertiseList([]);
@@ -555,8 +658,8 @@ function DoctorsContent() {
     setVideoUrl('');
     setVideoTitleAr('');
     setVideoTitleEn('');
-    setSlugs({ ar: '', fr: '', en: '' });
-    setSeo({ ar: {}, fr: {}, en: {} });
+    setSlugs({ ar: '', fr: '', en: '', ru: '' });
+    setSeo({ ar: {}, fr: {}, en: {}, ru: {} });
 
     setModalOpen(true);
   };
@@ -569,10 +672,12 @@ function DoctorsContent() {
     setNameAr(doc.name.ar || '');
     setNameEn(doc.name.en || '');
     setNameFr(doc.name.fr || doc.name.en || '');
+    setNameRu(doc.name.ru || '');
 
     setTitleAr(doc.title.ar || '');
     setTitleEn(doc.title.en || '');
     setTitleFr(doc.title.fr || doc.title.en || '');
+    setTitleRu(doc.title.ru || '');
 
     setSpecialtySlug(doc.specialtySlug);
 
@@ -594,6 +699,7 @@ function DoctorsContent() {
     setBioAr(doc.biography?.ar || '');
     setBioEn(doc.biography?.en || '');
     setBioFr(doc.biography?.fr || doc.biography?.en || '');
+    setBioRu(doc.biography?.ru || '');
 
     if (doc.careerHistory && doc.careerHistory.length > 0) {
       setCareerList(
@@ -636,11 +742,13 @@ function DoctorsContent() {
       ar: doc.slugs?.ar || doc.slug,
       fr: doc.slugs?.fr || doc.slug,
       en: doc.slugs?.en || doc.slug,
+      ru: doc.slugs?.ru || doc.slug,
     });
     setSeo({
       ar: doc.seo?.ar || {},
       fr: doc.seo?.fr || {},
       en: doc.seo?.en || {},
+      ru: doc.seo?.ru || {},
     });
 
     setModalOpen(true);
@@ -696,13 +804,14 @@ function DoctorsContent() {
   };
 
   const [isAutoTranslatingDoctor, setIsAutoTranslatingDoctor] = useState(false);
-  const [bioTab, setBioTab] = useState<'ar' | 'en' | 'fr'>(langKey);
+  const [bioTab, setBioTab] = useState<'ar' | 'en' | 'fr' | 'ru'>(langKey);
 
   const handleAutoTranslateDoctor = async () => {
-    const sourceLang: 'ar' | 'en' | 'fr' =
+    const sourceLang: 'ar' | 'en' | 'fr' | 'ru' =
       langKey === 'fr' && (bioFr || titleFr) ? 'fr' :
-      langKey === 'en' && (bioEn || titleEn) ? 'en' : 'ar';
-    const targetLangs = (['ar', 'en', 'fr'] as ('ar' | 'en' | 'fr')[]).filter((l) => l !== sourceLang);
+      langKey === 'en' && (bioEn || titleEn) ? 'en' :
+      langKey === 'ru' && (bioRu || titleRu) ? 'ru' : 'ar';
+    const targetLangs = (['ar', 'en', 'fr', 'ru'] as ('ar' | 'en' | 'fr' | 'ru')[]).filter((l) => l !== sourceLang);
 
     const sourcePayload: Record<string, string> = {};
     if (sourceLang === 'fr') {
@@ -711,6 +820,9 @@ function DoctorsContent() {
     } else if (sourceLang === 'en') {
       if (titleEn) sourcePayload.title = titleEn;
       if (bioEn) sourcePayload.biography = bioEn;
+    } else if (sourceLang === 'ru') {
+      if (titleRu) sourcePayload.title = titleRu;
+      if (bioRu) sourcePayload.biography = bioRu;
     } else {
       if (titleAr) sourcePayload.title = titleAr;
       if (bioAr) sourcePayload.biography = bioAr;
@@ -735,10 +847,12 @@ function DoctorsContent() {
         if (data.translations.ar?.title) setTitleAr(data.translations.ar.title);
         if (data.translations.en?.title) setTitleEn(data.translations.en.title);
         if (data.translations.fr?.title) setTitleFr(data.translations.fr.title);
+        if (data.translations.ru?.title) setTitleRu(data.translations.ru.title);
 
         if (data.translations.ar?.biography) setBioAr(data.translations.ar.biography);
         if (data.translations.en?.biography) setBioEn(data.translations.en.biography);
         if (data.translations.fr?.biography) setBioFr(data.translations.fr.biography);
+        if (data.translations.ru?.biography) setBioRu(data.translations.ru.biography);
 
         confetti({
           particleCount: 55,
@@ -785,18 +899,20 @@ function DoctorsContent() {
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const finalNameAr = nameAr.trim() || nameFr.trim() || nameEn.trim();
-    const finalNameEn = nameEn.trim() || nameFr.trim() || nameAr.trim();
-    const finalNameFr = nameFr.trim() || nameEn.trim() || nameAr.trim();
+    const finalNameAr = nameAr.trim() || nameFr.trim() || nameEn.trim() || nameRu.trim();
+    const finalNameEn = nameEn.trim() || nameFr.trim() || nameRu.trim() || nameAr.trim();
+    const finalNameFr = nameFr.trim() || nameEn.trim() || nameRu.trim() || nameAr.trim();
+    const finalNameRu = nameRu.trim() || nameEn.trim() || nameFr.trim() || nameAr.trim();
 
     if (!finalNameAr && !finalNameEn) {
-      showToast(langKey === 'ar' ? 'يرجى إدخال اسم الطبيب.' : 'Please provide doctor name.');
+      showToast(langKey === 'ar' ? 'يرجى إدخال اسم الطبيب.' : langKey === 'ru' ? 'Укажите имя врача.' : 'Please provide doctor name.');
       return;
     }
 
-    const finalTitleAr = titleAr.trim() || titleEn.trim() || titleFr.trim() || '';
-    const finalTitleEn = titleEn.trim() || titleFr.trim() || titleAr.trim() || '';
-    const finalTitleFr = titleFr.trim() || titleEn.trim() || titleAr.trim() || '';
+    const finalTitleAr = titleAr.trim() || titleEn.trim() || titleFr.trim() || titleRu.trim() || '';
+    const finalTitleEn = titleEn.trim() || titleFr.trim() || titleRu.trim() || titleAr.trim() || '';
+    const finalTitleFr = titleFr.trim() || titleEn.trim() || titleRu.trim() || titleAr.trim() || '';
+    const finalTitleRu = titleRu.trim() || titleEn.trim() || titleFr.trim() || titleAr.trim() || '';
 
     const matchedSpecOption = allSpecialtyOptions.find((t) => t.slug === specialtySlug);
     const matchedHospital = hospitals.find((h) => h.id === hospitalId);
@@ -815,11 +931,13 @@ function DoctorsContent() {
           ar: c.roleAr.trim() || c.roleEn.trim(),
           en: c.roleEn.trim() || c.roleAr.trim(),
           fr: c.roleEn.trim() || c.roleAr.trim(),
+          ru: c.roleEn.trim() || c.roleAr.trim(),
         },
         institution: {
           ar: c.instAr.trim() || matchedHospital?.name.ar || '',
           en: c.instEn.trim() || matchedHospital?.name.en || '',
           fr: c.instEn.trim() || matchedHospital?.name.fr || matchedHospital?.name.en || '',
+          ru: c.instEn.trim() || matchedHospital?.name.ru || matchedHospital?.name.en || '',
         },
       }));
 
@@ -838,6 +956,7 @@ function DoctorsContent() {
               ar: videoTitleAr.trim() || `شرح ${finalNameAr}`,
               en: videoTitleEn.trim() || `Clinical Explanation by ${finalNameEn}`,
               fr: `Présentation clinique par ${finalNameFr}`,
+              ru: videoTitleEn.trim() || `Клинический комментарий: ${finalNameRu}`,
             },
             url: validVideoUrl,
           },
@@ -846,7 +965,7 @@ function DoctorsContent() {
 
     const baseSlug = editingDoctor
       ? editingDoctor.slug
-      : slugs.en || slugs.fr || slugs.ar || slugifyText(finalNameEn) || `doctor-${Date.now()}`;
+      : slugs.en || slugs.fr || slugs.ru || slugs.ar || slugifyText(finalNameEn) || `doctor-${Date.now()}`;
 
     const docPayload: Doctor = {
       id: editingDoctor ? editingDoctor.id : `doc-${Date.now()}`,
@@ -855,6 +974,7 @@ function DoctorsContent() {
         ar: (slugs.ar || '').trim() || baseSlug,
         fr: (slugs.fr || '').trim() || baseSlug,
         en: (slugs.en || '').trim() || baseSlug,
+        ru: (slugs.ru || '').trim() || baseSlug,
       },
       seo,
       updatedAt: new Date().toISOString(),
@@ -862,16 +982,18 @@ function DoctorsContent() {
         ar: finalNameAr,
         en: finalNameEn,
         fr: finalNameFr,
+        ru: finalNameRu,
       },
       title: {
         ar: finalTitleAr,
         en: finalTitleEn,
         fr: finalTitleFr,
+        ru: finalTitleRu,
       },
       specialtySlug: specialtySlug || 'general',
       specialtyName: matchedSpecOption
         ? matchedSpecOption.name
-        : editingDoctor?.specialtyName || { ar: specialtySlug, en: specialtySlug, fr: specialtySlug },
+        : editingDoctor?.specialtyName || { ar: specialtySlug, en: specialtySlug, fr: specialtySlug, ru: specialtySlug },
       hospitalId: matchedHospital?.id || '',
       hospitalSlug: matchedHospital?.slug || '',
       hospital: matchedHospital
@@ -879,8 +1001,9 @@ function DoctorsContent() {
             ar: matchedHospital.name.ar,
             en: matchedHospital.name.en,
             fr: matchedHospital.name.fr || matchedHospital.name.en,
+            ru: matchedHospital.name.ru || matchedHospital.name.en,
           }
-        : editingDoctor?.hospital || { ar: hospitalAr, en: hospitalAr, fr: hospitalAr },
+        : editingDoctor?.hospital || { ar: hospitalAr, en: hospitalAr, fr: hospitalAr, ru: hospitalAr },
       experienceYears: Number.isFinite(parsedExp) && parsedExp > 0 ? parsedExp : undefined,
       image: imageUrl.trim(),
       rating: Number.isFinite(parsedRating) && parsedRating > 0 ? parsedRating : undefined,
@@ -893,32 +1016,38 @@ function DoctorsContent() {
         ar: bioAr.trim(),
         en: bioEn.trim() || bioAr.trim(),
         fr: bioFr.trim() || bioEn.trim() || bioAr.trim(),
+        ru: bioRu.trim() || bioEn.trim() || bioAr.trim(),
       },
       careerHistory: assembledCareerHistory,
       areasOfExpertise: {
         ar: cleanExpertise,
         en: cleanExpertise,
         fr: cleanExpertise,
+        ru: cleanExpertise,
       },
       procedures: {
         ar: cleanProcedures,
         en: cleanProcedures,
         fr: cleanProcedures,
+        ru: cleanProcedures,
       },
       education: {
         ar: cleanEducation,
         en: cleanEducation,
         fr: cleanEducation,
+        ru: cleanEducation,
       },
       memberships: {
         ar: cleanMemberships,
         en: cleanMemberships,
         fr: cleanMemberships,
+        ru: cleanMemberships,
       },
       technologies: {
         ar: cleanTechnologies,
         en: cleanTechnologies,
         fr: cleanTechnologies,
+        ru: cleanTechnologies,
       },
       videoUrl: validVideoUrl || undefined,
       videoTitle: validVideoUrl
@@ -926,6 +1055,7 @@ function DoctorsContent() {
             ar: videoTitleAr.trim() || `شرح ${nameAr}`,
             en: videoTitleEn.trim() || `Clinical Explanation by ${nameEn}`,
             fr: `Présentation clinique par ${nameEn}`,
+            ru: videoTitleEn.trim() || `Клинический комментарий: ${finalNameRu}`,
           }
         : undefined,
       videos: docVideos,
@@ -934,30 +1064,30 @@ function DoctorsContent() {
     try {
       if (editingDoctor) {
         await updateDoctor(docPayload);
-        showToast(d.savedToast(docPayload.name[langKey] || docPayload.name.ar));
+        showToast(d.savedToast(docPayload.name[langKey] || docPayload.name.en || docPayload.name.ar));
       } else {
         await addDoctor(docPayload);
-        showToast(d.addedToast(docPayload.name[langKey] || docPayload.name.ar));
+        showToast(d.addedToast(docPayload.name[langKey] || docPayload.name.en || docPayload.name.ar));
       }
       await fetchDoctorsPage();
       setModalOpen(false);
     } catch (err) {
       console.error(err);
-      showToast(langKey === 'ar' ? 'حدث خطأ أثناء حفظ الملف الطبي للطبيب' : 'Error saving doctor profile.');
+      showToast(langKey === 'ar' ? 'حدث خطأ أثناء حفظ الملف الطبي للطبيب' : langKey === 'ru' ? 'Ошибка сохранения профиля врача.' : 'Error saving doctor profile.');
     }
   };
 
   const { confirm } = useConfirmDialog();
 
   const handleDelete = async (doc: Doctor) => {
-    const docName = doc.name[langKey] || doc.name.ar;
+    const docName = doc.name[langKey] || doc.name.en || doc.name.ar;
     const ok = await confirm({
-      title: langKey === 'ar' ? 'تأكيد حذف الطبيب الاستشاري' : 'Delete Physician Profile',
+      title: langKey === 'ar' ? 'تأكيد حذف الطبيب الاستشاري' : langKey === 'ru' ? 'Удалить профиль врача' : 'Delete Physician Profile',
       message: d.deleteConfirm(docName),
       itemName: docName,
       variant: 'danger',
       icon: 'trash',
-      confirmText: langKey === 'ar' ? 'نعم، احذف الطبيب' : 'Delete Doctor',
+      confirmText: langKey === 'ar' ? 'نعم، احذف الطبيب' : langKey === 'ru' ? 'Удалить врача' : 'Delete Doctor',
     });
 
     if (ok) {
@@ -974,9 +1104,13 @@ function DoctorsContent() {
       !doc.isHidden
         ? langKey === 'ar'
           ? 'تم إخفاء الطبيب من القوائم (يبقى متاحاً بالبحث وفي الخريطة)'
+          : langKey === 'ru'
+          ? 'Скрыт из общих списков (доступен в поиске и sitemap)'
           : 'Hidden from listings (still searchable & in sitemap)'
         : langKey === 'ar'
         ? 'تم إظهار الطبيب في القوائم'
+        : langKey === 'ru'
+        ? 'Врач снова отображается в каталоге'
         : 'Doctor restored to public listings'
     );
   };
@@ -995,6 +1129,8 @@ function DoctorsContent() {
         showToast(
           langKey === 'ar'
             ? `تم تحديث ظهور ${json.updatedCount || 0} طبيباً بدون صورة`
+            : langKey === 'ru'
+            ? `Обновлена видимость для ${json.updatedCount || 0} врачей без фото`
             : `Updated visibility for ${json.updatedCount || 0} doctors without photo`
         );
       }
@@ -1047,6 +1183,8 @@ function DoctorsContent() {
             ? 'Guide Pratique : Gestion des Profils Médicaux & Spécialistes'
             : langKey === 'ar'
             ? 'دليل إدارة ملفات الأطباء الجراحين والتخصصات السريرية'
+            : langKey === 'ru'
+            ? 'Интерактивный гид: управление профилями врачей и специальностями'
             : 'Interactive Guide: Surgeon Profiles & Clinical Specialties'
         }
         steps={
@@ -1061,9 +1199,9 @@ function DoctorsContent() {
                 },
                 {
                   title: 'Traduction Automatique',
-                  desc: 'Renseignez le titre et la biographie une seule fois : l’IA traduit simultanément en AR, FR et EN.',
+                  desc: 'Renseignez le titre et la biographie une seule fois : l’IA traduit simultanément en AR, FR, EN et RU.',
                   targetButtonLabel: 'Auto-Translate',
-                  actionOutcome: 'Biographie synchronisée dans les 3 langues',
+                  actionOutcome: 'Biographie synchronisée dans les 4 langues',
                   targetSelector: '#tour-doctor-search',
                 },
                 {
@@ -1098,6 +1236,30 @@ function DoctorsContent() {
                   targetSelector: '#tour-add-doctor-btn',
                 },
               ]
+            : langKey === 'ru'
+            ? [
+                {
+                  title: 'Профиль врача и клиника',
+                  desc: 'Нажмите «Добавить нового врача» или «Редактировать», чтобы привязать специалиста к клинике.',
+                  targetButtonLabel: '+ Добавить врача',
+                  actionOutcome: 'Карточка врача открыта',
+                  targetSelector: '#tour-add-doctor-btn',
+                },
+                {
+                  title: 'Умный автоперевод в 1 клик',
+                  desc: 'Заполните должность и биографию на одном языке — ИИ переведёт на AR, FR, EN и RU.',
+                  targetButtonLabel: 'Auto-Translate',
+                  actionOutcome: 'Биография синхронизирована на 4 языка',
+                  targetSelector: '#tour-doctor-search',
+                },
+                {
+                  title: 'Карьера и видео',
+                  desc: 'Добавьте этапы карьеры, области специализации и обучающие видео.',
+                  targetButtonLabel: 'Специализация и видео',
+                  actionOutcome: 'Данные сохранены',
+                  targetSelector: '#tour-add-doctor-btn',
+                },
+              ]
             : [
                 {
                   title: 'Surgeon Profile & Hospital',
@@ -1108,9 +1270,9 @@ function DoctorsContent() {
                 },
                 {
                   title: 'Smart 1-Click Translation',
-                  desc: 'Enter clinical title and biography once: AI synchronizes AR, FR, and EN simultaneously.',
+                  desc: 'Enter clinical title and biography once: AI synchronizes AR, FR, EN, and RU simultaneously.',
                   targetButtonLabel: 'Auto-Translate',
-                  actionOutcome: 'Biography synced to all 3 languages',
+                  actionOutcome: 'Biography synced to all 4 languages',
                   targetSelector: '#tour-doctor-search',
                 },
                 {
@@ -1137,7 +1299,7 @@ function DoctorsContent() {
         <div className="bg-white dark:bg-slate-900/90 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-              {langKey === 'ar' ? 'ظاهر في القوائم' : langKey === 'fr' ? 'Visibles' : 'Visible in Listings'}
+              {langKey === 'ar' ? 'ظاهر في القوائم' : langKey === 'fr' ? 'Visibles' : langKey === 'ru' ? 'Видимые в каталоге' : 'Visible in Listings'}
             </span>
             <Eye className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
           </div>
@@ -1147,7 +1309,7 @@ function DoctorsContent() {
         <div className="bg-white dark:bg-slate-900/90 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-              {langKey === 'ar' ? 'مخفي من القوائم' : langKey === 'fr' ? 'Masqués des listes' : 'Hidden from Listings'}
+              {langKey === 'ar' ? 'مخفي من القوائم' : langKey === 'fr' ? 'Masqués des listes' : langKey === 'ru' ? 'Скрытые' : 'Hidden from Listings'}
             </span>
             <EyeOff className="w-4 h-4 text-amber-600 dark:text-amber-400" />
           </div>
@@ -1187,7 +1349,7 @@ function DoctorsContent() {
           className="md:col-span-3 bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#0097FB]/20 focus:border-[#0097FB] dark:focus:border-sky-500 cursor-pointer shadow-2xs"
         >
           <option value="all" className="dark:bg-slate-900">
-            {langKey === 'ar' ? `كافة المستشفيات (${facets.totalAll})` : `All Hospitals (${facets.totalAll})`}
+            {langKey === 'ar' ? `كافة المستشفيات (${facets.totalAll})` : langKey === 'ru' ? `Все клиники (${facets.totalAll})` : `All Hospitals (${facets.totalAll})`}
           </option>
           {facets.hospitals.map((h) => (
             <option key={h.id} value={h.id} className="dark:bg-slate-900">
@@ -1223,17 +1385,19 @@ function DoctorsContent() {
           className="md:col-span-2 bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 rounded-2xl px-3 py-3 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer shadow-2xs"
         >
           <option value="all" className="dark:bg-slate-900">
-            {langKey === 'ar' ? 'الكل (مرئي ومخفي)' : 'All Visibility'}
+            {langKey === 'ar' ? 'الكل (مرئي ومخفي)' : langKey === 'ru' ? 'Все статусы' : 'All Visibility'}
           </option>
           <option value="visible" className="dark:bg-slate-900">
-            {langKey === 'ar' ? 'الظاهرون فقط' : 'Visible Only'}
+            {langKey === 'ar' ? 'الظاهرون فقط' : langKey === 'ru' ? 'Только видимые' : 'Visible Only'}
           </option>
           <option value="hidden" className="dark:bg-slate-900">
-            {langKey === 'ar' ? `المخفيون (${facets.totalHidden})` : `Hidden (${facets.totalHidden})`}
+            {langKey === 'ar' ? `المخفيون (${facets.totalHidden})` : langKey === 'ru' ? `Скрытые (${facets.totalHidden})` : `Hidden (${facets.totalHidden})`}
           </option>
           <option value="missing-photo" className="dark:bg-slate-900">
             {langKey === 'ar'
               ? `بدون صورة (${facets.missingPhotoCount})`
+              : langKey === 'ru'
+              ? `Без фото (${facets.missingPhotoCount})`
               : `No Photo (${facets.missingPhotoCount})`}
           </option>
         </select>
@@ -1244,6 +1408,8 @@ function DoctorsContent() {
           <span className="font-semibold text-amber-800 dark:text-amber-300">
             {langKey === 'ar'
               ? `يوجد ${facets.missingPhotoCount} طبيب بدون صورة حقيقية — يمكنك إخفاؤهم من القوائم مع بقائهم قابلين للبحث وفي خريطة الموقع:`
+              : langKey === 'ru'
+              ? `${facets.missingPhotoCount} врачей без фото — их можно скрыть из общих списков, сохранив в поиске и sitemap.xml:`
               : `${facets.missingPhotoCount} doctors have no custom photo — you can hide them from listings while keeping them searchable and in sitemap.xml:`}
           </span>
           <div className="flex items-center gap-2">
@@ -1253,7 +1419,7 @@ function DoctorsContent() {
               onClick={() => handleHideMissingPhotoDoctors(true)}
               className="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold transition-colors cursor-pointer disabled:opacity-50"
             >
-              {langKey === 'ar' ? 'إخفاء كل الأطباء بدون صورة' : 'Hide All Without Photo'}
+              {langKey === 'ar' ? 'إخفاء كل الأطباء بدون صورة' : langKey === 'ru' ? 'Скрыть всех без фото' : 'Hide All Without Photo'}
             </button>
             <button
               type="button"
@@ -1261,7 +1427,7 @@ function DoctorsContent() {
               onClick={() => handleHideMissingPhotoDoctors(false)}
               className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold hover:bg-slate-50 cursor-pointer disabled:opacity-50"
             >
-              {langKey === 'ar' ? 'إظهارهم في القوائم' : 'Unhide All'}
+              {langKey === 'ar' ? 'إظهارهم في القوائم' : langKey === 'ru' ? 'Показать всех' : 'Unhide All'}
             </button>
           </div>
         </div>
@@ -1271,7 +1437,7 @@ function DoctorsContent() {
       {isLoadingPage ? (
         <div className="bg-white dark:bg-slate-900/90 p-12 text-center rounded-3xl border border-slate-200/80 dark:border-slate-800 flex flex-col items-center gap-3 text-slate-400">
           <Loader2 className="w-8 h-8 animate-spin text-sky-500" />
-          <p className="text-xs font-bold">{langKey === 'ar' ? 'جاري تحميل الأطباء...' : 'Loading doctors...'}</p>
+          <p className="text-xs font-bold">{langKey === 'ar' ? 'جاري تحميل الأطباء...' : langKey === 'ru' ? 'Загрузка врачей...' : 'Loading doctors...'}</p>
         </div>
       ) : doctorsList.length === 0 ? (
         <div className="bg-white dark:bg-slate-900/90 p-12 text-center rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-2xs text-slate-400 dark:text-slate-500">
@@ -1331,7 +1497,7 @@ function DoctorsContent() {
                           {doc.isHidden && (
                             <span className="text-[10px] font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 rounded-md flex items-center gap-1">
                               <EyeOff className="w-2.5 h-2.5" />
-                              <span>{langKey === 'ar' ? 'مخفي من القوائم' : 'Hidden'}</span>
+                              <span>{langKey === 'ar' ? 'مخفي من القوائم' : langKey === 'ru' ? 'Скрыт' : 'Hidden'}</span>
                             </span>
                           )}
                           {hasCustomVideo && (
@@ -1456,6 +1622,8 @@ function DoctorsContent() {
               <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                 {langKey === 'ar'
                   ? `عرض صفحة ${page} من ${totalPages} (إجمالي ${totalDoctors} طبيب)`
+                  : langKey === 'ru'
+                  ? `Страница ${page} из ${totalPages} (всего ${totalDoctors} врачей)`
                   : `Showing page ${page} of ${totalPages} (${totalDoctors} doctors)`}
               </div>
               <div className="flex items-center gap-2">
@@ -1466,7 +1634,7 @@ function DoctorsContent() {
                   className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-700 dark:text-slate-200 disabled:opacity-40 cursor-pointer"
                 >
                   <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
-                  <span>{langKey === 'ar' ? 'السابق' : 'Prev'}</span>
+                  <span>{langKey === 'ar' ? 'السابق' : langKey === 'ru' ? 'Назад' : 'Prev'}</span>
                 </button>
                 <span className="px-3 py-1.5 text-xs font-black text-slate-700 dark:text-slate-200">
                   {page} / {totalPages}
@@ -1477,7 +1645,7 @@ function DoctorsContent() {
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                   className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-700 dark:text-slate-200 disabled:opacity-40 cursor-pointer"
                 >
-                  <span>{langKey === 'ar' ? 'التالي' : 'Next'}</span>
+                  <span>{langKey === 'ar' ? 'التالي' : langKey === 'ru' ? 'Далее' : 'Next'}</span>
                   <ChevronRight className="w-4 h-4 rtl:rotate-180" />
                 </button>
               </div>
@@ -1621,27 +1789,29 @@ function DoctorsContent() {
                   <div className="space-y-4 animate-in fade-in duration-150">
                     {/* Doctor Full Name (Write-Once Smart AI Auto-Translate) */}
                     <SmartTranslatableField
-                      label={langKey === 'fr' ? 'Nom Complet du Médecin *' : langKey === 'en' ? 'Doctor Full Name *' : 'اسم الطبيب الجراح *'}
-                      value={{ ar: nameAr, en: nameEn, fr: nameFr }}
+                      label={langKey === 'fr' ? 'Nom Complet du Médecin *' : langKey === 'en' ? 'Doctor Full Name *' : langKey === 'ru' ? 'Полное имя врача *' : 'اسم الطبيب الجراح *'}
+                      value={{ ar: nameAr, en: nameEn, fr: nameFr, ru: nameRu }}
                       activeLocale={langKey as any}
-                      placeholder={langKey === 'fr' ? 'ex: Pr Dr Ahmet Ozkara' : langKey === 'en' ? 'e.g. Prof. Dr. Ahmet Ozkara' : 'مثال: أ. د. أحمد أوزكارا'}
+                      placeholder={langKey === 'fr' ? 'ex: Pr Dr Ahmet Ozkara' : langKey === 'en' ? 'e.g. Prof. Dr. Ahmet Ozkara' : langKey === 'ru' ? 'Напр.: Проф. д-р Ахмет Озкара' : 'مثال: أ. د. أحمد أوزكارا'}
                       onChange={(val) => {
                         setNameAr(val.ar || '');
                         setNameEn(val.en || '');
                         setNameFr(val.fr || '');
+                        setNameRu(val.ru || '');
                       }}
                     />
 
                     {/* Clinical Specialty Title (Write-Once Smart AI Auto-Translate) */}
                     <SmartTranslatableField
-                      label={langKey === 'fr' ? 'Titre Médical & Spécialité Principale *' : langKey === 'en' ? 'Clinical Title & Primary Specialty *' : 'اللقب الطبي والتخصص الدقيق *'}
-                      value={{ ar: titleAr, en: titleEn, fr: titleFr }}
+                      label={langKey === 'fr' ? 'Titre Médical & Spécialité Principale *' : langKey === 'en' ? 'Clinical Title & Primary Specialty *' : langKey === 'ru' ? 'Звание и основная специализация *' : 'اللقب الطبي والتخصص الدقيق *'}
+                      value={{ ar: titleAr, en: titleEn, fr: titleFr, ru: titleRu }}
                       activeLocale={langKey as any}
-                      placeholder={langKey === 'fr' ? 'ex: Professeur de Chirurgie Cardiovasculaire' : langKey === 'en' ? 'e.g. Professor of Cardiovascular Surgery' : 'مثال: استشاري جراحة القلب والأوعية الدموية'}
+                      placeholder={langKey === 'fr' ? 'ex: Professeur de Chirurgie Cardiovasculaire' : langKey === 'en' ? 'e.g. Professor of Cardiovascular Surgery' : langKey === 'ru' ? 'Напр.: Профессор сердечно-сосудистой хирургии' : 'مثال: استشاري جراحة القلب والأوعية الدموية'}
                       onChange={(val) => {
                         setTitleAr(val.ar || '');
                         setTitleEn(val.en || '');
                         setTitleFr(val.fr || '');
+                        setTitleRu(val.ru || '');
                       }}
                     />
 
@@ -1762,6 +1932,8 @@ function DoctorsContent() {
                       <span>
                         {langKey === 'ar'
                           ? 'إخفاء هذا الطبيب من القوائم العامة (يبقى متاحاً بالبحث وفي خريطة الموقع sitemap.xml)'
+                          : langKey === 'ru'
+                          ? 'Скрыть врача из общих списков (останется в поиске и sitemap.xml)'
                           : 'Hide this doctor from public listings (remains searchable and included in sitemap.xml)'}
                       </span>
                     </label>
@@ -1857,15 +2029,16 @@ function DoctorsContent() {
               {activeTab === 'bio' && (
                 <div className="space-y-4 animate-in fade-in duration-150">
                   <SmartTranslatableField
-                    label={langKey === 'fr' ? 'Biographie Clinique & Parcours d’Excellence' : langKey === 'en' ? 'Clinical Biography & Career Summary' : 'النبذة المهنية والمسار السريري'}
-                    value={{ ar: bioAr, en: bioEn, fr: bioFr }}
+                    label={langKey === 'fr' ? 'Biographie Clinique & Parcours d’Excellence' : langKey === 'en' ? 'Clinical Biography & Career Summary' : langKey === 'ru' ? 'Клиническая биография и опыт' : 'النبذة المهنية والمسار السريري'}
+                    value={{ ar: bioAr, en: bioEn, fr: bioFr, ru: bioRu }}
                     activeLocale={langKey as any}
                     multiline
-                    placeholder={langKey === 'fr' ? 'Rédigez la biographie du médecin ici (titres, réalisations, leadership chirurgical)...' : langKey === 'en' ? 'Write the doctor biography here...' : 'اكتب السيرة الذاتية المهنية للطبيب هنا...'}
+                    placeholder={langKey === 'fr' ? 'Rédigez la biographie du médecin ici (titres, réalisations, leadership chirurgical)...' : langKey === 'en' ? 'Write the doctor biography here...' : langKey === 'ru' ? 'Напишите биографию врача здесь...' : 'اكتب السيرة الذاتية المهنية للطبيب هنا...'}
                     onChange={(val) => {
                       setBioAr(val.ar || '');
                       setBioEn(val.en || '');
                       setBioFr(val.fr || '');
+                      setBioRu(val.ru || '');
                     }}
                   />
                 </div>
@@ -2280,11 +2453,11 @@ function DoctorsContent() {
                   <EntitySeoPanel
                     key={editingDoctor?.id || 'new-doctor'}
                     sectionPrefix="doctors"
-                    baseSlug={editingDoctor?.slug || slugifyText(nameEn || nameFr || nameAr) || 'new-doctor'}
+                    baseSlug={editingDoctor?.slug || slugifyText(nameEn || nameFr || nameRu || nameAr) || 'new-doctor'}
                     slugs={slugs}
                     seo={seo}
-                    fallbackTitle={{ ar: nameAr, en: nameEn, fr: nameFr }}
-                    fallbackDesc={{ ar: bioAr, en: bioEn, fr: bioFr }}
+                    fallbackTitle={{ ar: nameAr, en: nameEn, fr: nameFr, ru: nameRu }}
+                    fallbackDesc={{ ar: bioAr, en: bioEn, fr: bioFr, ru: bioRu }}
                     onChangeSlugs={setSlugs}
                     onChangeSeo={setSeo}
                   />
@@ -2302,7 +2475,7 @@ function DoctorsContent() {
                   {activeTab === 'expertise' && d.stepIndicator(4)}
                   {activeTab === 'education' && d.stepIndicator(5)}
                   {activeTab === 'video' && d.stepIndicator(6)}
-                  {activeTab === 'seo' && 'SEO & URLs (AR / FR / EN)'}
+                  {activeTab === 'seo' && 'SEO & URLs (AR / FR / EN / RU)'}
                 </div>
 
                 <div className="flex items-center gap-2">

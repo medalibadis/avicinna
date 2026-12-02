@@ -6,6 +6,7 @@ export interface DoctorVideo {
     ar: string;
     en: string;
     fr: string;
+    ru?: string;
   };
   url: string;
   thumbnail?: string;
@@ -14,13 +15,14 @@ export interface DoctorVideo {
     ar?: string;
     en?: string;
     fr?: string;
+    ru?: string;
   };
 }
 
 export interface DoctorCareerItem {
   period: string;
-  role: { ar: string; en: string; fr: string };
-  institution: { ar: string; en: string; fr: string };
+  role: { ar: string; en: string; fr: string; ru?: string };
+  institution: { ar: string; en: string; fr: string; ru?: string };
 }
 
 export interface Doctor {
@@ -30,17 +32,20 @@ export interface Doctor {
     ar: string;
     en: string;
     fr: string;
+    ru?: string;
   };
   title: {
     ar: string;
     en: string;
     fr: string;
+    ru?: string;
   };
   specialtySlug: string;
   specialtyName: {
     ar: string;
     en: string;
     fr: string;
+    ru?: string;
   };
   hospitalId: string;
   hospitalSlug?: string;
@@ -48,6 +53,7 @@ export interface Doctor {
     ar: string;
     en: string;
     fr: string;
+    ru?: string;
   };
   experienceYears?: number;
   image: string;
@@ -61,32 +67,38 @@ export interface Doctor {
     ar: string;
     en: string;
     fr: string;
+    ru?: string;
   };
   areasOfExpertise: {
     ar: string[];
     en: string[];
     fr: string[];
+    ru?: string[];
   };
   procedures: {
     ar: string[];
     en: string[];
     fr: string[];
+    ru?: string[];
   };
   education: {
     ar: string[];
     en: string[];
     fr: string[];
+    ru?: string[];
   };
   careerHistory?: DoctorCareerItem[];
   memberships?: {
     ar: string[];
     en: string[];
     fr: string[];
+    ru?: string[];
   };
   technologies?: {
     ar: string[];
     en: string[];
     fr: string[];
+    ru?: string[];
   };
   videos?: DoctorVideo[];
   videoUrl?: string;
@@ -94,6 +106,7 @@ export interface Doctor {
     ar: string;
     en: string;
     fr: string;
+    ru?: string;
   };
   slugs?: LocalizedSlugs;
   seo?: LocalizedSeo;

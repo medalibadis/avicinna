@@ -9,7 +9,7 @@ import { getPatientName, type PatientStory } from '@/data/stories';
 import type { HospitalPartner } from '@/data/hospitals';
 import type { Treatment } from '@/data/treatments';
 import type { Doctor } from '@/data/doctors';
-import { getLocalizedEntityPath, getLocalizedPath } from '@/lib/i18nRoutes';
+import { getLocalizedEntityPath, getLocalizedPath, locText, locList } from '@/lib/i18nRoutes';
 import {
   Calendar,
   Building2,
@@ -61,10 +61,12 @@ export function PatientStoryDetailView({
             ? 'لم يتم العثور على القصة المطلوبة'
             : language === 'fr'
             ? 'Témoignage introuvable'
+            : language === 'ru'
+            ? 'История пациента не найдена'
             : 'Story Not Found'}
         </h1>
         <Link
-          href="/patient-stories"
+          href={getLocalizedPath('/patient-stories', language)}
           className="inline-flex items-center gap-2 bg-sky-500 text-white font-semibold px-6 py-2.5 rounded-full"
         >
           <span>
@@ -72,6 +74,8 @@ export function PatientStoryDetailView({
               ? 'العودة لقصص المرضى'
               : language === 'fr'
               ? 'Retour aux Témoignages'
+              : language === 'ru'
+              ? 'К историям пациентов'
               : 'Back to Patient Stories'}
           </span>
         </Link>
@@ -134,6 +138,24 @@ export function PatientStoryDetailView({
       consultationBtn: 'Demander un Avis Médical',
       whatsappBtn: 'Échanger sur WhatsApp',
     },
+    ru: {
+      breadcrumbHome: 'Главная',
+      breadcrumbStories: 'Истории пациентов',
+      verifiedStory: 'Подтверждённая история пациента',
+      timelineHeading: 'Этапы лечения и пребывания в Стамбуле',
+      experienceHeading: 'История лечения и восстановления',
+      hospitalLabel: 'Клиника-партнёр:',
+      doctorLabel: 'Лечащий врач:',
+      treatmentLabel: 'Лечение / Специализация:',
+      sourceLabel: 'Проверенный источник:',
+      viewSourceBtn: 'Открыть источник',
+      stayLabel: 'Длительность пребывания в Турции:',
+      bookSimilarCta: 'Похожая ситуация со здоровьем?',
+      bookSimilarSubtitle:
+        'Отправьте ваши медицинские документы для изучения этой же хирургической командой и составления плана лечения.',
+      consultationBtn: 'Запросить консультацию',
+      whatsappBtn: 'Написать в WhatsApp',
+    },
   }[language];
 
   const patientDisplayName = getPatientName(story.patientName, language);
@@ -165,9 +187,15 @@ export function PatientStoryDetailView({
   const hospitalHref = resolvedHospital
     ? getLocalizedEntityPath('hospitals', resolvedHospital, language)
     : null;
-  const treatmentDisplay = story.treatment[language] || story.treatment.ar;
+  const treatmentDisplay = locText(story.treatment, language);
   const hospitalDisplay =
-    resolvedHospital?.name?.[language] || story.hospital[language] || story.hospital.en || '';
+    locText(resolvedHospital?.name, language) || locText(story.hospital, language);
+  const storyTitle = locText(story.title, language);
+  const storyCountry = locText(story.country, language);
+  const storyDuration = locText(story.duration, language);
+  const storyShort = locText(story.shortStory, language);
+  const storyParagraphs = locList(story.fullExperience, language);
+  const storyDoctorName = locText(story.doctorName, language);
   const storyImgAlt = `${patientDisplayName} - ${treatmentDisplay}${hospitalDisplay ? ` - ${hospitalDisplay}` : ''}`;
 
   return (
@@ -217,7 +245,7 @@ export function PatientStoryDetailView({
 
               {/* Inline Language Switcher Pill */}
               <div dir="ltr" className="relative inline-flex items-center rounded-full border border-slate-200 dark:border-slate-700 bg-slate-100/90 dark:bg-slate-800/90 p-1 shadow-2xs">
-                {(['fr', 'ar', 'en'] as const).map((lang) => {
+                {(['fr', 'ar', 'en', 'ru'] as const).map((lang) => {
                   const isSelected = language === lang;
                   return (
                     <button
@@ -254,7 +282,7 @@ export function PatientStoryDetailView({
                 className="space-y-4"
               >
                 <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 dark:text-white leading-tight">
-                  {story.title[language] || story.title.ar}
+                  {storyTitle}
                 </h1>
 
                 <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm text-slate-600 dark:text-slate-300 pt-2">
@@ -264,18 +292,18 @@ export function PatientStoryDetailView({
                   </div>
                   <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-100 dark:border-slate-700">
                     <MapPin className="w-4 h-4 text-blue-500 dark:text-sky-400" />
-                    <span>{story.country[language] || story.country.ar}</span>
+                    <span>{storyCountry}</span>
                   </div>
                   <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-100 dark:border-slate-700">
                     <Clock className="w-4 h-4 text-blue-500 dark:text-sky-400" />
-                    <span>{story.duration[language] || story.duration.ar}</span>
+                    <span>{storyDuration}</span>
                   </div>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-blue-50/50 dark:bg-sky-950/40 border border-blue-100 dark:border-sky-900/50 flex items-start gap-3">
                   <Quote className="w-6 h-6 text-blue-400 dark:text-sky-400 shrink-0 mt-1" />
                   <p className="text-xs sm:text-sm text-blue-900 dark:text-sky-200 italic leading-relaxed">
-                    {story.shortStory[language] || story.shortStory.ar}
+                    {storyShort}
                   </p>
                 </div>
               </motion.div>
@@ -295,7 +323,7 @@ export function PatientStoryDetailView({
                 <CheckCircle2 className="w-5 h-5 text-sky-500" />
                 <span>{content.experienceHeading}</span>
               </h2>
-              {(story.fullExperience[language] || story.fullExperience.ar || []).map((paragraph, idx) => (
+              {storyParagraphs.map((paragraph, idx) => (
                 <p
                   key={idx}
                   className="text-slate-700 dark:text-slate-300 leading-relaxed text-sm sm:text-base"
@@ -317,10 +345,10 @@ export function PatientStoryDetailView({
                   <div key={idx} className="relative pr-6 rtl:pr-6 rtl:pl-0 ltr:pl-6 ltr:pr-0">
                     <div className="absolute -right-2 rtl:-right-2 rtl:left-auto ltr:-left-2 ltr:right-auto top-1 w-4 h-4 rounded-full bg-sky-500 border-4 border-white dark:border-slate-900 shadow" />
                     <div className="font-bold text-sky-600 dark:text-sky-400 text-xs sm:text-sm">
-                      {item.step[language] || item.step.ar}
+                      {locText(item.step, language)}
                     </div>
                     <div className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 mt-0.5">
-                      {item.detail[language] || item.detail.ar}
+                      {locText(item.detail, language)}
                     </div>
                   </div>
                 ))}
@@ -337,6 +365,8 @@ export function PatientStoryDetailView({
                   ? 'بيانات الإجراء الطبي'
                   : language === 'fr'
                   ? 'Détails de l’Intervention'
+                  : language === 'ru'
+                  ? 'Детали лечения'
                   : 'Procedure Details'}
               </h3>
               <div className="space-y-3.5 text-xs sm:text-sm">
@@ -345,7 +375,7 @@ export function PatientStoryDetailView({
                   {linkedDoctors.length > 0 ? (
                     <div className="space-y-2">
                       {linkedDoctors.map((doc) => {
-                        const docName = doc.name[language] || doc.name.en || doc.name.ar;
+                        const docName = locText(doc.name, language);
                         return (
                           <Link
                             key={doc.id}
@@ -355,7 +385,7 @@ export function PatientStoryDetailView({
                             {doc.image && (
                               <img
                                 src={doc.image}
-                                alt={`${docName} - ${doc.specialtyName[language] || ''}`}
+                                alt={`${docName} - ${locText(doc.specialtyName, language)}`}
                                 className="w-8 h-8 rounded-lg object-cover shrink-0"
                               />
                             )}
@@ -367,7 +397,7 @@ export function PatientStoryDetailView({
                     </div>
                   ) : (
                     <div className="font-bold text-slate-800 dark:text-slate-200">
-                      {story.doctorName[language] || story.doctorName.en || story.doctorName.ar}
+                      {storyDoctorName}
                     </div>
                   )}
                 </div>
@@ -400,7 +430,7 @@ export function PatientStoryDetailView({
 
                 <div>
                   <div className="text-slate-400 dark:text-slate-500 font-medium">{content.stayLabel}</div>
-                  <div className="font-bold text-slate-800 dark:text-slate-200">{story.duration[language]}</div>
+                  <div className="font-bold text-slate-800 dark:text-slate-200">{storyDuration}</div>
                 </div>
 
                 {story.sourceLink && (

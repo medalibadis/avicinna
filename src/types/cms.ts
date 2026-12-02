@@ -1,15 +1,17 @@
-export type Locale = 'ar' | 'en' | 'fr';
+export type Locale = 'ar' | 'en' | 'fr' | 'ru';
 
 export interface LocalizedString {
   ar: string;
   en: string;
   fr: string;
+  ru?: string;
 }
 
 export interface LocalizedSlugs {
   ar?: string;
   en?: string;
   fr?: string;
+  ru?: string;
 }
 
 export interface SeoMeta {
@@ -22,6 +24,7 @@ export interface LocalizedSeo {
   ar?: SeoMeta;
   en?: SeoMeta;
   fr?: SeoMeta;
+  ru?: SeoMeta;
 }
 
 export interface FaqItem {

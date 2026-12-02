@@ -40,24 +40,28 @@ export interface WordPressArticle {
     ar: string;
     en: string;
     fr: string;
+    ru?: string;
   };
   title: {
     ar: string;
     en: string;
     fr: string;
+    ru?: string;
   };
   excerpt: {
     ar: string;
     en: string;
     fr: string;
+    ru?: string;
   };
   htmlContent: string;
-  htmlContentMap?: { ar: string; en: string; fr: string };
+  htmlContentMap?: { ar: string; en: string; fr: string; ru?: string };
   paragraphs: string[];
   content?: {
     ar: string[];
     en: string[];
     fr: string[];
+    ru?: string[];
   };
   slugs?: LocalizedSlugs;
   localizedSeo?: LocalizedSeo;
@@ -70,12 +74,13 @@ export interface WordPressArticle {
     ar: string;
     en: string;
     fr: string;
+    ru?: string;
   };
   image: string;
   authorDoctorId?: string;
   author: {
-    name: { ar: string; en: string; fr: string };
-    role: { ar: string; en: string; fr: string };
+    name: { ar: string; en: string; fr: string; ru?: string };
+    role: { ar: string; en: string; fr: string; ru?: string };
   };
   medicalReviewer?: MedicalReviewerInfo;
   seo: {
@@ -156,16 +161,19 @@ export function normalizeWordPressPost(raw: WordPressRawPost): WordPressArticle 
       ar: categoryNameAr,
       en: isTitleArabic ? '' : categoryNameAr,
       fr: isTitleArabic ? '' : categoryNameAr,
+      ru: isTitleArabic ? '' : categoryNameAr,
     },
     title: {
       ar: isTitleArabic ? cleanTitle : '',
       en: isTitleArabic ? '' : cleanTitle,
       fr: isTitleArabic ? '' : cleanTitle,
+      ru: isTitleArabic ? '' : cleanTitle,
     },
     excerpt: {
       ar: isExcerptArabic ? cleanExcerpt : '',
       en: isExcerptArabic ? '' : cleanExcerpt,
       fr: isExcerptArabic ? '' : cleanExcerpt,
+      ru: isExcerptArabic ? '' : cleanExcerpt,
     },
     htmlContent: rawHtml,
     paragraphs: paragraphs.length > 0 ? paragraphs : [cleanExcerpt],
@@ -175,13 +183,14 @@ export function normalizeWordPressPost(raw: WordPressRawPost): WordPressArticle 
       ar: hospitalName,
       en: hospitalName,
       fr: hospitalName,
+      ru: hospitalName,
     },
     image:
       raw.featured_media_url ||
       'https://images.unsplash.com/photo-1579154204601-01588f351e67?q=80&w=1200&auto=format&fit=crop',
     author: {
-      name: { ar: authorName, en: authorName, fr: authorName },
-      role: { ar: authorRole, en: authorRole, fr: authorRole },
+      name: { ar: authorName, en: authorName, fr: authorName, ru: authorName },
+      role: { ar: authorRole, en: authorRole, fr: authorRole, ru: authorRole },
     },
     seo: {
       title: raw.rank_math_seo?.title || `${cleanTitle} - AVICINNA`,
@@ -199,9 +208,14 @@ export function normalizeWordPressPost(raw: WordPressRawPost): WordPressArticle 
 export function convertLocalArticleToWP(art: Article, lang: Locale = 'ar'): WordPressArticle {
   const publicBaseUrl = getPublicSiteUrl();
   const arParagraphs = art.content?.ar || (art as any).paragraphs || [];
-  const paragraphsForLang = art.content?.[lang] || arParagraphs;
+  const paragraphsForLang = art.content?.[lang]?.length
+    ? art.content[lang]!
+    : art.content?.en?.length
+    ? art.content.en
+    : arParagraphs;
   const htmlForLang =
     art.htmlContent?.[lang]?.trim() ||
+    art.htmlContent?.en?.trim() ||
     art.htmlContent?.ar?.trim() ||
     paragraphsForLang.map((p: string) => `<p>${p}</p>`).join('');
 

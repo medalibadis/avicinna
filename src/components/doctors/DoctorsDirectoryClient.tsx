@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
 import type { Doctor } from '@/data/doctors';
 import type { DoctorHospitalFacet, DoctorSpecialtyFacet } from '@/lib/db';
-import { getLocalizedEntityPath, getLocalizedPath } from '@/lib/i18nRoutes';
+import { getLocalizedEntityPath, getLocalizedPath, locText, locList } from '@/lib/i18nRoutes';
 import {
   Search,
   Building2,
@@ -132,6 +132,23 @@ export function DoctorsDirectoryClient({
       next: 'Suivant',
       clearFilters: 'Réinitialiser',
     },
+    ru: {
+      searchPlaceholder: 'Поиск по имени врача, специализации или клинике...',
+      searchBtn: 'Поиск',
+      allSpecialties: 'Все специализации',
+      allHospitals: 'Все клиники',
+      experienceYears: 'лет опыта',
+      viewProfile: 'Профиль врача',
+      bookAppointment: 'Запись на консультацию',
+      noResults: 'По вашему запросу врачи не найдены. Попробуйте изменить параметры поиска.',
+      showing: 'Показано',
+      of: 'из',
+      doctorsCount: 'врачей-специалистов',
+      pageLabel: (p: number, tp: number) => `Страница ${p} из ${tp}`,
+      prev: 'Назад',
+      next: 'Вперёд',
+      clearFilters: 'Сбросить фильтры',
+    },
   }[language];
 
   // Build windowed SSR page numbers for clean crawling
@@ -188,7 +205,7 @@ export function DoctorsDirectoryClient({
                 <option value="all">{content.allHospitals}</option>
                 {hospitalFacets.map((h) => (
                   <option key={h.id} value={h.id}>
-                    {h.name[language] || h.name.en || h.id} ({h.count})
+                    {locText(h.name, language, h.id)} ({h.count})
                   </option>
                 ))}
               </select>
@@ -205,7 +222,7 @@ export function DoctorsDirectoryClient({
                 <option value="all">{content.allSpecialties}</option>
                 {specialtyFacets.map((sp) => (
                   <option key={sp.slug} value={sp.slug}>
-                    {sp.name[language] || sp.name.en || sp.slug} ({sp.count})
+                    {locText(sp.name, language, sp.slug)} ({sp.count})
                   </option>
                 ))}
               </select>
@@ -234,7 +251,7 @@ export function DoctorsDirectoryClient({
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                 }`}
               >
-                {item.name[language] || item.name.en || item.slug} ({item.count})
+                {locText(item.name, language, item.slug)} ({item.count})
               </Link>
             ))}
           </div>
@@ -272,10 +289,11 @@ export function DoctorsDirectoryClient({
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {initialDoctors.map((doctor) => {
                 const doctorHref = getLocalizedEntityPath('doctors', doctor, language);
-                const docName = doctor.name[language] || doctor.name.en || doctor.name.ar;
-                const docSpec =
-                  doctor.specialtyName[language] || doctor.specialtyName.en || doctor.specialtyName.ar;
-                const docHosp = doctor.hospital[language] || doctor.hospital.en || doctor.hospital.ar;
+                const docName = locText(doctor.name, language);
+                const docSpec = locText(doctor.specialtyName, language);
+                const docHosp = locText(doctor.hospital, language);
+                const docTitle = locText(doctor.title, language);
+                const docExpertise = locList(doctor.areasOfExpertise, language);
                 const altText = `${docName} - ${docSpec}${docHosp ? ` - ${docHosp}` : ''}`;
 
                 return (
@@ -319,9 +337,9 @@ export function DoctorsDirectoryClient({
                           <h2 className="text-xl font-bold text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
                             {docName}
                           </h2>
-                          {(doctor.title[language] || doctor.title.ar) && (
+                          {docTitle && (
                             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
-                              {doctor.title[language] || doctor.title.ar}
+                              {docTitle}
                             </p>
                           )}
                         </Link>
@@ -333,9 +351,9 @@ export function DoctorsDirectoryClient({
                           </div>
                         )}
 
-                        {((doctor.areasOfExpertise?.[language] || doctor.areasOfExpertise?.ar) || []).length > 0 && (
+                        {docExpertise.length > 0 && (
                           <div className="mt-3 flex flex-wrap gap-1.5">
-                            {(doctor.areasOfExpertise[language] || doctor.areasOfExpertise.ar)
+                            {docExpertise
                               .slice(0, 2)
                               .map((area, areaIdx) => (
                                 <span

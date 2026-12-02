@@ -15,6 +15,7 @@ import {
   getLocalizedPath,
   getPublicBaseUrl,
   isValidLocale,
+  locText,
 } from '@/lib/i18nRoutes';
 import { RegisterLocaleAlternates } from '@/context/LocaleAlternatesContext';
 import { PatientStoryDetailView } from '@/components/pages/PatientStoryDetailView';
@@ -38,8 +39,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const customSeo = story.seo?.[lang];
-  const title = customSeo?.title?.trim() || `${story.title[lang] || story.title.ar} | AVICINNA`;
-  const description = customSeo?.description?.trim() || story.shortStory[lang] || story.shortStory.ar;
+  const stTitle = locText(story.title, lang);
+  const title = customSeo?.title?.trim() || `${stTitle} | AVICINNA`;
+  const description = customSeo?.description?.trim() || locText(story.shortStory, lang);
   const alternates = buildLanguageAlternates({
     section: 'patient-stories',
     entity: story,
@@ -55,7 +57,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       url: alternates.canonical as string,
-      images: [{ url: story.image, width: 1200, height: 630, alt: story.title[lang] }],
+      images: [{ url: story.image, width: 1200, height: 630, alt: stTitle }],
       type: 'article',
     },
   };
@@ -112,19 +114,19 @@ export default async function PatientStoryDetailPage({ params }: Props) {
       {
         '@type': 'ListItem',
         position: 1,
-        name: lang === 'ar' ? 'الرئيسية' : lang === 'fr' ? 'Accueil' : 'Home',
+        name: lang === 'ar' ? 'الرئيسية' : lang === 'fr' ? 'Accueil' : lang === 'ru' ? 'Главная' : 'Home',
         item: `${baseUrl}${getLocalizedPath('/', lang)}`,
       },
       {
         '@type': 'ListItem',
         position: 2,
-        name: lang === 'ar' ? 'قصص المرضى' : lang === 'fr' ? 'Témoignages' : 'Patient Stories',
+        name: lang === 'ar' ? 'قصص المرضى' : lang === 'fr' ? 'Témoignages' : lang === 'ru' ? 'Истории пациентов' : 'Patient Stories',
         item: `${baseUrl}${getLocalizedPath('/patient-stories', lang)}`,
       },
       {
         '@type': 'ListItem',
         position: 3,
-        name: story.title[lang] || story.title.ar,
+        name: locText(story.title, lang),
         item: pageUrl,
       },
     ],
@@ -137,6 +139,7 @@ export default async function PatientStoryDetailPage({ params }: Props) {
           ar: getLocalizedEntityPath('patient-stories', story, 'ar'),
           fr: getLocalizedEntityPath('patient-stories', story, 'fr'),
           en: getLocalizedEntityPath('patient-stories', story, 'en'),
+          ru: getLocalizedEntityPath('patient-stories', story, 'ru'),
         }}
       />
       <script

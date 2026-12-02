@@ -56,7 +56,7 @@ function paragraphsToHtml(paragraphs: string[] = []): string {
   return paragraphs.filter(Boolean).map((p) => `<p>${p}</p>`).join('\n');
 }
 
-type Lang = 'ar' | 'en' | 'fr';
+type Lang = 'ar' | 'en' | 'fr' | 'ru';
 
 const blogDict = {
   ar: {
@@ -79,9 +79,9 @@ const blogDict = {
     wpSyncTitle: 'التزامن التلقائي مع WordPress Headless CMS',
     wpSyncSubtitle: 'إنشاء المقال وتحديث الكاش اللحظي (On-Demand ISR Revalidation)',
     wpSyncCheck: 'مزامنة ونشر',
-    autoTranslateBtn: 'ترجمة ذكية فورية لجميع اللغات (AR / FR / EN)',
+    autoTranslateBtn: 'ترجمة ذكية فورية لجميع اللغات (AR / FR / EN / RU)',
     translating: 'جارٍ الترجمة الطبية بالذكاء الاصطناعي...',
-    writeInOneTab: 'اكتب في أي لغة، وسيترجم النظام الطبي اللغات الأخرى تلقائياً',
+    writeInOneTab: 'اكتب في أي لغة، وسيترجم النظام الطبي اللغات الثلاث الأخرى تلقائياً',
     fieldTitle: 'عنوان المقال',
     fieldExcerpt: 'الملخص السريري / المقتطف',
     fieldBody: 'محرر المحتوى الطبي الاحترافي (Rich Text)',
@@ -98,7 +98,7 @@ const blogDict = {
     btnSave: 'حفظ ونشر المقال',
     btnSaving: 'جاري النشر والمزامنة مع ووردبريس...',
     btnCancel: 'إلغاء',
-    toastTranslated: 'تمت الترجمة الطبية بنجاح لجميع اللغات!',
+    toastTranslated: 'تمت الترجمة الطبية بنجاح لجميع اللغات الأربع!',
   },
   en: {
     badge: 'Medical Blog & CMS Studio',
@@ -120,9 +120,9 @@ const blogDict = {
     wpSyncTitle: 'Automated Headless WordPress Sync',
     wpSyncSubtitle: 'Instant ISR revalidation and multi-channel publication',
     wpSyncCheck: 'Sync & Publish',
-    autoTranslateBtn: 'Auto-Translate to All Languages (AR / FR / EN)',
+    autoTranslateBtn: 'Auto-Translate to All Languages (AR / FR / EN / RU)',
     translating: 'Translating with Medical AI Pipeline...',
-    writeInOneTab: 'Write in any language tab; AI accurately translates medical terminology across all 3 languages.',
+    writeInOneTab: 'Write in any language tab; AI accurately translates medical terminology across all 4 languages.',
     fieldTitle: 'Article Title',
     fieldExcerpt: 'Clinical Summary / Excerpt',
     fieldBody: 'Rich-Text Clinical Article Body (H2/H3, Links, Tables, Images)',
@@ -139,7 +139,7 @@ const blogDict = {
     btnSave: 'Save & Publish Article',
     btnSaving: 'Publishing & Syncing with WordPress...',
     btnCancel: 'Cancel',
-    toastTranslated: 'AI Medical translation complete across AR, EN, and FR!',
+    toastTranslated: 'AI Medical translation complete across AR, EN, FR, and RU!',
   },
   fr: {
     badge: 'Blog Médical & Gestion de Contenu',
@@ -161,7 +161,7 @@ const blogDict = {
     wpSyncTitle: 'Synchronisation Automatique Headless WordPress',
     wpSyncSubtitle: 'Publication instantanée et revalidation ISR sur mesure',
     wpSyncCheck: 'Synchroniser & Publier',
-    autoTranslateBtn: 'Traduire vers toutes les langues (AR / FR / EN)',
+    autoTranslateBtn: 'Traduire vers toutes les langues (AR / FR / EN / RU)',
     translating: 'Traduction médicale IA en cours...',
     writeInOneTab: 'Rédigez dans la langue de votre choix, l’IA traduit fidèlement les autres langues.',
     fieldTitle: 'Titre de l’article',
@@ -180,7 +180,48 @@ const blogDict = {
     btnSave: 'Enregistrer & Publier',
     btnSaving: 'Publication et synchronisation en cours...',
     btnCancel: 'Annuler',
-    toastTranslated: 'Traduction médicale IA terminée avec succès en AR, FR et EN !',
+    toastTranslated: 'Traduction médicale IA terminée avec succès en AR, FR, EN et RU !',
+  },
+  ru: {
+    badge: 'Медицинский блог и CMS-студия',
+    wpOnline: (n: number) => `WordPress подключён (${n} статей)`,
+    wpLocalReady: 'Встроенная Rich-Text CMS активна',
+    pageTitle: 'Управление блогом и статьями',
+    pageSubtitle: 'Публикуйте клинические статьи с синхронизацией в Headless WordPress и поисковыми системами.',
+    btnAddArticle: 'Добавить статью',
+    searchPlaceholder: 'Поиск по заголовку, категории или врачу-автору...',
+    readMin: 'мин',
+    btnEdit: 'Изменить',
+    btnPreview: 'Открыть статью на сайте',
+    btnDelete: 'Удалить статью',
+    deleteConfirm: (t: string) => `Вы уверены, что хотите навсегда удалить статью: ${t}?`,
+    modalAddTitle: 'Создать новую медицинскую статью',
+    modalEditTitle: 'Редактировать медицинскую статью',
+    modalAddSubtitle: 'Введите данные статьи для публикации в WordPress и на платформе AVICINNA',
+    modalEditSubtitle: 'Обновите метаданные и многоязычный клинический контент',
+    wpSyncTitle: 'Автосинхронизация с Headless WordPress',
+    wpSyncSubtitle: 'Мгновенная ревалидация ISR и публикация по всем каналам',
+    wpSyncCheck: 'Синхронизировать и опубликовать',
+    autoTranslateBtn: 'Автоперевод на все языки (AR / FR / EN / RU)',
+    translating: 'ИИ выполняет медицинский перевод...',
+    writeInOneTab: 'Пишите в любой языковой вкладке — ИИ точно переведёт медицинскую терминологию на AR, FR, EN и RU.',
+    fieldTitle: 'Заголовок статьи',
+    fieldExcerpt: 'Клиническое резюме / анонс',
+    fieldBody: 'Визуальный редактор статьи (H2/H3, ссылки, таблицы, изображения)',
+    fieldCategory: 'Категория статьи *',
+    fieldReadingTime: 'Время чтения (минут) *',
+    fieldAuthorName: 'Имя врача или автора *',
+    fieldAuthorRole: 'Клиническая специализация автора *',
+    fieldHospital: 'Аккредитованная клиника-партнёр *',
+    fieldImage: 'Обложка статьи *',
+    seoSectionTitle: 'SEO-оптимизация для поисковых систем (Rank Math SEO)',
+    focusKeyword: 'Фокусное ключевое слово (Focus Keyword)',
+    seoTitle: 'SEO-заголовок для Google',
+    seoDescription: 'Мета-описание (Meta Description)',
+    btnSave: 'Сохранить и опубликовать',
+    btnSaving: 'Публикация и синхронизация с WordPress...',
+    btnCancel: 'Отмена',
+    toastTranslated: 'Медицинский ИИ-перевод выполнен для AR, FR, EN и RU!',
   },
 };
 
@@ -188,7 +229,7 @@ export default function AdminBlogPage() {
   const { articles, addArticle, updateArticle, deleteArticle } = useData();
   const [pickerDoctors, setPickerDoctors] = useState<typeof import('@/data/doctors').doctorsData>([]);
   const { language, direction } = useLanguage();
-  const langKey = (language === 'fr' || language === 'en' || language === 'ar' ? language : 'ar') as Lang;
+  const langKey = (language === 'fr' || language === 'en' || language === 'ar' || language === 'ru' ? language : 'ar') as Lang;
   const t = blogDict[langKey];
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -207,39 +248,42 @@ export default function AdminBlogPage() {
   const [editorTab, setEditorTab] = useState<Lang>(langKey);
   const [isTranslating, setIsTranslating] = useState(false);
 
-  const [titles, setTitles] = useState<Record<Lang, string>>({ ar: '', en: '', fr: '' });
-  const [excerpts, setExcerpts] = useState<Record<Lang, string>>({ ar: '', en: '', fr: '' });
-  const [bodies, setBodies] = useState<Record<Lang, string>>({ ar: '', en: '', fr: '' });
+  const [titles, setTitles] = useState<Record<Lang, string>>({ ar: '', en: '', fr: '', ru: '' });
+  const [excerpts, setExcerpts] = useState<Record<Lang, string>>({ ar: '', en: '', fr: '', ru: '' });
+  const [bodies, setBodies] = useState<Record<Lang, string>>({ ar: '', en: '', fr: '', ru: '' });
 
   const [categorySlug, setCategorySlug] = useState('oncology');
   const [readingTime, setReadingTime] = useState(5);
   const [authorDoctorId, setAuthorDoctorId] = useState('');
-  const [authorName, setAuthorName] = useState({
+  const [authorName, setAuthorName] = useState<Record<Lang, string>>({
     ar: 'فريق أفيسينا الطبي',
     en: 'AVICINNA Medical Team',
     fr: 'Équipe médicale AVICINNA',
+    ru: 'Медицинская команда AVICINNA',
   });
-  const [authorRole, setAuthorRole] = useState({
+  const [authorRole, setAuthorRole] = useState<Record<Lang, string>>({
     ar: 'التنسيق الطبي – إسطنبول',
     en: 'Medical Coordination – Istanbul',
     fr: 'Coordination médicale – Istanbul',
+    ru: 'Медицинская координация — Стамбул',
   });
   const [reviewerDoctorId, setReviewerDoctorId] = useState('');
-  const [reviewerName, setReviewerName] = useState({ ar: '', en: '', fr: '' });
-  const [reviewerRole, setReviewerRole] = useState({ ar: '', en: '', fr: '' });
+  const [reviewerName, setReviewerName] = useState<Record<Lang, string>>({ ar: '', en: '', fr: '', ru: '' });
+  const [reviewerRole, setReviewerRole] = useState<Record<Lang, string>>({ ar: '', en: '', fr: '', ru: '' });
   const [updatedDate, setUpdatedDate] = useState(new Date().toISOString().split('T')[0]);
-  const [hospitalName, setHospitalName] = useState({
+  const [hospitalName, setHospitalName] = useState<Record<Lang, string>>({
     ar: 'مستشفى أجيبادم للأورام والمركز المعتمد بتركيا',
     en: 'Acibadem Oncology Hospital Istanbul',
     fr: 'Hôpital d’Oncologie Acibadem Istanbul',
+    ru: 'Онкологическая клиника Acibadem Стамбул',
   });
   const [imageUrl, setImageUrl] = useState(
     'https://images.unsplash.com/photo-1579154204601-01588f351e67?q=80&w=1200&auto=format&fit=crop'
   );
 
   // SEO per-language metadata, slugs, and FAQ block state
-  const [slugs, setSlugs] = useState<LocalizedSlugs>({ ar: '', fr: '', en: '' });
-  const [seo, setSeo] = useState<LocalizedSeo>({ ar: {}, fr: {}, en: {} });
+  const [slugs, setSlugs] = useState<LocalizedSlugs>({ ar: '', fr: '', en: '', ru: '' });
+  const [seo, setSeo] = useState<LocalizedSeo>({ ar: {}, fr: {}, en: {}, ru: {} });
   const [faqs, setFaqs] = useState<FaqItem[]>([]);
   const [seoGuideModalOpen, setSeoGuideModalOpen] = useState(false);
 
@@ -263,11 +307,13 @@ export default function AdminBlogPage() {
         ar: doc.name.ar || doc.name.en,
         en: doc.name.en || doc.name.ar,
         fr: doc.name.fr || doc.name.en,
+        ru: doc.name.ru || doc.name.en || doc.name.ar,
       });
       setAuthorRole({
         ar: doc.title.ar || doc.specialtyName?.ar || doc.title.en,
         en: doc.title.en || doc.specialtyName?.en || doc.title.ar,
         fr: doc.title.fr || doc.specialtyName?.fr || doc.title.en,
+        ru: doc.title.ru || doc.specialtyName?.ru || doc.title.en,
       });
     }
   };
@@ -280,11 +326,13 @@ export default function AdminBlogPage() {
         ar: doc.name.ar || doc.name.en,
         en: doc.name.en || doc.name.ar,
         fr: doc.name.fr || doc.name.en,
+        ru: doc.name.ru || doc.name.en || doc.name.ar,
       });
       setReviewerRole({
         ar: doc.title.ar || doc.specialtyName?.ar || doc.title.en,
         en: doc.title.en || doc.specialtyName?.en || doc.title.ar,
         fr: doc.title.fr || doc.specialtyName?.fr || doc.title.en,
+        ru: doc.title.ru || doc.specialtyName?.ru || doc.title.en,
       });
     }
   };
@@ -320,26 +368,28 @@ export default function AdminBlogPage() {
     const today = new Date().toISOString().split('T')[0];
     setEditingArticle(null);
     setEditorTab(langKey);
-    setTitles({ ar: '', en: '', fr: '' });
+    setTitles({ ar: '', en: '', fr: '', ru: '' });
     setExcerpts({
       ar: 'دليل شامل يوضح أحدث خيارات العلاج في إسطنبول والفروق في التكلفة ونسب النجاح.',
       en: 'A comprehensive clinical guide to the latest therapies and outcomes in Istanbul.',
       fr: 'Guide médical complet sur les thérapies de pointe et les résultats à Istanbul.',
+      ru: 'Подробное клиническое руководство по современным методам лечения и результатам в Стамбуле.',
     });
     setBodies({
       ar: '<h2>مقدمة طبية شاملة</h2>\n<p>تعتمد مشافينا الشريكة على أحدث التقنيات الجراحية والمجالس الاستشارية متعددة التخصصات لضمان أعلى درجات الأمان السريري.</p>',
       en: '<h2>Clinical Overview</h2>\n<p>Our accredited partner hospitals utilize state-of-the-art surgical robotics and multidisciplinary tumor boards to ensure optimal patient outcomes.</p>',
       fr: '<h2>Présentation Clinique</h2>\n<p>Nos hôpitaux partenaires agréés s’appuient sur des technologies de pointe et des comités pluridisciplinaires pour garantir votre sécurité médicale.</p>',
+      ru: '<h2>Клинический обзор</h2>\n<p>Наши аккредитованные клиники-партнёры применяют роботизированную хирургию и междисциплинарные консилиумы для максимальной безопасности пациентов.</p>',
     });
     setCategorySlug('oncology');
     setReadingTime(5);
     setAuthorDoctorId('');
     setReviewerDoctorId('');
-    setReviewerName({ ar: '', en: '', fr: '' });
-    setReviewerRole({ ar: '', en: '', fr: '' });
+    setReviewerName({ ar: '', en: '', fr: '', ru: '' });
+    setReviewerRole({ ar: '', en: '', fr: '', ru: '' });
     setUpdatedDate(today);
     setFaqs([]);
-    setSlugs({ ar: '', fr: '', en: '' });
+    setSlugs({ ar: '', fr: '', en: '', ru: '' });
     setImageUrl('https://images.unsplash.com/photo-1579154204601-01588f351e67?q=80&w=1200&auto=format&fit=crop');
     setSeo({
       ar: {
@@ -349,6 +399,7 @@ export default function AdminBlogPage() {
       },
       en: {},
       fr: {},
+      ru: {},
     });
     setPublishToWordPress(wpStatus.online);
     setSyncMessage(null);
@@ -362,16 +413,19 @@ export default function AdminBlogPage() {
       ar: art.title.ar || '',
       en: art.title.en || art.title.ar || '',
       fr: art.title.fr || art.title.en || art.title.ar || '',
+      ru: art.title.ru || '',
     });
     setExcerpts({
       ar: art.excerpt.ar || '',
       en: art.excerpt.en || art.excerpt.ar || '',
       fr: art.excerpt.fr || art.excerpt.en || art.excerpt.ar || '',
+      ru: art.excerpt.ru || '',
     });
     setBodies({
       ar: art.htmlContent?.ar || paragraphsToHtml(art.content.ar || []),
       en: art.htmlContent?.en || paragraphsToHtml(art.content.en || art.content.ar || []),
       fr: art.htmlContent?.fr || paragraphsToHtml(art.content.fr || art.content.en || art.content.ar || []),
+      ru: art.htmlContent?.ru || paragraphsToHtml(art.content.ru || []),
     });
     setCategorySlug(art.categorySlug);
     setReadingTime(art.readingTimeMinutes);
@@ -380,34 +434,40 @@ export default function AdminBlogPage() {
       ar: art.author?.name?.ar || '',
       en: art.author?.name?.en || '',
       fr: art.author?.name?.fr || '',
+      ru: art.author?.name?.ru || '',
     });
     setAuthorRole({
       ar: art.author?.role?.ar || '',
       en: art.author?.role?.en || '',
       fr: art.author?.role?.fr || '',
+      ru: art.author?.role?.ru || '',
     });
     setReviewerDoctorId(art.medicalReviewer?.doctorId || '');
     setReviewerName({
       ar: art.medicalReviewer?.name?.ar || '',
       en: art.medicalReviewer?.name?.en || '',
       fr: art.medicalReviewer?.name?.fr || '',
+      ru: art.medicalReviewer?.name?.ru || '',
     });
     setReviewerRole({
       ar: art.medicalReviewer?.role?.ar || '',
       en: art.medicalReviewer?.role?.en || '',
       fr: art.medicalReviewer?.role?.fr || '',
+      ru: art.medicalReviewer?.role?.ru || '',
     });
     setUpdatedDate(art.updatedDate || art.updatedAt?.split('T')[0] || art.publishedDate || new Date().toISOString().split('T')[0]);
     setHospitalName({
       ar: art.sourceHospital.ar || 'مستشفى أجيبادم',
       en: art.sourceHospital.en || 'Acibadem Hospital',
       fr: art.sourceHospital.fr || 'Hôpital Acibadem',
+      ru: art.sourceHospital.ru || '',
     });
     setImageUrl(art.image);
     setSlugs({
       ar: art.slugs?.ar || art.slug,
       fr: art.slugs?.fr || art.slug,
       en: art.slugs?.en || art.slug,
+      ru: art.slugs?.ru || art.slug,
     });
     setSeo({
       ar: {
@@ -425,6 +485,11 @@ export default function AdminBlogPage() {
         title: art.seo?.en?.title || `${art.title.en} - AVICINNA`,
         description: art.seo?.en?.description || art.excerpt.en,
       },
+      ru: {
+        focusKeyword: art.seo?.ru?.focusKeyword || art.title.ru || art.title.en,
+        title: art.seo?.ru?.title || `${art.title.ru || art.title.en} - AVICINNA`,
+        description: art.seo?.ru?.description || art.excerpt.ru || art.excerpt.en,
+      },
     });
     setFaqs(art.faqs || []);
     setPublishToWordPress(wpStatus.online);
@@ -439,12 +504,20 @@ export default function AdminBlogPage() {
     const currentBody = stripHtmlToParagraphs(bodies[editorTab]).join('\n') || bodies[editorTab].trim();
 
     if (!currentTitle) {
-      toast.error(langKey === 'ar' ? 'يرجى إدخال عنوان المقال أولاً قبل بدء الترجمة' : 'Please enter at least a title before auto-translating.');
+      toast.error(
+        langKey === 'ar'
+          ? 'يرجى إدخال عنوان المقال أولاً قبل بدء الترجمة'
+          : langKey === 'fr'
+          ? 'Veuillez saisir au moins un titre avant de traduire.'
+          : langKey === 'ru'
+          ? 'Введите хотя бы заголовок статьи перед автопереводом.'
+          : 'Please enter at least a title before auto-translating.'
+      );
       return;
     }
 
     setIsTranslating(true);
-    const targetLangs = (['ar', 'en', 'fr'] as Lang[]).filter((l) => l !== editorTab);
+    const targetLangs = (['ar', 'en', 'fr', 'ru'] as Lang[]).filter((l) => l !== editorTab);
 
     try {
       const res = await fetch('/api/translate', {
@@ -469,12 +542,14 @@ export default function AdminBlogPage() {
           ar: data.translations.ar?.title || prev.ar,
           en: data.translations.en?.title || prev.en,
           fr: data.translations.fr?.title || prev.fr,
+          ru: data.translations.ru?.title || prev.ru,
         }));
         setExcerpts((prev) => ({
           ...prev,
           ar: data.translations.ar?.excerpt || prev.ar,
           en: data.translations.en?.excerpt || prev.en,
           fr: data.translations.fr?.excerpt || prev.fr,
+          ru: data.translations.ru?.excerpt || prev.ru,
         }));
         setBodies((prev) => ({
           ...prev,
@@ -487,8 +562,12 @@ export default function AdminBlogPage() {
           fr: data.translations.fr?.body
             ? paragraphsToHtml(String(data.translations.fr.body).split('\n'))
             : prev.fr,
+          ru: data.translations.ru?.body
+            ? paragraphsToHtml(String(data.translations.ru.body).split('\n'))
+            : prev.ru,
         }));
 
+        toast.success(t.toastTranslated);
         confetti({
           particleCount: 65,
           spread: 70,
@@ -504,7 +583,7 @@ export default function AdminBlogPage() {
 
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const mainTitle = titles[editorTab] || titles.ar || titles.en || titles.fr;
+    const mainTitle = titles[editorTab] || titles.ar || titles.en || titles.fr || titles.ru;
     if (!mainTitle) return;
 
     setSyncingWp(true);
@@ -515,46 +594,52 @@ export default function AdminBlogPage() {
       ar: matchedCategory?.name.ar || 'مقال طبي',
       en: matchedCategory?.name.en || 'Medical Article',
       fr: matchedCategory?.name.fr || 'Article Médical',
+      ru: matchedCategory?.name.ru || matchedCategory?.name.en || 'Медицинская статья',
     };
 
     const htmlAr = bodies.ar || bodies[editorTab];
     const htmlEn = bodies.en || bodies[editorTab];
     const htmlFr = bodies.fr || bodies[editorTab];
+    const htmlRu = bodies.ru || bodies.en || bodies[editorTab];
 
     const paragraphsAr = stripHtmlToParagraphs(htmlAr);
     const paragraphsEn = stripHtmlToParagraphs(htmlEn);
     const paragraphsFr = stripHtmlToParagraphs(htmlFr);
+    const paragraphsRu = stripHtmlToParagraphs(htmlRu);
 
-    const safeTitleEn = titles.en || titles.fr || titles.ar;
+    const safeTitleEn = titles.en || titles.fr || titles.ru || titles.ar;
     const generatedSlug = editingArticle
       ? editingArticle.slug
-      : slugs.en || slugs.fr || slugs.ar || `${slugifyText(safeTitleEn) || 'article'}-${Date.now()}`;
+      : slugs.en || slugs.fr || slugs.ru || slugs.ar || `${slugifyText(safeTitleEn) || 'article'}-${Date.now()}`;
 
     const cleanSlugs: LocalizedSlugs = {
       ar: (slugs.ar || '').trim() || generatedSlug,
       fr: (slugs.fr || '').trim() || generatedSlug,
       en: (slugs.en || '').trim() || generatedSlug,
+      ru: (slugs.ru || '').trim() || generatedSlug,
     };
 
     const cleanFaqs = faqs.filter(
-      (f) => f.question.ar.trim() || f.question.fr.trim() || f.question.en.trim()
+      (f) => f.question.ar.trim() || f.question.fr.trim() || f.question.en.trim() || (f.question.ru || '').trim()
     );
 
     const hasReviewer = Boolean(
-      reviewerName.ar.trim() || reviewerName.fr.trim() || reviewerName.en.trim()
+      reviewerName.ar.trim() || reviewerName.fr.trim() || reviewerName.en.trim() || reviewerName.ru.trim()
     );
     const medicalReviewer: MedicalReviewerInfo | undefined = hasReviewer
       ? {
           doctorId: reviewerDoctorId || undefined,
           name: {
-            ar: reviewerName.ar || reviewerName.en || reviewerName.fr,
-            en: reviewerName.en || reviewerName.fr || reviewerName.ar,
-            fr: reviewerName.fr || reviewerName.en || reviewerName.ar,
+            ar: reviewerName.ar || reviewerName.en || reviewerName.fr || reviewerName.ru,
+            en: reviewerName.en || reviewerName.fr || reviewerName.ru || reviewerName.ar,
+            fr: reviewerName.fr || reviewerName.en || reviewerName.ru || reviewerName.ar,
+            ru: reviewerName.ru || reviewerName.en || reviewerName.fr || reviewerName.ar,
           },
           role: {
-            ar: reviewerRole.ar || reviewerRole.en || reviewerRole.fr || 'مراجع طبي',
-            en: reviewerRole.en || reviewerRole.fr || reviewerRole.ar || 'Medical Reviewer',
-            fr: reviewerRole.fr || reviewerRole.en || reviewerRole.ar || 'Réviseur Médical',
+            ar: reviewerRole.ar || reviewerRole.en || reviewerRole.fr || reviewerRole.ru || 'مراجع طبي',
+            en: reviewerRole.en || reviewerRole.fr || reviewerRole.ru || reviewerRole.ar || 'Medical Reviewer',
+            fr: reviewerRole.fr || reviewerRole.en || reviewerRole.ru || reviewerRole.ar || 'Réviseur Médical',
+            ru: reviewerRole.ru || reviewerRole.en || reviewerRole.fr || reviewerRole.ar || 'Медицинский рецензент',
           },
         }
       : undefined;
@@ -573,21 +658,25 @@ export default function AdminBlogPage() {
         ar: titles.ar || mainTitle,
         en: titles.en || titles.fr || mainTitle,
         fr: titles.fr || titles.en || mainTitle,
+        ru: titles.ru || titles.en || mainTitle,
       },
       excerpt: {
         ar: excerpts.ar || excerpts[editorTab],
         en: excerpts.en || excerpts.fr || excerpts[editorTab],
         fr: excerpts.fr || excerpts.en || excerpts[editorTab],
+        ru: excerpts.ru || excerpts.en || excerpts[editorTab],
       },
       content: {
         ar: paragraphsAr,
         en: paragraphsEn,
         fr: paragraphsFr,
+        ru: paragraphsRu,
       },
       htmlContent: {
         ar: htmlAr,
         en: htmlEn,
         fr: htmlFr,
+        ru: htmlRu,
       },
       readingTimeMinutes: Number(readingTime),
       publishedDate: editingArticle
@@ -595,12 +684,27 @@ export default function AdminBlogPage() {
         : nowDate,
       updatedDate: nowDate,
       updatedAt: new Date().toISOString(),
-      sourceHospital: hospitalName,
+      sourceHospital: {
+        ar: hospitalName.ar || hospitalName.en || hospitalName[editorTab],
+        en: hospitalName.en || hospitalName.ar || hospitalName[editorTab],
+        fr: hospitalName.fr || hospitalName.en || hospitalName[editorTab],
+        ru: hospitalName.ru || hospitalName.en || hospitalName[editorTab],
+      },
       image: imageUrl,
       authorDoctorId: authorDoctorId || undefined,
       author: {
-        name: authorName,
-        role: authorRole,
+        name: {
+          ar: authorName.ar || authorName.en || authorName[editorTab],
+          en: authorName.en || authorName.ar || authorName[editorTab],
+          fr: authorName.fr || authorName.en || authorName[editorTab],
+          ru: authorName.ru || authorName.en || authorName[editorTab],
+        },
+        role: {
+          ar: authorRole.ar || authorRole.en || authorRole[editorTab],
+          en: authorRole.en || authorRole.ar || authorRole[editorTab],
+          fr: authorRole.fr || authorRole.en || authorRole[editorTab],
+          ru: authorRole.ru || authorRole.en || authorRole[editorTab],
+        },
       },
       medicalReviewer,
     };
@@ -615,20 +719,20 @@ export default function AdminBlogPage() {
       try {
         const wpPayload = {
           id: editingArticle?.id,
-          title: payload.title[langKey] || payload.title.ar,
-          content: payload.htmlContent?.[langKey] || (payload.content[langKey] || payload.content.ar).map((p) => `<p>${p}</p>`).join(''),
-          excerpt: payload.excerpt[langKey] || payload.excerpt.ar,
+          title: payload.title[langKey] || payload.title.en || payload.title.ar,
+          content: payload.htmlContent?.[langKey] || payload.htmlContent?.ar || (payload.content[langKey] || payload.content.ar).map((p) => `<p>${p}</p>`).join(''),
+          excerpt: payload.excerpt[langKey] || payload.excerpt.en || payload.excerpt.ar,
           slug: generatedSlug,
           image: imageUrl,
           readingTime: Number(readingTime),
-          authorName: authorName[langKey] || authorName.ar,
-          authorRole: authorRole[langKey] || authorRole.ar,
-          hospitalName: hospitalName[langKey] || hospitalName.ar,
+          authorName: authorName[langKey] || authorName.en || authorName.ar,
+          authorRole: authorRole[langKey] || authorRole.en || authorRole.ar,
+          hospitalName: hospitalName[langKey] || hospitalName.en || hospitalName.ar,
           categorySlug,
-          categoryName: categoryName[langKey] || categoryName.ar,
-          seoTitle: seoTitle || `${payload.title[langKey]} - AVICINNA`,
-          seoDescription: seoDescription || payload.excerpt[langKey],
-          focusKeyword: focusKeyword || payload.title[langKey],
+          categoryName: categoryName[langKey] || categoryName.en || categoryName.ar,
+          seoTitle: seoTitle || `${payload.title[langKey] || payload.title.en} - AVICINNA`,
+          seoDescription: seoDescription || payload.excerpt[langKey] || payload.excerpt.en,
+          focusKeyword: focusKeyword || payload.title[langKey] || payload.title.en,
         };
 
         const res = await fetch('/api/wordpress/post', {
@@ -644,6 +748,8 @@ export default function AdminBlogPage() {
               ? `Article synchronisé dans WordPress avec succès (ID: #${resData.data?.id || 'OK'}) !`
               : langKey === 'en'
               ? `Article published to WordPress successfully (ID: #${resData.data?.id || 'OK'})!`
+              : langKey === 'ru'
+              ? `Статья успешно синхронизирована с WordPress (ID: #${resData.data?.id || 'OK'})!`
               : `تم إنشاء المقال في ووردبريس بنجاح (Post ID: #${resData.data?.id || 'OK'})!`
           );
           verifyWpBridge();
@@ -662,28 +768,48 @@ export default function AdminBlogPage() {
   const { confirm } = useConfirmDialog();
 
   const handleDelete = async (art: Article) => {
-    const artTitle = art.title[langKey] || art.title.ar;
+    const artTitle = art.title[langKey] || art.title.en || art.title.ar;
     const ok = await confirm({
-      title: langKey === 'ar' ? 'تأكيد حذف المقال الطبي' : 'Delete Clinical Article',
+      title:
+        langKey === 'ar'
+          ? 'تأكيد حذف المقال الطبي'
+          : langKey === 'fr'
+          ? 'Supprimer l’article médical'
+          : langKey === 'ru'
+          ? 'Удалить медицинскую статью'
+          : 'Delete Clinical Article',
       message: t.deleteConfirm(artTitle),
       itemName: artTitle,
       variant: 'danger',
       icon: 'trash',
-      confirmText: langKey === 'ar' ? 'نعم، احذف المقال' : 'Delete Article',
+      confirmText:
+        langKey === 'ar'
+          ? 'نعم، احذف المقال'
+          : langKey === 'fr'
+          ? 'Supprimer'
+          : langKey === 'ru'
+          ? 'Удалить статью'
+          : 'Delete Article',
     });
 
     if (ok) {
       deleteArticle(art.id);
-      toast.success(langKey === 'ar' ? `تم حذف مقال: ${artTitle}` : `Article "${artTitle}" deleted successfully.`);
+      toast.success(
+        langKey === 'ar'
+          ? `تم حذف مقال: ${artTitle}`
+          : langKey === 'ru'
+          ? `Статья «${artTitle}» успешно удалена.`
+          : `Article "${artTitle}" deleted successfully.`
+      );
     }
   };
 
   const filteredArticles = articles.filter((art) => {
     const q = searchQuery.toLowerCase().trim();
     if (!q) return true;
-    const titleVal = (art.title[langKey] || art.title.ar || '').toLowerCase();
-    const catVal = (art.categoryName[langKey] || art.categoryName.ar || '').toLowerCase();
-    const authorVal = (art.author.name[langKey] || art.author.name.ar || '').toLowerCase();
+    const titleVal = (art.title[langKey] || art.title.en || art.title.ar || '').toLowerCase();
+    const catVal = (art.categoryName[langKey] || art.categoryName.en || art.categoryName.ar || '').toLowerCase();
+    const authorVal = (art.author.name[langKey] || art.author.name.en || art.author.name.ar || '').toLowerCase();
     return titleVal.includes(q) || catVal.includes(q) || authorVal.includes(q);
   });
 
@@ -738,6 +864,8 @@ export default function AdminBlogPage() {
                   ? 'محرك السيو الطبي المؤتمت (Rank Math SEO Studio)'
                   : langKey === 'fr'
                   ? 'Moteur SEO Médical Automatisé (Rank Math SEO)'
+                  : langKey === 'ru'
+                  ? 'Автоматическая SEO-студия (Rank Math SEO)'
                   : 'Automated Medical SEO Studio (Rank Math SEO)'}
               </span>
               <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
@@ -750,6 +878,8 @@ export default function AdminBlogPage() {
                 ? 'نظام تصدر نتائج بحث جوجل وفهرسة المقالات الطبية بالذكاء الاصطناعي'
                 : langKey === 'fr'
                 ? 'Système d’Indexation & Positionnement Google #1 par IA'
+                : langKey === 'ru'
+                ? 'Система индексации и выхода в ТОП-1 Google с помощью ИИ'
                 : 'Google #1 SERP Ranking & Automated Clinical SEO Engine'}
             </h2>
             <p className="text-xs text-slate-300 max-w-2xl leading-relaxed">
@@ -757,6 +887,8 @@ export default function AdminBlogPage() {
                 ? 'توليد تلقائي للكلمات المفتاحية، وعناوين النقر، والميتا ديسكريبشن، وسكيما الأسئلة الشائعة بنقرة واحدة لضمان سرعة الفهرسة وتصدر نتائج البحث الأولى.'
                 : langKey === 'fr'
                 ? 'Génération automatisée des mots-clés, titres à fort CTR, meta descriptions et données structurées pour une indexation ultra-rapide.'
+                : langKey === 'ru'
+                ? 'Автоматический подбор ключевых слов, кликабельных заголовков, мета-описаний и Schema.org FAQ для быстрой индексации.'
                 : 'Automated keyword extraction, high-CTR titles, meta descriptions, and rich Schema.org injection for rapid top SERP ranking.'}
             </p>
           </div>
@@ -774,6 +906,8 @@ export default function AdminBlogPage() {
                 ? 'دليل استخدام السيو 🎯'
                 : langKey === 'fr'
                 ? 'Guide Pratique SEO 🎯'
+                : langKey === 'ru'
+                ? 'Руководство по SEO 🎯'
                 : 'Open SEO Guide 🎯'}
             </span>
           </button>
@@ -795,14 +929,15 @@ export default function AdminBlogPage() {
       {/* Articles Grid - Fluid Auto-Fit with Live Rank Math SEO Badges */}
       <div className="grid grid-cols-[repeat(auto-fit,minmax(320px,1fr))] gap-6">
         {filteredArticles.map((art) => {
-          const displayTitle = art.title[langKey] || art.title.ar;
-          const displayExcerpt = art.excerpt[langKey] || art.excerpt.ar;
-          const displayCategory = art.categoryName[langKey] || art.categoryName.ar;
-          const displayAuthor = art.author.name[langKey] || art.author.name.ar;
+          const displayTitle = art.title[langKey] || art.title.en || art.title.ar;
+          const displayExcerpt = art.excerpt[langKey] || art.excerpt.en || art.excerpt.ar;
+          const displayCategory = art.categoryName[langKey] || art.categoryName.en || art.categoryName.ar;
+          const displayAuthor = art.author.name[langKey] || art.author.name.en || art.author.name.ar;
           const artBody =
             art.htmlContent?.[langKey] ||
+            art.htmlContent?.en ||
             art.htmlContent?.ar ||
-            (art.content[langKey] || art.content.ar || []).map((p) => `<p>${p}</p>`).join('\n');
+            (art.content[langKey] || art.content.en || art.content.ar || []).map((p) => `<p>${p}</p>`).join('\n');
 
           // Compute real-time Rank Math SEO Score for card
           const artSeo = analyzeArticleSeo({
@@ -989,7 +1124,7 @@ export default function AdminBlogPage() {
               <div className="p-4 bg-slate-50/90 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
-                    {(['fr', 'ar', 'en'] as Lang[]).map((tab) => {
+                    {(['fr', 'ar', 'en', 'ru'] as Lang[]).map((tab) => {
                       const isSelected = editorTab === tab;
                       const hasContent = Boolean(titles[tab] && titles[tab].trim().length > 0);
                       return (
@@ -1053,6 +1188,8 @@ export default function AdminBlogPage() {
                       ? 'مثال: أحدث بروتوكولات علاج الأورام والجراحة الروبوتية في إسطنبول'
                       : editorTab === 'fr'
                       ? 'Ex: Nouveaux protocoles en oncologie et chirurgie robotique à Istanbul'
+                      : editorTab === 'ru'
+                      ? 'Напр.: Современные протоколы онкологии и роботизированной хирургии в Стамбуле'
                       : 'e.g., Breakthrough Robotic Surgery & Oncology Care in Istanbul'
                   }
                   className="w-full bg-slate-50/70 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:border-blue-500 dark:focus:border-sky-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-4 py-2.5 text-xs text-slate-900 dark:text-white outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500"
@@ -1070,7 +1207,7 @@ export default function AdminBlogPage() {
                       .filter((c) => c.slug !== 'all')
                       .map((c) => ({
                         value: c.slug,
-                        label: c.name[langKey] || c.name.ar,
+                        label: c.name[langKey] || c.name.en || c.name.ar,
                         subLabel: c.name.en,
                       }))}
                   />
@@ -1110,6 +1247,8 @@ export default function AdminBlogPage() {
                       ? 'Auteur Médical (E-E-A-T), Réviseur Scientifique & Date de mise à jour'
                       : langKey === 'en'
                       ? 'Medical Authorship (E-E-A-T), Clinical Reviewer & Last Updated Date'
+                      : langKey === 'ru'
+                      ? 'Медицинское авторство (E-E-A-T), научный рецензент и дата обновления'
                       : 'التوثيق الطبي (E-E-A-T): الكاتب، المراجع الطبي، وتاريخ آخر تحديث'}
                   </span>
                 </div>
@@ -1117,7 +1256,13 @@ export default function AdminBlogPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
                     <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
-                      {langKey === 'fr' ? 'Lier à un profil médecin' : langKey === 'en' ? 'Link Author to Doctor Profile' : 'ربط الكاتب بملف طبيب'}
+                      {langKey === 'fr'
+                        ? 'Lier à un profil médecin'
+                        : langKey === 'en'
+                        ? 'Link Author to Doctor Profile'
+                        : langKey === 'ru'
+                        ? 'Привязать автора к врачу'
+                        : 'ربط الكاتب بملف طبيب'}
                     </label>
                     <select
                       value={authorDoctorId}
@@ -1125,11 +1270,17 @@ export default function AdminBlogPage() {
                       className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white outline-none"
                     >
                       <option value="">
-                        {langKey === 'fr' ? '— Saisie manuelle —' : langKey === 'en' ? '— Custom Author —' : '— إدخال يدوي —'}
+                        {langKey === 'fr'
+                          ? '— Saisie manuelle —'
+                          : langKey === 'en'
+                          ? '— Custom Author —'
+                          : langKey === 'ru'
+                          ? '— Ввести вручную —'
+                          : '— إدخال يدوي —'}
                       </option>
                       {pickerDoctors.map((doc) => (
                         <option key={doc.id} value={doc.id}>
-                          {doc.name[langKey] || doc.name.ar}
+                          {doc.name[langKey] || doc.name.en || doc.name.ar}
                         </option>
                       ))}
                     </select>
@@ -1175,7 +1326,13 @@ export default function AdminBlogPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
                     <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
-                      {langKey === 'fr' ? 'Réviseur Médical (Profil)' : langKey === 'en' ? 'Medical Reviewer (Doctor)' : 'المراجع الطبي (اختيار من الأطباء)'}
+                      {langKey === 'fr'
+                        ? 'Réviseur Médical (Profil)'
+                        : langKey === 'en'
+                        ? 'Medical Reviewer (Doctor)'
+                        : langKey === 'ru'
+                        ? 'Научный рецензент (врач)'
+                        : 'المراجع الطبي (اختيار من الأطباء)'}
                     </label>
                     <select
                       value={reviewerDoctorId}
@@ -1183,11 +1340,17 @@ export default function AdminBlogPage() {
                       className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white outline-none"
                     >
                       <option value="">
-                        {langKey === 'fr' ? '— Aucun / Manuel —' : langKey === 'en' ? '— None / Manual —' : '— بدون / يدوي —'}
+                        {langKey === 'fr'
+                          ? '— Aucun / Manuel —'
+                          : langKey === 'en'
+                          ? '— None / Manual —'
+                          : langKey === 'ru'
+                          ? '— Нет / Вручную —'
+                          : '— بدون / يدوي —'}
                       </option>
                       {pickerDoctors.map((doc) => (
                         <option key={doc.id} value={doc.id}>
-                          {doc.name[langKey] || doc.name.ar}
+                          {doc.name[langKey] || doc.name.en || doc.name.ar}
                         </option>
                       ))}
                     </select>
@@ -1195,7 +1358,13 @@ export default function AdminBlogPage() {
 
                   <div>
                     <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
-                      {langKey === 'fr' ? 'Nom du Réviseur Médical' : langKey === 'en' ? 'Medical Reviewer Name' : 'اسم المراجع الطبي'} ({editorTab.toUpperCase()})
+                      {langKey === 'fr'
+                        ? 'Nom du Réviseur Médical'
+                        : langKey === 'en'
+                        ? 'Medical Reviewer Name'
+                        : langKey === 'ru'
+                        ? 'Имя медицинского рецензента'
+                        : 'اسم المراجع الطبي'} ({editorTab.toUpperCase()})
                     </label>
                     <input
                       type="text"
@@ -1207,14 +1376,20 @@ export default function AdminBlogPage() {
                           [editorTab]: e.target.value,
                         })
                       }
-                      placeholder={langKey === 'fr' ? 'Pr Dr ...' : langKey === 'en' ? 'Prof. Dr. ...' : 'أ. د. ...'}
+                      placeholder={langKey === 'fr' ? 'Pr Dr ...' : langKey === 'en' ? 'Prof. Dr. ...' : langKey === 'ru' ? 'Проф. д-р ...' : 'أ. د. ...'}
                       className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white outline-none"
                     />
                   </div>
 
                   <div>
                     <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
-                      {langKey === 'fr' ? 'Dernière mise à jour' : langKey === 'en' ? 'Last Updated Date' : 'تاريخ آخر مراجعة وتحديث'}
+                      {langKey === 'fr'
+                        ? 'Dernière mise à jour'
+                        : langKey === 'en'
+                        ? 'Last Updated Date'
+                        : langKey === 'ru'
+                        ? 'Дата последнего обновления'
+                        : 'تاريخ آخر مراجعة وتحديث'}
                     </label>
                     <input
                       type="date"
@@ -1229,7 +1404,13 @@ export default function AdminBlogPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
-                      {langKey === 'fr' ? 'Titre du Réviseur Médical' : langKey === 'en' ? 'Medical Reviewer Title / Board' : 'صفة المراجع الطبي'} ({editorTab.toUpperCase()})
+                      {langKey === 'fr'
+                        ? 'Titre du Réviseur Médical'
+                        : langKey === 'en'
+                        ? 'Medical Reviewer Title / Board'
+                        : langKey === 'ru'
+                        ? 'Должность рецензента / совет'
+                        : 'صفة المراجع الطبي'} ({editorTab.toUpperCase()})
                     </label>
                     <input
                       type="text"
@@ -1241,7 +1422,15 @@ export default function AdminBlogPage() {
                           [editorTab]: e.target.value,
                         })
                       }
-                      placeholder={langKey === 'fr' ? 'Chef du comité médical' : langKey === 'en' ? 'Head of Medical Review Board' : 'رئيس لجنة المراجعة السريرية'}
+                      placeholder={
+                        langKey === 'fr'
+                          ? 'Chef du comité médical'
+                          : langKey === 'en'
+                          ? 'Head of Medical Review Board'
+                          : langKey === 'ru'
+                          ? 'Председатель медицинского совета'
+                          : 'رئيس لجنة المراجعة السريرية'
+                      }
                       className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white outline-none"
                     />
                   </div>
@@ -1297,6 +1486,8 @@ export default function AdminBlogPage() {
                         ? `Bloc FAQ structuré (${editorTab.toUpperCase()}) — Schéma FAQPage Google`
                         : langKey === 'en'
                         ? `Structured FAQ Block (${editorTab.toUpperCase()}) — Google FAQPage Schema`
+                        : langKey === 'ru'
+                        ? `Блок структурированных FAQ (${editorTab.toUpperCase()}) — схема Google FAQPage`
                         : `كتلة الأسئلة الشائعة (${editorTab.toUpperCase()}) — تدعم مخطط FAQPage في جوجل`}
                     </span>
                   </div>
@@ -1306,15 +1497,23 @@ export default function AdminBlogPage() {
                       setFaqs((prev) => [
                         ...prev,
                         {
-                          question: { ar: '', en: '', fr: '' },
-                          answer: { ar: '', en: '', fr: '' },
+                          question: { ar: '', en: '', fr: '', ru: '' },
+                          answer: { ar: '', en: '', fr: '', ru: '' },
                         },
                       ])
                     }
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-bold cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    <span>{langKey === 'fr' ? 'Ajouter une Q/R' : langKey === 'en' ? 'Add FAQ Item' : 'إضافة سؤال شائع'}</span>
+                    <span>
+                      {langKey === 'fr'
+                        ? 'Ajouter une Q/R'
+                        : langKey === 'en'
+                        ? 'Add FAQ Item'
+                        : langKey === 'ru'
+                        ? 'Добавить вопрос-ответ'
+                        : 'إضافة سؤال شائع'}
+                    </span>
                   </button>
                 </div>
 
@@ -1324,6 +1523,8 @@ export default function AdminBlogPage() {
                       ? 'Aucune question fréquente ajoutée. Cliquez sur « Ajouter une Q/R » pour enrichir l’article.'
                       : langKey === 'en'
                       ? 'No FAQ items yet. Click "Add FAQ Item" to boost article search visibility and rich results.'
+                      : langKey === 'ru'
+                      ? 'Вопросы FAQ пока не добавлены. Нажмите «Добавить вопрос-ответ», чтобы усилить статью в поиске.'
                       : 'لا توجد أسئلة شائعة بعد. أضف أسئلة وإجابات لتقوية المقال وظهوره في نتائج جوجل.'}
                   </p>
                 ) : (
@@ -1363,6 +1564,8 @@ export default function AdminBlogPage() {
                               ? 'Question fréquente...'
                               : editorTab === 'en'
                               ? 'Question...'
+                              : editorTab === 'ru'
+                              ? 'Частый вопрос...'
                               : 'السؤال الشائع...'
                           }
                           className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-white outline-none"
@@ -1386,6 +1589,8 @@ export default function AdminBlogPage() {
                               ? 'Réponse médicale claire...'
                               : editorTab === 'en'
                               ? 'Clear medical answer...'
+                              : editorTab === 'ru'
+                              ? 'Понятный медицинский ответ...'
                               : 'الإجابة الطبية المختصرة...'
                           }
                           className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-white outline-none"
@@ -1400,7 +1605,7 @@ export default function AdminBlogPage() {
               <EntitySeoPanel
                 key={editingArticle?.id || 'new-article'}
                 sectionPrefix="blog"
-                baseSlug={editingArticle?.slug || slugifyText(titles.en || titles.fr || titles.ar) || 'new-article'}
+                baseSlug={editingArticle?.slug || slugifyText(titles.en || titles.fr || titles.ru || titles.ar) || 'new-article'}
                 slugs={slugs}
                 seo={seo}
                 fallbackTitle={titles}
@@ -1425,8 +1630,8 @@ export default function AdminBlogPage() {
                 slug={slugs[editorTab] || editingArticle?.slug || ''}
                 categorySlug={categorySlug}
                 imageUrl={imageUrl}
-                authorName={authorName[editorTab] || authorName.ar}
-                hospitalName={hospitalName[editorTab] || hospitalName.ar}
+                authorName={authorName[editorTab] || authorName.en || authorName.ar}
+                hospitalName={hospitalName[editorTab] || hospitalName.en || hospitalName.ar}
                 locale={editorTab}
                 onOpenGuide={() => setSeoGuideModalOpen(true)}
               />

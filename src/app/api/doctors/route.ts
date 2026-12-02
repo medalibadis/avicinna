@@ -143,18 +143,19 @@ export async function POST(req: Request) {
     const doctorToSave: Doctor = {
       id,
       slug: baseSlug,
-      slugs: rawDoctor.slugs || { ar: baseSlug, en: baseSlug, fr: baseSlug },
+      slugs: rawDoctor.slugs || { ar: baseSlug, en: baseSlug, fr: baseSlug, ru: baseSlug },
       seo: rawDoctor.seo,
       name: {
         ar: rawDoctor.name?.ar || enName,
         en: rawDoctor.name?.en || enName,
         fr: rawDoctor.name?.fr || enName,
+        ru: rawDoctor.name?.ru || enName,
       },
-      title: rawDoctor.title || { ar: '', en: '', fr: '' },
+      title: rawDoctor.title || { ar: '', en: '', fr: '', ru: '' },
       specialtySlug: rawDoctor.specialtySlug || 'cardiology',
-      specialtyName: rawDoctor.specialtyName || { ar: '', en: '', fr: '' },
+      specialtyName: rawDoctor.specialtyName || { ar: '', en: '', fr: '', ru: '' },
       hospitalId: rawDoctor.hospitalId || '',
-      hospital: rawDoctor.hospital || { ar: '', en: '', fr: '' },
+      hospital: rawDoctor.hospital || { ar: '', en: '', fr: '', ru: '' },
       experienceYears:
         typeof rawDoctor.experienceYears === 'number' && rawDoctor.experienceYears > 0
           ? rawDoctor.experienceYears

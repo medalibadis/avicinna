@@ -25,6 +25,7 @@ const mediaDict = {
     altArPh: 'النص البديل (عربي)',
     altFrPh: 'النص البديل (فرنسي)',
     altEnPh: 'النص البديل (إنجليزي)',
+    altRuPh: 'النص البديل (روسي)',
     addUrlBtn: 'إضافة رابط',
     searchPh: 'ابحث باسم الملف أو النص البديل...',
     empty: 'لا توجد ملفات وسائط بعد. ارفع صورة أعلاه لبناء المكتبة.',
@@ -40,6 +41,7 @@ const mediaDict = {
     altLabelAr: 'النص البديل (عربي)',
     altLabelFr: 'النص البديل (فرنسي)',
     altLabelEn: 'النص البديل (إنجليزي)',
+    altLabelRu: 'النص البديل (روسي)',
     saveAltBtn: 'حفظ بيانات النص البديل (SEO Alt)',
     folders: {
       all: 'الكل',
@@ -52,12 +54,13 @@ const mediaDict = {
   },
   fr: {
     title: 'Médiathèque & Textes Alternatifs (Alt Text)',
-    sub: 'Téléversez des images, définissez les balises Alt SEO en AR/FR/EN et réutilisez-les dans vos articles et pages.',
+    sub: 'Téléversez des images, définissez les balises Alt SEO en AR/FR/EN/RU et réutilisez-les dans vos articles et pages.',
     uploadBtn: 'Importer une image',
     urlPlaceholder: 'Ou coller une URL d’image directe...',
     altArPh: 'Alt AR',
     altFrPh: 'Alt FR',
     altEnPh: 'Alt EN',
+    altRuPh: 'Alt RU',
     addUrlBtn: 'Ajouter URL',
     searchPh: 'Rechercher par nom ou texte alt...',
     empty: 'Aucun média enregistré pour le moment. Importez une image ci-dessus.',
@@ -73,6 +76,7 @@ const mediaDict = {
     altLabelAr: 'Texte Alt (AR)',
     altLabelFr: 'Texte Alt (FR)',
     altLabelEn: 'Texte Alt (EN)',
+    altLabelRu: 'Texte Alt (RU)',
     saveAltBtn: 'Enregistrer les métadonnées Alt',
     folders: {
       all: 'Tout',
@@ -85,12 +89,13 @@ const mediaDict = {
   },
   en: {
     title: 'Media Library & Multilingual Alt Text',
-    sub: 'Upload images, assign SEO Alt Text in AR/FR/EN, and reuse assets across articles and pages.',
+    sub: 'Upload images, assign SEO Alt Text in AR/FR/EN/RU, and reuse assets across articles and pages.',
     uploadBtn: 'Upload Image File',
     urlPlaceholder: 'Or paste Image URL...',
     altArPh: 'Alt AR',
     altFrPh: 'Alt FR',
     altEnPh: 'Alt EN',
+    altRuPh: 'Alt RU',
     addUrlBtn: 'Add URL',
     searchPh: 'Search filename or alt text...',
     empty: 'No media items yet. Upload an image above to build your library.',
@@ -106,6 +111,7 @@ const mediaDict = {
     altLabelAr: 'Alt Text (AR)',
     altLabelFr: 'Alt Text (FR)',
     altLabelEn: 'Alt Text (EN)',
+    altLabelRu: 'Alt Text (RU)',
     saveAltBtn: 'Save Alt Text Metadata',
     folders: {
       all: 'All',
@@ -116,12 +122,47 @@ const mediaDict = {
       general: 'General',
     } as Record<string, string>,
   },
+  ru: {
+    title: 'Медиатека и мультиязычный Alt-текст',
+    sub: 'Загружайте изображения, добавляйте SEO Alt-текст на AR/FR/EN/RU и используйте в статьях и профилях.',
+    uploadBtn: 'Загрузить файл',
+    urlPlaceholder: 'Или вставьте прямую ссылку на фото...',
+    altArPh: 'Alt AR',
+    altFrPh: 'Alt FR',
+    altEnPh: 'Alt EN',
+    altRuPh: 'Alt RU',
+    addUrlBtn: 'Добавить URL',
+    searchPh: 'Поиск по имени файла или Alt-тексту...',
+    empty: 'В медиатеке пока нет файлов. Загрузите изображение выше.',
+    copyUrl: 'Копировать URL',
+    copied: 'Ссылка скопирована',
+    uploadedToast: 'Изображение с Alt-текстом загружено',
+    uploadFail: 'Ошибка загрузки',
+    extAdded: 'Внешнее изображение добавлено',
+    extFail: 'Не удалось добавить изображение',
+    altSaved: 'Alt-текст сохранён',
+    deletedToast: 'Изображение удалено',
+    altMissing: 'Не задано',
+    altLabelAr: 'Alt-текст (AR)',
+    altLabelFr: 'Alt-текст (FR)',
+    altLabelEn: 'Alt-текст (EN)',
+    altLabelRu: 'Alt-текст (RU)',
+    saveAltBtn: 'Сохранить SEO Alt-текст',
+    folders: {
+      all: 'Все',
+      articles: 'Статьи',
+      hospitals: 'Клиники',
+      doctors: 'Врачи',
+      treatments: 'Лечение',
+      general: 'Общее',
+    } as Record<string, string>,
+  },
 };
 
 export default function AdminMediaLibraryPage() {
   const { media, setMedia } = useData();
   const { language, direction } = useLanguage();
-  const langKey = language === 'fr' || language === 'en' ? language : 'ar';
+  const langKey = language === 'fr' || language === 'en' || language === 'ru' ? language : 'ar';
   const t = mediaDict[langKey];
 
   const [search, setSearch] = useState('');
@@ -132,6 +173,7 @@ export default function AdminMediaLibraryPage() {
   const [newAltAr, setNewAltAr] = useState('');
   const [newAltFr, setNewAltFr] = useState('');
   const [newAltEn, setNewAltEn] = useState('');
+  const [newAltRu, setNewAltRu] = useState('');
   const [newFolder] = useState('articles');
 
   useEffect(() => {
@@ -153,6 +195,7 @@ export default function AdminMediaLibraryPage() {
       fd.append('altAr', newAltAr || file.name);
       fd.append('altFr', newAltFr || file.name);
       fd.append('altEn', newAltEn || file.name);
+      fd.append('altRu', newAltRu || file.name);
       fd.append('folder', newFolder);
       const res = await fetch('/api/media', { method: 'POST', body: fd });
       const data = await res.json();
@@ -176,7 +219,7 @@ export default function AdminMediaLibraryPage() {
       body: JSON.stringify({
         url: newUrlInput.trim(),
         folder: newFolder,
-        alt: { ar: newAltAr, fr: newAltFr, en: newAltEn },
+        alt: { ar: newAltAr, fr: newAltFr, en: newAltEn, ru: newAltRu },
       }),
     });
     const data = await res.json();
@@ -186,6 +229,7 @@ export default function AdminMediaLibraryPage() {
       setNewAltAr('');
       setNewAltFr('');
       setNewAltEn('');
+      setNewAltRu('');
       toast.success(t.extAdded);
     } else {
       toast.error(data.error || t.extFail);
@@ -226,9 +270,10 @@ export default function AdminMediaLibraryPage() {
     if (!q) return true;
     return (
       m.filename.toLowerCase().includes(q) ||
-      m.alt.ar.toLowerCase().includes(q) ||
-      m.alt.fr.toLowerCase().includes(q) ||
-      m.alt.en.toLowerCase().includes(q)
+      (m.alt.ar || '').toLowerCase().includes(q) ||
+      (m.alt.fr || '').toLowerCase().includes(q) ||
+      (m.alt.en || '').toLowerCase().includes(q) ||
+      (m.alt.ru || '').toLowerCase().includes(q)
     );
   });
 
@@ -251,7 +296,7 @@ export default function AdminMediaLibraryPage() {
         </div>
 
         {/* Register External URL + Alt Text */}
-        <form onSubmit={handleRegisterUrl} className="grid grid-cols-1 sm:grid-cols-6 gap-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
+        <form onSubmit={handleRegisterUrl} className="grid grid-cols-1 sm:grid-cols-7 gap-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
           <input
             type="text"
             dir="ltr"
@@ -282,6 +327,14 @@ export default function AdminMediaLibraryPage() {
             placeholder={t.altEnPh}
             value={newAltEn}
             onChange={(e) => setNewAltEn(e.target.value)}
+            className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white outline-none"
+          />
+          <input
+            type="text"
+            dir="ltr"
+            placeholder={t.altRuPh}
+            value={newAltRu}
+            onChange={(e) => setNewAltRu(e.target.value)}
             className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white outline-none"
           />
           <button
@@ -417,6 +470,18 @@ export default function AdminMediaLibraryPage() {
                   value={selectedItem.alt.en}
                   onChange={(e) =>
                     setSelectedItem({ ...selectedItem, alt: { ...selectedItem.alt, en: e.target.value } })
+                  }
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                />
+              </div>
+              <div>
+                <label className="font-bold block mb-1">{t.altLabelRu}</label>
+                <input
+                  type="text"
+                  dir="ltr"
+                  value={selectedItem.alt.ru || ''}
+                  onChange={(e) =>
+                    setSelectedItem({ ...selectedItem, alt: { ...selectedItem.alt, ru: e.target.value } })
                   }
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
                 />

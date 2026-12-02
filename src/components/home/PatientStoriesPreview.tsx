@@ -4,7 +4,7 @@ import React, { useState, useRef, useCallback, useEffect } from 'react';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
 import { useData } from '@/context/DataContext';
-import { getLocalizedEntityPath, getLocalizedPath } from '@/lib/i18nRoutes';
+import { getLocalizedEntityPath, getLocalizedPath, locText } from '@/lib/i18nRoutes';
 import {
   MapPin,
   ArrowRight,
@@ -93,7 +93,7 @@ export const PatientStoriesPreview: React.FC = () => {
                   <Link
                     href={storyHref}
                     className="relative h-60 overflow-hidden bg-slate-100 dark:bg-slate-800 block cursor-pointer"
-                    aria-label={story.title[language]}
+                    aria-label={locText(story.title, language)}
                   >
                     <img
                       src={story.image}
@@ -103,15 +103,15 @@ export const PatientStoriesPreview: React.FC = () => {
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
                     <div className="absolute top-3 right-3 rtl:right-auto rtl:left-3 bg-[#0097FB] text-white text-[11px] font-bold px-3 py-1 rounded-full shadow-md">
-                      {story.treatment[language]}
+                      {locText(story.treatment, language)}
                     </div>
                     <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-white text-xs">
                       <span className="font-bold flex items-center gap-1.5">
                         <MapPin className="w-3.5 h-3.5 text-[#00BFFF]" />
-                        {story.country[language]}
+                        {locText(story.country, language)}
                       </span>
                       <span className="bg-black/50 px-2.5 py-0.5 rounded-full text-[11px] backdrop-blur-xs font-medium">
-                        {story.duration[language]}
+                        {locText(story.duration, language)}
                       </span>
                     </div>
                   </Link>
@@ -120,10 +120,10 @@ export const PatientStoriesPreview: React.FC = () => {
                     <div>
                       <Link href={storyHref} className="block cursor-pointer">
                         <h3 className="text-base sm:text-lg font-bold text-[#032654] dark:text-white mb-2 leading-snug group-hover:text-[#0097FB] dark:group-hover:text-sky-400 transition-colors">
-                          {story.title[language]}
+                          {locText(story.title, language)}
                         </h3>
                         <p className="text-xs sm:text-sm text-[#64748B] dark:text-slate-400 leading-relaxed line-clamp-3">
-                          {story.shortStory[language]}
+                          {locText(story.shortStory, language)}
                         </p>
                       </Link>
                     </div>
@@ -138,6 +138,8 @@ export const PatientStoriesPreview: React.FC = () => {
                             ? 'قراءة القصة وتفاصيل الرحلة'
                             : language === 'fr'
                             ? 'Lire le Récit Complet'
+                            : language === 'ru'
+                            ? 'Читать полную историю и этапы'
                             : 'Read Full Story & Timeline'}
                         </span>
                         {isRtl ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}

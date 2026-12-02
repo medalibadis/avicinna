@@ -15,6 +15,7 @@ export const WhyChooseAvicinna: React.FC = () => {
     ar: 'مرحباً، أود الحصول على استشارة طبية مجانية عبر منصة AVICINNA بخصوص حالتي.',
     en: 'Hello, I would like to request a free medical consultation with the AVICINNA team regarding treatment in Turkey.',
     fr: 'Bonjour, je souhaite obtenir une consultation médicale gratuite avec l\'équipe AVICINNA concernant des soins en Turquie.',
+    ru: 'Здравствуйте! Я хотел(а) бы получить бесплатную медицинскую консультацию от команды AVICINNA по поводу лечения в Турции.',
   };
   const message = encodeURIComponent(defaultMsg[language] || defaultMsg.en);
   const whatsappUrl = `https://wa.me/${phoneRaw}?text=${message}`;
@@ -45,6 +46,8 @@ export const WhyChooseAvicinna: React.FC = () => {
       ? 'فريق طبي متعدد اللغات'
       : language === 'fr'
       ? 'Équipe Médicale Polyglotte'
+      : language === 'ru'
+      ? 'Международный консилиум'
       : 'Multilingual Medical Board');
   const visualDesc =
     sections.whyChoose.visualDesc?.[language] ||
@@ -52,6 +55,8 @@ export const WhyChooseAvicinna: React.FC = () => {
       ? 'نرافقك باللغات العربية، الإنجليزية والفرنسية في كل خطوة.'
       : language === 'fr'
       ? 'Interprètes médicaux dédiés vous accompagnant en français, arabe et anglais à chaque étape.'
+      : language === 'ru'
+      ? 'Персональные медицинские координаторы и переводчики на русском, арабском, английском и французском языках на каждом этапе.'
       : 'Personal medical translators supporting you in Arabic, English, and French.');
 
   return (
@@ -131,7 +136,13 @@ export const WhyChooseAvicinna: React.FC = () => {
               <div className="absolute top-4 end-4 inline-flex items-center gap-1.5 rounded-full bg-emerald-500/95 group-hover:bg-emerald-400 text-white px-3.5 py-1.5 text-xs font-bold shadow-lg shadow-emerald-600/30 backdrop-blur-sm transition-transform group-hover:scale-105">
                 <MessageCircle className="w-3.5 h-3.5 fill-current" />
                 <span>
-                  {language === 'ar' ? 'تواصل واتساب مباشر' : language === 'fr' ? 'WhatsApp Direct' : 'Direct WhatsApp'}
+                  {language === 'ar'
+                    ? 'تواصل واتساب مباشر'
+                    : language === 'fr'
+                    ? 'WhatsApp Direct'
+                    : language === 'ru'
+                    ? 'Прямой WhatsApp'
+                    : 'Direct WhatsApp'}
                 </span>
               </div>
 

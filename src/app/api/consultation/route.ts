@@ -106,7 +106,9 @@ export async function POST(req: Request) {
     }
 
     const safeLang: Locale =
-      language === 'fr' || language === 'en' || language === 'ar' ? language : 'ar';
+      language === 'fr' || language === 'en' || language === 'ar' || language === 'ru'
+        ? language
+        : 'ar';
 
     const now = new Date().toISOString();
     const trackingId = `AV-${crypto.randomInt(100000, 999999)}`;

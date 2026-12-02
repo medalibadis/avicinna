@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
-import { getLocalizedEntityPath, getLocalizedPath } from '@/lib/i18nRoutes';
+import { getLocalizedEntityPath, getLocalizedPath, locText } from '@/lib/i18nRoutes';
 import type { Doctor } from '@/data/doctors';
 import { Award, Building2, ArrowRight, ArrowLeft } from 'lucide-react';
 
@@ -18,23 +18,58 @@ export const FeaturedDoctors: React.FC<{ initialDoctors?: Doctor[] }> = ({
     { slug: 'all', label: t.doctors.filterAll },
     {
       slug: 'cardiac-surgery',
-      label: language === 'ar' ? 'جراحة القلب' : language === 'fr' ? 'Chirurgie Cardiaque' : 'Cardiology',
+      label:
+        language === 'ar'
+          ? 'جراحة القلب'
+          : language === 'fr'
+          ? 'Chirurgie Cardiaque'
+          : language === 'ru'
+          ? 'Кардиохирургия'
+          : 'Cardiology',
     },
     {
       slug: 'neurosurgery',
-      label: language === 'ar' ? 'جراحة الأعصاب' : language === 'fr' ? 'Neurochirurgie' : 'Neurosurgery',
+      label:
+        language === 'ar'
+          ? 'جراحة الأعصاب'
+          : language === 'fr'
+          ? 'Neurochirurgie'
+          : language === 'ru'
+          ? 'Нейрохирургия'
+          : 'Neurosurgery',
     },
     {
       slug: 'orthopedics',
-      label: language === 'ar' ? 'جراحة العظام' : language === 'fr' ? 'Orthopédie' : 'Orthopedics',
+      label:
+        language === 'ar'
+          ? 'جراحة العظام'
+          : language === 'fr'
+          ? 'Orthopédie'
+          : language === 'ru'
+          ? 'Ортопедия'
+          : 'Orthopedics',
     },
     {
       slug: 'oncology',
-      label: language === 'ar' ? 'طب الأورام' : language === 'fr' ? 'Oncologie' : 'Oncology',
+      label:
+        language === 'ar'
+          ? 'طب الأورام'
+          : language === 'fr'
+          ? 'Oncologie'
+          : language === 'ru'
+          ? 'Онкология'
+          : 'Oncology',
     },
     {
       slug: 'organ-transplant',
-      label: language === 'ar' ? 'زراعة الأعضاء' : language === 'fr' ? 'Greffe d’Organes' : 'Organ Transplant',
+      label:
+        language === 'ar'
+          ? 'زراعة الأعضاء'
+          : language === 'fr'
+          ? 'Greffe d’Organes'
+          : language === 'ru'
+          ? 'Трансплантация органов'
+          : 'Organ Transplant',
     },
   ];
 
@@ -94,21 +129,30 @@ export const FeaturedDoctors: React.FC<{ initialDoctors?: Doctor[] }> = ({
                   <Link
                     href={doctorHref}
                     className="block relative h-40 sm:h-56 lg:h-64 overflow-hidden bg-slate-100 dark:bg-slate-800 cursor-pointer"
-                    aria-label={doctor.name[language]}
+                    aria-label={locText(doctor.name, language)}
                   >
                     <img
                       src={doctor.image}
-                      alt={`${doctor.name[language] || doctor.name.en} - ${doctor.specialtyName[language] || doctor.specialtyName.en} - ${doctor.hospital[language] || doctor.hospital.en}`}
+                      alt={`${locText(doctor.name, language)} - ${locText(doctor.specialtyName, language)} - ${locText(doctor.hospital, language)}`}
                       loading={idx < 2 ? 'eager' : 'lazy'}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute top-2 right-2 sm:top-3 sm:right-3 bg-[#0097FB] text-white text-[9.5px] sm:text-[11px] font-bold px-2 sm:px-3 py-0.5 sm:py-1 rounded-full shadow-md pointer-events-none max-w-[85%] truncate">
-                      {doctor.specialtyName[language]}
+                      {locText(doctor.specialtyName, language)}
                     </div>
                     {typeof doctor.experienceYears === 'number' && doctor.experienceYears > 0 && (
                       <div className="hidden sm:flex absolute bottom-3 left-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-2.5 py-1 rounded-lg text-xs font-bold text-slate-800 dark:text-white items-center gap-1 shadow-sm border border-slate-100 dark:border-slate-800 pointer-events-none">
                         <Award className="w-3.5 h-3.5 text-[#0097FB]" />
-                        <span>+{doctor.experienceYears} {language === 'ar' ? 'سنة خبرة' : language === 'fr' ? 'ans exp.' : 'Yrs Exp.'}</span>
+                        <span>
+                          +{doctor.experienceYears}{' '}
+                          {language === 'ar'
+                            ? 'سنة خبرة'
+                            : language === 'fr'
+                            ? 'ans exp.'
+                            : language === 'ru'
+                            ? 'лет опыта'
+                            : 'Yrs Exp.'}
+                        </span>
                       </div>
                     )}
                   </Link>
@@ -117,16 +161,18 @@ export const FeaturedDoctors: React.FC<{ initialDoctors?: Doctor[] }> = ({
                     <div>
                       <Link href={doctorHref} className="block">
                         <h3 className="text-xs sm:text-lg font-bold text-[#032654] dark:text-white group-hover:text-[#0097FB] transition-colors leading-snug line-clamp-2">
-                          {doctor.name[language]}
+                          {locText(doctor.name, language)}
                         </h3>
                       </Link>
-                      <p className="text-[10.5px] sm:text-xs font-medium text-[#0097FB] mb-1 sm:mb-2 line-clamp-1">{doctor.title[language]}</p>
+                      <p className="text-[10.5px] sm:text-xs font-medium text-[#0097FB] mb-1 sm:mb-2 line-clamp-1">
+                        {locText(doctor.title, language)}
+                      </p>
                       <div className="hidden sm:flex items-center gap-1.5 text-xs text-[#64748B] dark:text-slate-400 mb-3">
                         <Building2 className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
-                        <span className="truncate">{doctor.hospital[language]}</span>
+                        <span className="truncate">{locText(doctor.hospital, language)}</span>
                       </div>
                       <p className="hidden sm:block text-xs text-[#64748B] dark:text-slate-400 line-clamp-2 leading-relaxed">
-                        {doctor.biography[language]}
+                        {locText(doctor.biography, language)}
                       </p>
                     </div>
 

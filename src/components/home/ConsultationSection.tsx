@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useData } from '@/context/DataContext';
+import { locText } from '@/lib/i18nRoutes';
 import { trackLeadConversion } from '@/components/analytics/TrackingScripts';
 import type { InquiryAttachment } from '@/types/cms';
 import {
@@ -44,6 +45,7 @@ export const ConsultationSection: React.FC = () => {
     ar: 'مرحباً، أود الحصول على استشارة طبية مجانية عبر منصة AVICINNA بخصوص حالتي.',
     en: 'Hello, I would like to request a free medical consultation with the AVICINNA team regarding treatment in Turkey.',
     fr: "Bonjour, je souhaite obtenir une consultation médicale gratuite avec l'équipe AVICINNA concernant des soins en Turquie.",
+    ru: 'Здравствуйте! Я хотел(а) бы получить бесплатную медицинскую консультацию от команды AVICINNA по поводу лечения в Турции.',
   };
   const whatsappUrl = `https://wa.me/${whatsappPhone}?text=${encodeURIComponent(
     defaultMsg[language] || defaultMsg.en
@@ -73,6 +75,8 @@ export const ConsultationSection: React.FC = () => {
           ? 'تعذر رفع الملف، يرجى المحاولة مجدداً'
           : language === 'fr'
           ? 'Échec du téléchargement du fichier.'
+          : language === 'ru'
+          ? 'Не удалось загрузить файл.'
           : 'Failed to upload medical file.'
       );
     } finally {
@@ -88,8 +92,15 @@ export const ConsultationSection: React.FC = () => {
 
     const matchedTreatment = treatmentsData.find((tr) => tr.slug === specialty);
     const specialtyTitle = matchedTreatment
-      ? matchedTreatment.title[language]
-      : specialty || (language === 'ar' ? 'استشارة طبية عامة' : 'General Consultation');
+      ? locText(matchedTreatment.title, language)
+      : specialty ||
+        (language === 'ar'
+          ? 'استشارة طبية عامة'
+          : language === 'fr'
+          ? 'Consultation Générale'
+          : language === 'ru'
+          ? 'Общая медицинская консультация'
+          : 'General Consultation');
 
     const eventId = `lead-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 
@@ -117,6 +128,10 @@ export const ConsultationSection: React.FC = () => {
           ? `*Demande de Consultation (${assignedTrackingId}) - AVICINNA*\n• *Nom :* ${fullName}\n• *Tél :* ${phone}\n• *Pays :* ${country}\n• *Spécialité :* ${specialtyTitle}${
               caseNotes ? `\n• *Détails :* ${caseNotes}` : ''
             }`
+          : language === 'ru'
+          ? `*Запрос на бесплатную консультацию (${assignedTrackingId}) - AVICINNA*\n• *Имя:* ${fullName}\n• *Телефон:* ${phone}\n• *Страна:* ${country}\n• *Специализация:* ${specialtyTitle}${
+              caseNotes ? `\n• *Детали:* ${caseNotes}` : ''
+            }`
           : `*Medical Consultation Request (${assignedTrackingId}) - AVICINNA*\n• *Name:* ${fullName}\n• *Phone:* ${phone}\n• *Country:* ${country}\n• *Specialty:* ${specialtyTitle}${
               caseNotes ? `\n• *Summary:* ${caseNotes}` : ''
             }`;
@@ -131,6 +146,8 @@ export const ConsultationSection: React.FC = () => {
           ? 'حدث خطأ أثناء إرسال الطلب، يرجى المحاولة مرة أخرى.'
           : language === 'fr'
           ? 'Erreur lors de l’envoi, veuillez réessayer.'
+          : language === 'ru'
+          ? 'Ошибка при отправке. Пожалуйста, попробуйте снова.'
           : 'Error submitting request. Please try again.'
       );
     } finally {
@@ -152,6 +169,8 @@ export const ConsultationSection: React.FC = () => {
                 ? 'استشارة طبية مجانية 100%'
                 : language === 'fr'
                 ? 'Consultation Médicale 100% Gratuite'
+                : language === 'ru'
+                ? '100% бесплатная медицинская консультация'
                 : '100% Free Medical Assessment'}
             </div>
 
@@ -169,6 +188,8 @@ export const ConsultationSection: React.FC = () => {
                     ? 'دراسة ملفك بواسطة كبار الاستشاريين المتخصصين'
                     : language === 'fr'
                     ? 'Étude de votre dossier par les meilleurs spécialistes de Turquie'
+                    : language === 'ru'
+                    ? 'Рассмотрение случая ведущими сертифицированными профессорами Турции'
                     : 'Case review by Turkey’s leading certified professors'}
                 </span>
               </div>
@@ -179,6 +200,8 @@ export const ConsultationSection: React.FC = () => {
                     ? 'خطة علاجية وعرض سعر شامل ومفصل خلال 24 ساعة'
                     : language === 'fr'
                     ? 'Plan de soins et devis complet tout compris sous 24 heures'
+                    : language === 'ru'
+                    ? 'Подробный план лечения и полная стоимость в течение 24 часов'
                     : 'Detailed treatment plan & all-inclusive quote within 24 hours'}
                 </span>
               </div>
@@ -212,6 +235,8 @@ export const ConsultationSection: React.FC = () => {
                         ? 'تم استلام طلبكم الطبي بنجاح!'
                         : language === 'fr'
                         ? 'Votre demande a été enregistrée avec succès !'
+                        : language === 'ru'
+                        ? 'Ваш медицинский запрос успешно зарегистрирован!'
                         : 'Your Medical Request Has Been Registered!'}
                     </h3>
                     {trackingId && (
@@ -224,6 +249,8 @@ export const ConsultationSection: React.FC = () => {
                         ? 'وصل إشعار فوري إلى منسقينا الطبيين. يمكنك أيضاً فتح محادثة واتساب لمتابعة ملفك مباشرة.'
                         : language === 'fr'
                         ? 'Nos coordinateurs médicaux ont reçu votre dossier instantanément et vous contacteront sous 24h.'
+                        : language === 'ru'
+                        ? 'Наши медицинские координаторы получили ваш запрос и свяжутся с вами в течение 24 часов.'
                         : 'Our clinical coordinators received an instant alert and will reach out within 24 hours.'}
                     </p>
                   </div>
@@ -241,6 +268,8 @@ export const ConsultationSection: React.FC = () => {
                           ? 'متابعة المحادثة في واتساب'
                           : language === 'fr'
                           ? 'Continuer sur WhatsApp'
+                          : language === 'ru'
+                          ? 'Открыть чат WhatsApp'
                           : 'Open WhatsApp Chat'}
                       </span>
                     </a>
@@ -262,6 +291,8 @@ export const ConsultationSection: React.FC = () => {
                         ? 'طلب استشارة لحالة أخرى'
                         : language === 'fr'
                         ? 'Autre demande'
+                        : language === 'ru'
+                        ? 'Отправить ещё один запрос'
                         : 'Submit another inquiry'}
                     </button>
                   </div>
@@ -275,6 +306,8 @@ export const ConsultationSection: React.FC = () => {
                         ? 'البيانات والتقارير الطبية آمنة ومحمية بسرية تامة'
                         : language === 'fr'
                         ? 'Données et examens médicaux strictement confidentiels'
+                        : language === 'ru'
+                        ? 'Ваши медицинские данные и файлы защищены врачебной тайной'
                         : 'Your medical data and files are encrypted and confidential'}
                     </p>
                   </div>
@@ -295,7 +328,15 @@ export const ConsultationSection: React.FC = () => {
                         required
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
-                        placeholder={language === 'ar' ? 'مثال: محمد الأحمد' : language === 'fr' ? 'ex. Amine Benali' : 'e.g., John Smith'}
+                        placeholder={
+                          language === 'ar'
+                            ? 'مثال: محمد الأحمد'
+                            : language === 'fr'
+                            ? 'ex. Amine Benali'
+                            : language === 'ru'
+                            ? 'напр. Александр Иванов'
+                            : 'e.g., John Smith'
+                        }
                         className="w-full bg-[#F4F7FA] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 text-base sm:text-sm focus:outline-none focus:border-[#0097FB]"
                       />
                     </div>
@@ -326,7 +367,15 @@ export const ConsultationSection: React.FC = () => {
                         required
                         value={country}
                         onChange={(e) => setCountry(e.target.value)}
-                        placeholder={language === 'ar' ? 'الجزائر، تونس، المغرب، فرنسا...' : language === 'fr' ? 'Algérie, Tunisie, Maroc, France...' : 'Country of residence'}
+                        placeholder={
+                          language === 'ar'
+                            ? 'الجزائر، تونس، المغرب، فرنسا...'
+                            : language === 'fr'
+                            ? 'Algérie, Tunisie, Maroc, France...'
+                            : language === 'ru'
+                            ? 'Россия, Казахстан, Беларусь...'
+                            : 'Country of residence'
+                        }
                         className="w-full bg-[#F4F7FA] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 text-base sm:text-sm focus:outline-none focus:border-[#0097FB]"
                       />
                     </div>
@@ -342,11 +391,17 @@ export const ConsultationSection: React.FC = () => {
                         className="w-full bg-[#F4F7FA] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 text-base sm:text-sm focus:outline-none focus:border-[#0097FB] cursor-pointer"
                       >
                         <option value="" className="dark:bg-slate-900">
-                          {language === 'ar' ? 'اختر التخصص المطلوب...' : language === 'fr' ? 'Sélectionnez une spécialité...' : 'Select specialty...'}
+                          {language === 'ar'
+                            ? 'اختر التخصص المطلوب...'
+                            : language === 'fr'
+                            ? 'Sélectionnez une spécialité...'
+                            : language === 'ru'
+                            ? 'Выберите специализацию...'
+                            : 'Select specialty...'}
                         </option>
                         {treatmentsData.map((item) => (
                           <option key={item.slug} value={item.slug} className="dark:bg-slate-900">
-                            {item.title[language] || item.title.en || item.title.ar}
+                            {locText(item.title, language)}
                           </option>
                         ))}
                       </select>
@@ -366,6 +421,8 @@ export const ConsultationSection: React.FC = () => {
                           ? 'يرجى كتابة التشخيص السابق أو الأعراض...'
                           : language === 'fr'
                           ? 'Décrivez vos symptômes ou votre diagnostic...'
+                          : language === 'ru'
+                          ? 'Опишите симптомы или историю болезни...'
                           : 'Describe symptoms or medical history...'
                       }
                       className="w-full bg-[#F4F7FA] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 text-base sm:text-sm focus:outline-none focus:border-[#0097FB]"
@@ -380,6 +437,8 @@ export const ConsultationSection: React.FC = () => {
                           ? 'إرفاق التقارير أو الفحوصات الطبية (PDF / صور - اختياري)'
                           : language === 'fr'
                           ? 'Joindre vos comptes-rendus médicaux (PDF / Images - optionnel)'
+                          : language === 'ru'
+                          ? 'Прикрепить медицинские выписки / снимки (PDF / Фото — по желанию)'
                           : 'Attach Medical Reports / Scans (PDF / Images - optional)'}
                       </span>
                       {isUploadingFile && <Loader2 className="w-4 h-4 animate-spin text-[#0097FB]" />}
@@ -391,6 +450,8 @@ export const ConsultationSection: React.FC = () => {
                           ? 'انقر لاختيار ملفات (حتى 10 ميجابايت للملف)'
                           : language === 'fr'
                           ? 'Cliquez pour joindre un fichier (max 10 Mo)'
+                          : language === 'ru'
+                          ? 'Нажмите, чтобы прикрепить файлы (до 10 МБ)'
                           : 'Click to upload medical files (max 10 MB per file)'}
                       </span>
                       <input
@@ -440,11 +501,15 @@ export const ConsultationSection: React.FC = () => {
                             ? 'جاري التسجيل والإرسال...'
                             : language === 'fr'
                             ? 'Envoi en cours...'
+                            : language === 'ru'
+                            ? 'Отправка...'
                             : 'Submitting...'
                           : language === 'ar'
                           ? 'إرسال طلب الاستشارة الطبية المجانية'
                           : language === 'fr'
                           ? 'Envoyer ma demande d’évaluation gratuite'
+                          : language === 'ru'
+                          ? 'Отправить заявку на бесплатную консультацию'
                           : 'Submit Free Medical Assessment'}
                       </span>
                     </button>
@@ -457,6 +522,8 @@ export const ConsultationSection: React.FC = () => {
                         ? 'محمي ومشفر — سرية طبية تامة'
                         : language === 'fr'
                         ? 'Crypté & Protégé — Secret médical strict'
+                        : language === 'ru'
+                        ? 'Зашифровано и защищено — врачебная тайна'
                         : 'Encrypted & Protected — Strict Medical Confidentiality'}
                     </span>
                   </div>

@@ -8,16 +8,19 @@ export const initialPagesData: CmsPage[] = [
       ar: 'privacy',
       en: 'privacy',
       fr: 'privacy',
+      ru: 'privacy',
     },
     title: {
       ar: 'سياسة الخصوصية وحماية البيانات الطبية',
       en: 'Privacy Policy & Medical Data Confidentiality',
       fr: 'Politique de Confidentialité & Secret Médical',
+      ru: 'Политика конфиденциальности и врачебная тайна',
     },
     subtitle: {
       ar: 'التزام منصة AVICINNA بحماية سرية ملفات المرضى والتقارير الطبية وفق معايير GDPR وKVKK وHIPAA.',
       en: 'How AVICINNA protects patient identity, clinical records, and diagnostic files under GDPR, KVKK, and HIPAA safeguards.',
       fr: 'Engagement d’AVICINNA pour la protection des dossiers médicaux et des données personnelles selon les normes RGPD, KVKK et HIPAA.',
+      ru: 'Обязательства платформы AVICINNA по защите личных данных, медицинской документации и результатов обследований в соответствии с GDPR, KVKK и HIPAA.',
     },
     contentHtml: {
       ar: `
@@ -68,6 +71,22 @@ export const initialPagesData: CmsPage[] = [
 <h2>5. Vos Droits</h2>
 <p>Vous disposez d’un droit d’accès, de rectification et de suppression définitive de votre dossier médical à tout moment en écrivant à <a href="mailto:contact@avicinna-health.com">contact@avicinna-health.com</a> ou via la <a href="/fr/contact">page Contact</a>.</p>
       `.trim(),
+      ru: `
+<h2>1. Обязательство по сохранению врачебной тайны</h2>
+<p><strong>AVICINNA International Healthcare</strong> строго соблюдает конфиденциальность каждой медицинской записи и обращения пациента. Все клинические документы, снимки и контактные данные защищены турецким законом о защите персональных данных (<strong>KVKK</strong>), европейским регламентом <strong>GDPR</strong> и международными стандартами безопасности.</p>
+<h2>2. Какие данные мы собираем</h2>
+<ul>
+  <li><strong>Контактные данные:</strong> Имя, телефон / WhatsApp, электронная почта и страна проживания для организации консультации.</li>
+  <li><strong>Медицинская информация:</strong> Описание симптомов, нужное направление и добровольно загруженные выписки или снимки МРТ/КТ для врачебного разбора.</li>
+  <li><strong>Техническая аналитика:</strong> Обезличенные данные о производительности сайта при включённом отслеживании.</li>
+</ul>
+<h2>3. Использование медицинских сведений</h2>
+<p>Ваши документы передаются исключительно профильным врачам и аккредитованным <strong>JCI</strong> клиникам Турции для подготовки второго медицинского мнения, плана лечения и предварительной сметы. Мы никогда не передаём и не продаём данные пациентов третьим лицам.</p>
+<h2>4. Защита и хранение данных</h2>
+<p>Передача информации защищена шифрованием HTTPS/TLS, а доступ к медицинским файлам предоставляется только уполномоченным координаторам с многофакторной аутентификацией.</p>
+<h2>5. Ваши права и контакты</h2>
+<p>Вы можете в любой момент запросить доступ к своим документам, их исправление или полное удаление по адресу <a href="mailto:contact@avicinna-health.com">contact@avicinna-health.com</a> или через <a href="/ru/contact">страницу контактов</a>.</p>
+      `.trim(),
     },
     seo: {
       ar: {
@@ -85,6 +104,11 @@ export const initialPagesData: CmsPage[] = [
         description: 'Découvrez comment AVICINNA protège vos dossiers médicaux et données personnelles selon les normes RGPD et KVKK.',
         focusKeyword: 'politique de confidentialité AVICINNA',
       },
+      ru: {
+        title: 'Политика конфиденциальности и защита медицинских данных | AVICINNA',
+        description: 'Узнайте, как платформа AVICINNA защищает медицинские документы и личные данные пациентов согласно стандартам GDPR и KVKK.',
+        focusKeyword: 'политика конфиденциальности AVICINNA',
+      },
     },
     status: 'published',
     isSystem: true,
@@ -99,16 +123,19 @@ export const initialPagesData: CmsPage[] = [
       ar: 'terms',
       en: 'terms',
       fr: 'terms',
+      ru: 'terms',
     },
     title: {
       ar: 'الشروط والأحكام وإخلاء المسؤولية الطبي',
       en: 'Terms & Conditions & Medical Disclaimer',
       fr: 'Conditions Générales & Avertissement Médical',
+      ru: 'Условия использования и медицинское уведомление',
     },
     subtitle: {
       ar: 'الشروط المنظمة لاستخدام منصة أفيسينا وخدمات التنسيق الطبي والاستشارات عن بُعد في تركيا.',
       en: 'Terms governing use of the AVICINNA healthcare coordination platform and international patient services in Turkey.',
       fr: 'Conditions régissant l’utilisation de la plateforme AVICINNA et les services de coordination médicale en Turquie.',
+      ru: 'Условия использования платформы медицинской координации AVICINNA и услуг для иностранных пациентов в Турции.',
     },
     contentHtml: {
       ar: `
@@ -150,6 +177,19 @@ export const initialPagesData: CmsPage[] = [
 <h2>4. Propriété Intellectuelle & Contact</h2>
 <p>L’ensemble des contenus éditoriaux et médicaux appartient à AVICINNA. Pour toute question, veuillez utiliser notre <a href="/fr/contact">formulaire de contact</a>.</p>
       `.trim(),
+      ru: `
+<h2>1. Характер услуг платформы AVICINNA</h2>
+<p><strong>AVICINNA</strong> выступает международной платформой медицинской координации, соединяющей пациентов с аккредитованными клиниками (JCI) и профильными врачами Турции. Информационные материалы сайта не заменяют очный врачебный осмотр или экстренную помощь.</p>
+<h2>2. Предварительные заключения и сметы</h2>
+<ul>
+  <li>Первичный разбор медицинских документов и расчёт ориентировочной стоимости абсолютно бесплатны и не налагают финансовых обязательств.</li>
+  <li>Окончательный план лечения и точная стоимость утверждаются лечащим врачом после очной диагностики и обследований в Стамбуле.</li>
+</ul>
+<h2>3. Достоверность предоставляемой информации</h2>
+<p>Пациент обязуется предоставлять полные и достоверные медицинские выписки и результаты исследований для безопасной предварительной оценки специалистами.</p>
+<h2>4. Интеллектуальная собственность и обратная связь</h2>
+<p>Все тексты, клинические материалы и визуальные элементы принадлежат AVICINNA. По любым вопросам обращайтесь через <a href="/ru/contact">страницу контактов</a>.</p>
+      `.trim(),
     },
     seo: {
       ar: {
@@ -166,6 +206,11 @@ export const initialPagesData: CmsPage[] = [
         title: 'Conditions Générales & Avertissement Médical | AVICINNA',
         description: 'Consultez les conditions générales et mentions médicales encadrant les services AVICINNA en Turquie.',
         focusKeyword: 'conditions générales AVICINNA',
+      },
+      ru: {
+        title: 'Условия использования и медицинское уведомление | AVICINNA',
+        description: 'Условия предоставления международных координационных медицинских услуг и отказ от ответственности AVICINNA в Турции.',
+        focusKeyword: 'условия использования AVICINNA',
       },
     },
     status: 'published',

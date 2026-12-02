@@ -7,7 +7,7 @@ import { motion } from 'framer-motion';
 import { useLanguage } from '@/context/LanguageContext';
 import { useData } from '@/context/DataContext';
 import type { Doctor } from '@/data/doctors';
-import { getLocalizedEntityPath, getLocalizedPath } from '@/lib/i18nRoutes';
+import { getLocalizedEntityPath, getLocalizedPath, locText, locList } from '@/lib/i18nRoutes';
 import {
   Star,
   Building2,
@@ -81,6 +81,8 @@ export function DoctorDetailView({
             ? 'لم يتم العثور على الطبيب المطلوب'
             : language === 'fr'
             ? 'Médecin introuvable'
+            : language === 'ru'
+            ? 'Врач не найден'
             : 'Physician Not Found'}
         </h1>
         <p className="text-slate-600 dark:text-slate-400 mb-6">
@@ -88,13 +90,23 @@ export function DoctorDetailView({
             ? 'قد يكون الرابط غير صحيح أو تم نقل الملف الشخصي.'
             : language === 'fr'
             ? 'Le lien est incorrect ou la page a été déplacée.'
+            : language === 'ru'
+            ? 'Ссылка может быть неверной или профиль врача был перемещён.'
             : 'The link may be invalid or the profile has moved.'}
         </p>
         <Link
-          href="/doctors"
+          href={getLocalizedPath('/doctors', language)}
           className="inline-flex items-center gap-2 bg-[#0097FB] text-white font-semibold px-6 py-2.5 rounded-full"
         >
-          <span>{language === 'ar' ? 'العودة لقائمة الأطباء' : 'Back to Doctors'}</span>
+          <span>
+            {language === 'ar'
+              ? 'العودة لقائمة الأطباء'
+              : language === 'fr'
+              ? 'Retour aux médecins'
+              : language === 'ru'
+              ? 'К списку врачей'
+              : 'Back to Doctors'}
+          </span>
         </Link>
       </div>
     );
@@ -234,6 +246,49 @@ export function DoctorDetailView({
       privacyGuarantee: 'Vos données de santé sont cryptées et traitées sous stricte confidentialité médicale.',
       availableAtHospital: 'Disponible avec équipement de pointe',
     },
+    ru: {
+      breadcrumbHome: 'Главная',
+      breadcrumbDoctors: 'Врачи и специалисты',
+      verifiedSpecialist: 'Сертифицированный специалист в Турции',
+      experienceBadge: 'Лет клинического опыта',
+      surgeriesBadge: 'Успешных операций',
+      publicationsBadge: 'Научных публикаций',
+      patientRating: 'Оценка пациентов',
+      reviewsText: 'Проверенных отзывов',
+
+      quickNavTitle: 'Содержание профиля',
+      navBio: 'Биография',
+      navVideo: 'Видео врача',
+      navExpertise: 'Специализации',
+      navProcedures: 'Операции',
+      navCareer: 'Карьера и опыт',
+      navEducation: 'Образование',
+      navMemberships: 'Ассоциации',
+      navTechnologies: 'Технологии',
+
+      bioHeading: 'Профессиональное резюме и биография',
+      videoHeading: 'Видеоинтервью и разъяснения врача',
+      expertiseHeading: 'Клинические специализации и направления',
+      proceduresHeading: 'Основные хирургические процедуры',
+      careerHeading: 'Карьера и клиническая практика',
+      educationHeading: 'Образование, учёные степени и стажировки',
+      membershipsHeading: 'Членство в международных медицинских обществах',
+      technologiesHeading: 'Применяемые медицинские технологии',
+      hospitalHeading: 'Клиника-партнёр и хирургическое оснащение',
+
+      officialVideoBadge: 'Официальная клиническая презентация',
+      videoDoctorIntro: 'Видеокомментарий врача о современных методах лечения, протоколах и оборудовании.',
+      watchAnotherVideo: 'Другие видео врача:',
+
+      bookingTitle: 'Записаться на консультацию:',
+      bookingSubtitle: 'Отправьте медицинские выписки и снимки напрямую врачу для составления плана лечения.',
+      whatsappBtn: 'Связаться в WhatsApp',
+      requestConsultationBtn: 'Запросить официальный план лечения',
+      hospitalViewBtn: 'Посмотреть клинику',
+      languagesSpoken: 'Языки приёма:',
+      privacyGuarantee: 'Ваши медицинские данные защищены в соответствии со стандартами HIPAA.',
+      availableAtHospital: 'Доступно на современном оборудовании',
+    },
   }[language];
 
   // Raw video list: only include if uploaded/configured from admin and URL is valid, non-empty, and non-placeholder
@@ -265,13 +320,15 @@ export function DoctorDetailView({
             ar: `شرح استشاري من ${doctor.name.ar}`,
             en: `Clinical Overview by ${doctor.name.en}`,
             fr: `Présentation par ${doctor.name.fr}`,
+            ru: `Клинический обзор: ${doctor.name.ru || doctor.name.en}`,
           },
           url: doctor.videoUrl!.trim(),
-          duration: '04:30 دقيقة',
+          duration: '04:30 min',
           description: {
             ar: 'فيديو توضيحي يشرح أحدث الأساليب الجراحية والإجراءات العلاجية المتبعة للحصول على أفضل النتائج.',
             en: 'Clinical overview video presenting modern surgical pathways and recovery protocols.',
             fr: 'Vidéo clinique détaillant les approches opératoires modernes et les protocoles de convalescence.',
+            ru: 'Клиническое видео о современных хирургических методах и протоколах восстановления.',
           },
         },
       ]
@@ -287,9 +344,6 @@ export function DoctorDetailView({
       /[^0-9]/g,
       ''
     ) || '905442822769';
-  const whatsappUrl = `https://wa.me/${phoneRaw}?text=${encodeURIComponent(
-    `Hello AVICINNA, I would like to book a direct consultation with ${doctor.name.en} (${doctor.specialtyName.en}).`
-  )}`;
 
   const expYears =
     typeof doctor.experienceYears === 'number' && doctor.experienceYears > 0
@@ -325,16 +379,24 @@ export function DoctorDetailView({
       ? `${hospitalHref}/${encodeURIComponent(doctor.specialtySlug)}`
       : null;
 
-  const docDisplayName = doctor.name[language] || doctor.name.en || doctor.name.ar;
-  const docDisplaySpec =
-    doctor.specialtyName[language] || doctor.specialtyName.en || doctor.specialtyName.ar;
-  const docDisplayHosp = doctor.hospital[language] || doctor.hospital.en || doctor.hospital.ar;
+  const docDisplayName = locText(doctor.name, language);
+  const docDisplaySpec = locText(doctor.specialtyName, language);
+  const docDisplayHosp = locText(doctor.hospital, language);
+  const docDisplayTitle = locText(doctor.title, language);
   const doctorImgAlt = `${docDisplayName} - ${docDisplaySpec}${docDisplayHosp ? ` - ${docDisplayHosp}` : ''}`;
 
-  const expertiseItems = doctor.areasOfExpertise?.[language] || doctor.areasOfExpertise?.ar || [];
-  const procedureItems = doctor.procedures?.[language] || doctor.procedures?.ar || [];
-  const educationItems = doctor.education?.[language] || doctor.education?.ar || [];
-  const bioText = doctor.biography?.[language] || doctor.biography?.en || doctor.biography?.ar || '';
+  const whatsappUrl = `https://wa.me/${phoneRaw}?text=${encodeURIComponent(
+    language === 'ru'
+      ? `Здравствуйте, AVICINNA! Я хотел(а) бы записаться на консультацию к врачу: ${docDisplayName} (${docDisplaySpec}).`
+      : `Hello AVICINNA, I would like to book a direct consultation with ${doctor.name.en || docDisplayName} (${doctor.specialtyName.en || docDisplaySpec}).`
+  )}`;
+
+  const expertiseItems = locList(doctor.areasOfExpertise, language);
+  const procedureItems = locList(doctor.procedures, language);
+  const educationItems = locList(doctor.education, language);
+  const membershipItems = locList(doctor.memberships, language);
+  const technologyItems = locList(doctor.technologies, language);
+  const bioText = locText(doctor.biography, language);
 
   return (
     <div className="pt-24 pb-20 bg-slate-50 dark:bg-slate-950 min-h-screen text-slate-800 dark:text-slate-100 transition-colors">
@@ -348,7 +410,7 @@ export function DoctorDetailView({
             {content.breadcrumbDoctors}
           </Link>
           <ArrowIcon className="w-3 h-3 text-slate-400 dark:text-slate-600" />
-          <span className="text-slate-900 dark:text-white font-bold truncate">{doctor.name[language]}</span>
+          <span className="text-slate-900 dark:text-white font-bold truncate">{docDisplayName}</span>
         </div>
       </div>
 
@@ -390,9 +452,9 @@ export function DoctorDetailView({
               {docDisplayName}
             </h1>
 
-            {(doctor.title[language] || doctor.title.en) && (
+            {docDisplayTitle && (
               <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 font-semibold leading-relaxed">
-                {doctor.title[language] || doctor.title.en}
+                {docDisplayTitle}
               </p>
             )}
 
@@ -511,7 +573,13 @@ export function DoctorDetailView({
                 >
                   <Play className="w-4 h-4 fill-current" />
                   <span>
-                    {language === 'ar' ? 'فيديو وشرح الطبيب' : language === 'fr' ? 'Vidéo du médecin' : 'Doctor Video'}
+                    {language === 'ar'
+                      ? 'فيديو وشرح الطبيب'
+                      : language === 'fr'
+                      ? 'Vidéo du médecin'
+                      : language === 'ru'
+                      ? 'Видео врача'
+                      : 'Doctor Video'}
                   </span>
                 </a>
               )}
@@ -537,8 +605,8 @@ export function DoctorDetailView({
             ...(procedureItems.length > 0 ? [{ id: 'procedures', label: content.navProcedures, icon: Activity }] : []),
             ...(doctor.careerHistory && doctor.careerHistory.length > 0 ? [{ id: 'career', label: content.navCareer, icon: Briefcase }] : []),
             ...(educationItems.length > 0 ? [{ id: 'education', label: content.navEducation, icon: GraduationCap }] : []),
-            ...(doctor.memberships && doctor.memberships[language]?.length > 0 ? [{ id: 'memberships', label: content.navMemberships, icon: Users }] : []),
-            ...(doctor.technologies && doctor.technologies[language]?.length > 0 ? [{ id: 'technologies', label: content.navTechnologies, icon: Cpu }] : []),
+            ...(membershipItems.length > 0 ? [{ id: 'memberships', label: content.navMemberships, icon: Users }] : []),
+            ...(technologyItems.length > 0 ? [{ id: 'technologies', label: content.navTechnologies, icon: Cpu }] : []),
           ].map((tab) => {
             const Icon = tab.icon;
             const isTabActive = activeTab === tab.id;
@@ -595,12 +663,16 @@ export function DoctorDetailView({
                           ? 'الخبرة السريرية الموثقة: '
                           : language === 'fr'
                           ? 'Pratique Clinique Documentée : '
+                          : language === 'ru'
+                          ? 'Подтверждённая клиническая практика: '
                           : 'Documented Clinical Practice: '}
                       </span>
                       {language === 'ar'
                         ? `يمتلك ${docDisplayName} خبرة تمتد لأكثر من ${expYears} عاماً في ${docDisplaySpec}.`
                         : language === 'fr'
                         ? `${docDisplayName} dispose de plus de ${expYears} années d’expérience en ${docDisplaySpec}.`
+                        : language === 'ru'
+                        ? `${docDisplayName} обладает более чем ${expYears}-летним клиническим опытом в области «${docDisplaySpec}».`
                         : `${docDisplayName} brings over ${expYears} years of clinical experience in ${docDisplaySpec}.`}
                     </div>
                   </div>
@@ -631,7 +703,7 @@ export function DoctorDetailView({
                   {isEmbed ? (
                     <iframe
                       src={embedUrl}
-                      title={currentVideo.title[language] || currentVideo.title.en}
+                      title={locText(currentVideo.title, language)}
                       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                       allowFullScreen
                       className="w-full h-full border-0"
@@ -647,6 +719,8 @@ export function DoctorDetailView({
                         ? 'متصفحك لا يدعم مشغل الفيديو.'
                         : language === 'fr'
                         ? 'Votre navigateur ne prend pas en charge la lecture vidéo.'
+                        : language === 'ru'
+                        ? 'Ваш браузер не поддерживает воспроизведение видео.'
                         : 'Your browser does not support the video tag.'}
                     </video>
                   )}
@@ -656,7 +730,7 @@ export function DoctorDetailView({
                 <div className="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-4 border border-slate-100 dark:border-slate-750 space-y-2">
                   <div className="flex items-start justify-between gap-2">
                     <h4 className="font-bold text-slate-900 dark:text-white text-sm sm:text-base leading-snug">
-                      {currentVideo.title[language] || currentVideo.title.en}
+                      {locText(currentVideo.title, language)}
                     </h4>
                     {currentVideo.duration && (
                       <span className="flex-shrink-0 text-[11px] font-mono font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-0.5 rounded-md text-slate-600 dark:text-slate-300">
@@ -666,7 +740,7 @@ export function DoctorDetailView({
                   </div>
                   {currentVideo.description && (
                     <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                      {currentVideo.description[language] || currentVideo.description.en}
+                      {locText(currentVideo.description, language)}
                     </p>
                   )}
                 </div>
@@ -694,7 +768,7 @@ export function DoctorDetailView({
                           </div>
                           <div className="min-w-0 flex-1">
                             <div className="text-xs font-bold truncate">
-                              {vid.title[language] || vid.title.en}
+                              {locText(vid.title, language)}
                             </div>
                             {vid.duration && (
                               <div className="text-[10px] text-slate-400 font-mono">{vid.duration}</div>
@@ -773,11 +847,11 @@ export function DoctorDetailView({
                           {item.period}
                         </span>
                         <h4 className="text-sm font-black text-slate-900 dark:text-white">
-                          {item.role[language] || item.role.en}
+                          {locText(item.role, language)}
                         </h4>
                         <p className="text-xs text-slate-600 dark:text-slate-300 flex items-center gap-1.5 font-medium">
                           <Building2 className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
-                          <span>{item.institution[language] || item.institution.en}</span>
+                          <span>{locText(item.institution, language)}</span>
                         </p>
                       </div>
                     </div>
@@ -808,14 +882,14 @@ export function DoctorDetailView({
             )}
 
             {/* Card 7: International Memberships & Societies */}
-            {doctor.memberships && doctor.memberships[language]?.length > 0 && (
+            {membershipItems.length > 0 && (
               <div id="memberships" className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80 dark:border-slate-800">
                 <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white mb-4 flex items-center gap-2.5 border-b border-slate-100 dark:border-slate-800 pb-3">
                   <Users className="w-5 h-5 text-[#0097FB] dark:text-sky-400" />
                   <span>{content.membershipsHeading}</span>
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {doctor.memberships[language].map((mem, idx) => (
+                  {membershipItems.map((mem, idx) => (
                     <div
                       key={idx}
                       className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-750 flex items-center gap-3 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200"
@@ -829,14 +903,14 @@ export function DoctorDetailView({
             )}
 
             {/* Card 8: Approved Technologies */}
-            {doctor.technologies && doctor.technologies[language]?.length > 0 && (
+            {technologyItems.length > 0 && (
               <div id="technologies" className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80 dark:border-slate-800">
                 <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white mb-4 flex items-center gap-2.5 border-b border-slate-100 dark:border-slate-800 pb-3">
                   <Cpu className="w-5 h-5 text-[#0097FB] dark:text-sky-400" />
                   <span>{content.technologiesHeading}</span>
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {doctor.technologies[language].map((tech, idx) => (
+                  {technologyItems.map((tech, idx) => (
                     <div
                       key={idx}
                       className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-750 flex items-start gap-3 text-xs sm:text-sm text-slate-800 dark:text-slate-200"
@@ -859,6 +933,8 @@ export function DoctorDetailView({
                         ? `أطباء آخرون في تخصص ${docDisplaySpec}`
                         : language === 'fr'
                         ? `Autres spécialistes en ${docDisplaySpec}`
+                        : language === 'ru'
+                        ? `Другие специалисты по направлению «${docDisplaySpec}»`
                         : `Colleagues in ${docDisplaySpec}`}
                     </span>
                   </h2>
@@ -875,9 +951,9 @@ export function DoctorDetailView({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {colleagueDoctors.map((colleague) => {
-                    const colName = colleague.name[language] || colleague.name.en || colleague.name.ar;
-                    const colSpec = colleague.specialtyName[language] || colleague.specialtyName.en || docDisplaySpec;
-                    const colHosp = colleague.hospital[language] || colleague.hospital.en || '';
+                    const colName = locText(colleague.name, language);
+                    const colSpec = locText(colleague.specialtyName, language, docDisplaySpec);
+                    const colHosp = locText(colleague.hospital, language);
                     const colHref = getLocalizedEntityPath('doctors', colleague, language);
                     const colAlt = `${colName} - ${colSpec}${colHosp ? ` - ${colHosp}` : ''}`;
 
@@ -936,12 +1012,20 @@ export function DoctorDetailView({
                   )}
                   <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 text-[11px] font-bold text-emerald-300">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-                    <span>{language === 'ar' ? 'متاح للاستشارة الفورية' : 'Available for Consultation'}</span>
+                    <span>
+                      {language === 'ar'
+                        ? 'متاح للاستشارة الفورية'
+                        : language === 'fr'
+                        ? 'Disponible pour consultation'
+                        : language === 'ru'
+                        ? 'Доступен для консультации'
+                        : 'Available for Consultation'}
+                    </span>
                   </div>
                 </div>
 
                 <h3 className="text-xl font-bold leading-snug">
-                  {content.bookingTitle} {doctor.name[language]}
+                  {content.bookingTitle} {docDisplayName}
                 </h3>
 
                 <p className="text-xs sm:text-sm text-slate-200/90 leading-relaxed">
@@ -985,12 +1069,14 @@ export function DoctorDetailView({
               <div className="flex items-start gap-3 text-xs text-slate-600 dark:text-slate-300">
                 <Building2 className="w-5 h-5 text-[#0097FB] dark:text-sky-400 flex-shrink-0 mt-0.5" />
                 <div className="space-y-1">
-                  <div className="font-bold text-slate-900 dark:text-white text-sm">{doctor.hospital[language]}</div>
+                  <div className="font-bold text-slate-900 dark:text-white text-sm">{docDisplayHosp}</div>
                   <div className="text-slate-500 dark:text-slate-400 text-xs font-semibold">
                     {language === 'ar'
                       ? 'اعتماد دولي JCI ومعايير سلامة الرعاية الصحية'
                       : language === 'fr'
                       ? 'Accréditation internationale JCI et normes de sécurité'
+                      : language === 'ru'
+                      ? 'Международная аккредитация JCI и стандарты безопасности лечения'
                       : 'International JCI Accreditation & Safety Standards'}
                   </div>
                 </div>
