@@ -184,6 +184,9 @@ async function cascadeTranslateString(
 }
 
 export async function POST(req: Request) {
+  const auth = await requireApiAuth(req, ['admin', 'editor']);
+  if (!auth.ok) return auth.response;
+
   try {
     const body: TranslationRequest = await req.json();
     const { sourceLang, targetLangs, payload, domainContext = 'medical_article' } = body;
@@ -191,9 +194,6 @@ export async function POST(req: Request) {
     if (!payload || Object.keys(payload).length === 0) {
       return NextResponse.json({ error: 'Empty translation payload' }, { status: 400 });
     }
-
-    const auth = await requireApiAuth(req, ['admin', 'editor']);
-    if (!auth.ok) return auth.response;
 
     const apiKey = process.env.OPENAI_API_KEY;
 
