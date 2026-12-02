@@ -193,7 +193,9 @@ export async function POST(req: Request) {
     }
 
     const auth = await requireApiAuth(req, ['admin', 'editor']);
-    const apiKey = auth.ok ? process.env.OPENAI_API_KEY : undefined;
+    if (!auth.ok) return auth.response;
+
+    const apiKey = process.env.OPENAI_API_KEY;
 
     if (apiKey) {
       try {
